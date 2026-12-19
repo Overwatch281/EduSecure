@@ -1,9 +1,20 @@
 import "server-only";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { ACCESS_COOKIE, BACKEND_URL, type Role } from "./session";
+
+/**
+ * En-têtes transmis à Django pour le journal d'audit : adresse du client (posée par Nginx)
+ * et navigateur. Django ne lit X-Real-IP que si AUDIT_TRUST_X_REAL_IP est activé.
+ */
+async function clientHeaders(): Promise<Record<string, string>> {
+  const incoming = await headers();
+  const ip = incoming.get("x-real-ip");
+  const agent = incoming.get("user-agent");
+  return { ...(ip ? { "X-Real-IP": ip } : {}), ...(agent ? { "User-Agent": agent } : {}) };
+}
 
 export type Me = {
   id: number;
@@ -28,7 +39,7 @@ export async function apiGet<T>(path: string): Promise<T> {
   const token = (await cookies()).get(ACCESS_COOKIE)?.value;
   if (!token) redirect("/login");
   const response = await fetch(`${BACKEND_URL}/api/${path}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+    headers: { ...(await clientHeaders()), Authorization: `Bearer ${token}`, Accept: "application/json" },
     cache: "no-store",
   });
   if (response.status === 401) redirect("/login");
@@ -96,7 +107,12 @@ export async function apiSend(
   if (!token) redirect("/login");
   const response = await fetch(`${BACKEND_URL}/api/${path}`, {
     method,
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
+    headers: {
+      ...(await clientHeaders()),
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
   }).catch(() => null);
@@ -119,7 +135,7 @@ export async function apiUpload(
   if (!token) redirect("/login");
   const response = await fetch(`${BACKEND_URL}/api/${path}`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+    headers: { ...(await clientHeaders()), Authorization: `Bearer ${token}`, Accept: "application/json" },
     body: form,
     cache: "no-store",
   }).catch(() => null);

@@ -21,6 +21,7 @@ const ACTIONS = [
   ["UPDATE", "Modification"],
   ["DELETE", "Suppression"],
   ["DEACTIVATE", "Désactivation"],
+  ["REACTIVATE", "Réactivation"],
   ["DOWNLOAD", "Téléchargement"],
   ["ACCESS_DENIED", "Accès refusé"],
   ["ACCOUNT_LOCKED", "Compte verrouillé"],

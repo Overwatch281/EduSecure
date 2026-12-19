@@ -88,8 +88,16 @@ class LoginView(APIView):
         return Response({"access": str(refresh.access_token), "refresh": str(refresh)}, status=status.HTTP_200_OK)
 
     def register_failure(self, request, identifier, user, reason, detail=GENERIC_LOGIN_ERROR, **extra):
+        just_locked = security.register_failure(user)
+        if just_locked:
+            # On l'annonce dès cette tentative, pas seulement à la suivante.
+            detail = (
+                f"Trop d'échecs : compte verrouillé {settings.LOCKOUT_MINUTES} minutes. "
+                "Réessayez plus tard ou contactez l'administration."
+            )
+            extra = {"locked": True}
         response = self.failed(request, identifier, user, reason, detail, **extra)
-        if security.register_failure(user):
+        if just_locked:
             log_action(
                 request,
                 AuditAction.ACCOUNT_LOCKED,
@@ -155,10 +163,20 @@ class UserViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
         return qs
 
     def perform_update(self, serializer):
-        if serializer.instance.is_active and serializer.validated_data.get("is_active") is False:
+        data = serializer.validated_data
+        was_active = serializer.instance.is_active
+        if was_active and data.get("is_active") is False:
             user = serializer.save()
             security.revoke_all_sessions(user)
             log_action(self.request, AuditAction.DEACTIVATE, target=user)
+        elif not was_active and data.get("is_active") is True and set(data) == {"is_active"}:
+            user = serializer.save()
+            log_action(self.request, AuditAction.REACTIVATE, target=user)
+        elif set(data) == {"password"}:
+            user = serializer.save()
+            # Nouveau mot de passe donné par l'administration : les sessions en cours sont fermées.
+            security.revoke_all_sessions(user)
+            log_action(self.request, AuditAction.PASSWORD_CHANGE, target=user, details={"par": "administration"})
         else:
             super().perform_update(serializer)
 
@@ -234,6 +252,7 @@ class PasswordResetConfirmView(APIView):
         except (ValueError, TypeError, OverflowError, User.DoesNotExist):
             return invalid
         if not default_token_generator.check_token(user, str(request.data.get("token", ""))):
+            log_action(request, AuditAction.PASSWORD_RESET, target=user, user=None, details={"etape": "lien refusé"})
             return invalid
         serializer = PasswordResetConfirmSerializer(data=request.data, context={"user": user})
         serializer.is_valid(raise_exception=True)

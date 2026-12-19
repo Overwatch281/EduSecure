@@ -106,6 +106,12 @@ l'environnement Python peut y échouer et le serveur de développement peut s'ar
 
 Les comptes de démonstration ont une adresse fictive `<identifiant>@demo.edusecure.test` pour essayer « mot de passe oublié ».
 
+## Mise en production
+
+Le guide pas à pas est dans [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md) : serveur Linux, Docker, Nginx en HTTPS
+(`docker-compose.prod.yml`, `deploy/nginx.conf`, `deploy/.env.example`), premier administrateur, sauvegardes hors
+serveur, mises à jour et surveillance.
+
 ## Sauvegardes
 
 Une sauvegarde est un fichier `edusecure-AAAAMMJJ-HHMMSS.esbk` : la base au format JSON de Django et les documents

@@ -1,0 +1,94 @@
+# Production : docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
+# Voir docs/DEPLOIEMENT.md. Seul Nginx est exposé (ports 80 et 443).
+
+x-backend-env: &backend-env
+  DJANGO_DEBUG: "false"
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?DJANGO_SECRET_KEY manquant}
+  DJANGO_ALLOWED_HOSTS: backend
+  # Nginx redirige déjà vers HTTPS ; les appels internes Next.js -> Django restent en HTTP.
+  DJANGO_SECURE_SSL_REDIRECT: "false"
+  DATABASE_URL: postgres://edusecure:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}@db:5432/edusecure
+  AUDIT_TRUST_X_REAL_IP: "true"
+  MEDIA_ROOT: /data/media
+  FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:?FIELD_ENCRYPTION_KEY manquant}
+  FRONTEND_URL: https://${EDUSECURE_DOMAIN}
+  BACKUP_DIR: /data/backups
+  BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:?BACKUP_ENCRYPTION_KEY manquant}
+  BACKUP_KEEP: ${BACKUP_KEEP:-14}
+  EMAIL_HOST: ${EMAIL_HOST:-}
+  EMAIL_PORT: ${EMAIL_PORT:-587}
+  EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+  EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+  EMAIL_USE_TLS: ${EMAIL_USE_TLS:-true}
+  DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-}
+  LOCKOUT_THRESHOLD: ${LOCKOUT_THRESHOLD:-5}
+  LOCKOUT_MINUTES: ${LOCKOUT_MINUTES:-15}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: edusecure
+      POSTGRES_USER: edusecure
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edusecure"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment: *backend-env
+    volumes:
+      - media:/data/media
+      - backups:/data/backups
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backup:
+    build: ./backend
+    restart: unless-stopped
+    environment: *backend-env
+    command: ["sh", "-c", "while true; do sleep 3600; python manage.py backup_create; sleep 82800; done"]
+    volumes:
+      - media:/data/media
+      - backups:/data/backups
+    depends_on:
+      - backend
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8000
+      COOKIE_SECURE: "true"
+      IDLE_LOGOUT_MINUTES: ${IDLE_LOGOUT_MINUTES:-15}
+    depends_on:
+      - backend
+
+  nginx:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    environment:
+      EDUSECURE_DOMAIN: ${EDUSECURE_DOMAIN:?EDUSECURE_DOMAIN manquant}
+      # Seule cette variable est remplacée dans le modèle (les $remote_addr de Nginx restent intacts).
+      NGINX_ENVSUBST_FILTER: EDUSECURE_DOMAIN
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/templates/default.conf.template:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - frontend
+
+volumes:
+  db-data:
+  media:
+  backups:

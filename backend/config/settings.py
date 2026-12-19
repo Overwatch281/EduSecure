@@ -189,6 +189,11 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "31536000"))
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # La liste de préchargement HSTS est un engagement à part, laissé au choix de l'établissement.
+    SILENCED_SYSTEM_CHECKS = ["security.W021"]
+    if not SECURE_SSL_REDIRECT:
+        # Derrière Nginx, qui redirige déjà vers HTTPS (voir docker-compose.prod.yml).
+        SILENCED_SYSTEM_CHECKS.append("security.W008")
 
 AUDIT_TRUST_X_REAL_IP = env_bool("AUDIT_TRUST_X_REAL_IP", False)
 

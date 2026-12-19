@@ -141,6 +141,6 @@ class UserManagementTests(APITestCase):
     def test_password_change_is_audited_without_value(self):
         self.client.force_authenticate(self.admin)
         self.client.patch(f"/api/users/{self.teacher.pk}/", {"password": "Autre-mot-de-passe-99"})
-        entry = AuditLog.objects.get(action=AuditAction.UPDATE)
-        self.assertEqual(entry.details["changements"]["password"], "modifié")
+        entry = AuditLog.objects.get(action=AuditAction.PASSWORD_CHANGE)
+        self.assertEqual(entry.details, {"par": "administration"})
         self.assertNotIn("Autre-mot-de-passe-99", str(entry.details))

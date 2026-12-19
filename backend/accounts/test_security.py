@@ -52,8 +52,10 @@ class SecurityTests(APITestCase):
 
     @override_settings(LOCKOUT_THRESHOLD=3, LOCKOUT_MINUTES=15)
     def test_lockout_after_failures_and_unlock(self):
-        for _ in range(3):
+        for _ in range(2):
             self.assertEqual(self.login(password="faux").status_code, 401)
+        third = self.login(password="faux")
+        self.assertTrue(third.data["locked"])  # annoncé dès la tentative qui verrouille
         response = self.login()  # bon mot de passe, mais compte verrouillé
         self.assertEqual(response.status_code, 401)
         self.assertTrue(response.data["locked"])
@@ -191,3 +193,26 @@ class SecurityTests(APITestCase):
         self.assertTrue(AuditLog.objects.filter(action=AuditAction.DEACTIVATE, target_id=str(self.user.pk)).exists())
         self.client.force_authenticate(None)
         self.assertEqual(self.client.post("/api/auth/refresh/", {"refresh": tokens["refresh"]}).status_code, 401)
+
+    def test_admin_actions_have_specific_audit_entries(self):
+        self.client.force_authenticate(self.direction)
+        url = f"/api/users/{self.user.pk}/"
+        self.client.patch(url, {"is_active": False})
+        self.client.patch(url, {"is_active": True})
+        self.client.patch(url, {"password": "Encore-Un-Nouveau-2027"})
+        actions = list(
+            AuditLog.objects.filter(target_id=str(self.user.pk), target_type="accounts.User")
+            .order_by("id")
+            .values_list("action", flat=True)
+        )
+        self.assertEqual(actions[-3:], ["DEACTIVATE", "REACTIVATE", "PASSWORD_CHANGE"])
+
+    def test_refused_reset_link_is_logged(self):
+        from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
+
+        uid = urlsafe_base64_encode(force_bytes(self.user.pk))
+        r = self.client.post("/api/auth/password-reset/confirm/", {"uid": uid, "token": "faux", "new_password": "x"})
+        self.assertEqual(r.status_code, 400)
+        entry = AuditLog.objects.get(action=AuditAction.PASSWORD_RESET)
+        self.assertEqual(entry.details["etape"], "lien refusé")
