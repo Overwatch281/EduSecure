@@ -92,7 +92,12 @@ export default async function TimetablePage({
                   <div>{s.subject_name}</div>
                   <div className="muted">
                     {mine ? s.class_name : (s.teacher_name ?? "Enseignant à définir")}
-                    {s.room ? ` · ${s.room}` : ""}
+                    {s.room && (
+                      <>
+                        {" · "}
+                        <span className="nowrap">{s.room}</span>
+                      </>
+                    )}
                   </div>
                   {staff && (
                     <ActionForm action={deleteSlot} submitLabel="Retirer" confirmLabel="Confirmer" className="inline-form">

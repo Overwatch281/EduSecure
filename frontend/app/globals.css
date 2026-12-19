@@ -403,3 +403,4 @@ td a, td button, td .button { white-space: nowrap; }
   .day { padding: 0.5rem; }
   .slot { padding: 0.4rem 0.45rem; font-size: 0.8rem; }
 }
+.nowrap { white-space: nowrap; }
