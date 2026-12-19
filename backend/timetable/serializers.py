@@ -40,20 +40,22 @@ class TimeSlotSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"teacher": "Cet enseignant n'est pas affecté à cette classe."})
 
         candidate = TimeSlot(pk=getattr(self.instance, "pk", None), **{**data, "room": data["room"] or ""})
-        conflicts = list(candidate.conflicts()[:3])
+        conflicts = list(candidate.conflicts()[:5])
         if conflicts:
-            details = "; ".join(self._describe(candidate, c) for c in conflicts)
-            raise serializers.ValidationError({"non_field_errors": f"Conflit d'horaire : {details}."})
+            raise serializers.ValidationError({"non_field_errors": self._describe(candidate, conflicts)})
         return attrs
 
     @staticmethod
-    def _describe(candidate, other):
+    def _describe(candidate, conflicts):
+        """Un message court : chaque cause une seule fois, suivie des horaires concernés."""
         reasons = []
-        if other.school_class_id == candidate.school_class_id:
-            reasons.append(f"la classe {other.school_class.name} a déjà cours")
-        if candidate.teacher_id and other.teacher_id == candidate.teacher_id:
-            reasons.append(f"{other.teacher.user.get_full_name()} enseigne déjà")
-        if candidate.room and other.room.lower() == candidate.room.lower():
-            reasons.append(f"la salle {other.room} est occupée")
-        when = f"{other.start_time:%H:%M}-{other.end_time:%H:%M}"
-        return f"{', '.join(reasons)} ({when})"
+        for other in conflicts:
+            if other.school_class_id == candidate.school_class_id:
+                reasons.append(f"la classe {other.school_class.name} a déjà cours")
+            if candidate.teacher_id and other.teacher_id == candidate.teacher_id:
+                reasons.append(f"{other.teacher.user.get_full_name()} enseigne déjà")
+            if candidate.room and other.room.lower() == candidate.room.lower():
+                reasons.append(f"la salle {other.room} est occupée")
+        unique = list(dict.fromkeys(reasons))
+        times = ", ".join(f"{o.start_time:%H:%M}-{o.end_time:%H:%M}" for o in conflicts)
+        return f"Conflit d'horaire : {', '.join(unique)} ({times})."
