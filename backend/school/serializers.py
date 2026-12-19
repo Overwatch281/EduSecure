@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from accounts.models import Role
 
-from .models import Enrollment, SchoolClass, SchoolYear, Student, Teacher
+from .models import Department, Enrollment, Program, SchoolClass, SchoolYear, Student, Teacher
 
 
 def _check_role(user, role, label):
@@ -24,6 +24,33 @@ class SchoolYearSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class DepartmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Department
+        fields = ["id", "name", "code"]
+
+
+class ProgramSerializer(serializers.ModelSerializer):
+    cycle_label = serializers.CharField(source="get_cycle_display", read_only=True)
+    department_name = serializers.CharField(source="department.name", read_only=True, default=None)
+    class_count = serializers.IntegerField(source="classes.count", read_only=True)
+
+    class Meta:
+        model = Program
+        fields = [
+            "id",
+            "name",
+            "code",
+            "cycle",
+            "cycle_label",
+            "department",
+            "department_name",
+            "duration_years",
+            "responsible",
+            "class_count",
+        ]
+
+
 class TeacherSerializer(serializers.ModelSerializer):
     full_name = serializers.CharField(source="user.get_full_name", read_only=True)
 
@@ -38,6 +65,7 @@ class TeacherSerializer(serializers.ModelSerializer):
 class SchoolClassSerializer(serializers.ModelSerializer):
     student_count = serializers.IntegerField(source="students.count", read_only=True)
     school_year_label = serializers.CharField(source="school_year.label", read_only=True)
+    program_name = serializers.CharField(source="program.name", read_only=True, default=None)
 
     class Meta:
         model = SchoolClass
@@ -50,6 +78,8 @@ class SchoolClassSerializer(serializers.ModelSerializer):
             "main_teacher",
             "teachers",
             "capacity",
+            "program",
+            "program_name",
             "student_count",
         ]
 

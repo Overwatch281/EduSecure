@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { ACCESS_COOKIE, BACKEND_URL } from "@/lib/session";
 
 /** Téléchargement d'un document : relaie le fichier depuis Django, qui vérifie les droits et journalise. */
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^\d+$/.test(id)) return NextResponse.json({ detail: "Introuvable." }, { status: 404 });
   const token = (await cookies()).get(ACCESS_COOKIE)?.value;
@@ -16,6 +16,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   }).catch(() => null);
   if (!upstream) return NextResponse.json({ detail: "Le serveur est injoignable." }, { status: 502 });
   if (!upstream.ok || !upstream.body) {
+    // Lien ouvert dans le navigateur : retour à la page Documents avec un message lisible.
+    if (request.headers.get("accept")?.includes("text/html")) {
+      return NextResponse.redirect(new URL("/documents?erreur=introuvable", request.url), 303);
+    }
     return NextResponse.json({ detail: "Document introuvable." }, { status: upstream.status === 401 ? 401 : 404 });
   }
 

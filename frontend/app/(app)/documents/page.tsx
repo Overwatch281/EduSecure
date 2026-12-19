@@ -29,8 +29,8 @@ function formatSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} Ko` : `${(bytes / 1024 / 1024).toFixed(1)} Mo`;
 }
 
-export default async function DocumentsPage({ searchParams }: { searchParams: Promise<{ eleve?: string }> }) {
-  const { eleve = "" } = await searchParams;
+export default async function DocumentsPage({ searchParams }: { searchParams: Promise<{ eleve?: string; erreur?: string }> }) {
+  const { eleve = "", erreur } = await searchParams;
   const me = await getMe();
   const staff = isStaff(me.role);
   const family = me.role === "PARENT";
@@ -46,6 +46,11 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <h1>Documents</h1>
+      {erreur && (
+        <p className="error" role="alert">
+          Ce document n&apos;existe pas ou vous n&apos;avez pas le droit de l&apos;ouvrir.
+        </p>
+      )}
 
       {canUpload && activeStudents.length > 0 && (
         <>

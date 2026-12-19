@@ -52,10 +52,10 @@ nav.search a { padding: 0.5rem 0.8rem; border-radius: 6px; text-decoration: none
 a.button { color: #fff; }
 .form { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; align-items: end; }
 .form-actions { grid-column: 1 / -1; display: flex; gap: 1rem; align-items: center; }
-.inline-form { display: flex; gap: 0.4rem; align-items: center; }
+.inline-form { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
 .inline-form input { padding: 0.3rem 0.4rem; font-size: 0.9rem; }
 .inline-form button, .inline-form .form-actions button { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
-.inline-form .form-actions { grid-column: auto; }
+.inline-form .form-actions { grid-column: auto; flex-wrap: wrap; gap: 0.4rem; }
 .success { color: #067647; font-size: 0.9rem; }
 .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
 .toolbar h1 { margin: 0; }
@@ -71,3 +71,6 @@ h2 { font-size: 1.1rem; margin-top: 0; }
 .slot .inline-form button { background: none; color: var(--danger); padding: 0; font-size: 0.8rem; }
 @media (max-width: 1000px) { .week { grid-template-columns: 1fr !important; } .day { min-height: 0; } }
 .slot .inline-form button.link { color: var(--muted); }
+.admin-section { margin-bottom: 2.5rem; }
+a.card { text-decoration: none; color: var(--text); }
+a.card:hover { border-color: var(--primary); }

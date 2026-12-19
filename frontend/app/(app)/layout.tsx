@@ -20,6 +20,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {(isStaff(me.role) || me.role === "TEACHER") && <Link href="/evaluations">Évaluations</Link>}
         <Link href="/absences">Absences</Link>
         <Link href="/documents">Documents</Link>
+        {isStaff(me.role) && <Link href="/administration">Administration</Link>}
         {isStaff(me.role) && <Link href="/journal">Journal d&apos;audit</Link>}
         <div className="spacer" />
         <div className="user">

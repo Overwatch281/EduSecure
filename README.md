@@ -41,6 +41,9 @@ avec une attention particulière à la sécurité et à la protection des donné
 - Documents des élèves (PDF, JPEG, PNG, 5 Mo au plus) : type réel vérifié, nom aléatoire sur le disque,
   aucun accès public, téléchargement seulement via l'API avec contrôle des droits et journalisation.
   Les parents peuvent déposer un justificatif pour leur enfant.
+- Formations : départements, formations (cycle, durée, responsable), classes rattachées, matières avec crédits.
+- Administration dans l'interface : comptes (création, désactivation, mot de passe), fiches enseignants et
+  affectations, années, départements, formations, classes et matières.
 - Interface web : connexion, tableau de bord, élèves et bulletins, classes, notes, absences, journal d'audit.
 - Saisie dans l'interface : la direction ajoute des élèves et justifie les absences ; un enseignant crée
   ses évaluations, remplit la feuille de notes de la classe et signale les absences et retards.

@@ -5,6 +5,7 @@ type SchoolClass = {
   name: string;
   level: string;
   school_year_label: string;
+  program_name: string | null;
   capacity: number | null;
   student_count: number;
 };
@@ -21,6 +22,7 @@ export default async function ClassesPage() {
             <th>Classe</th>
             <th>Niveau</th>
             <th>Année</th>
+            <th>Formation</th>
             <th>Effectif</th>
           </tr>
         </thead>
@@ -30,6 +32,7 @@ export default async function ClassesPage() {
               <td>{c.name}</td>
               <td>{c.level}</td>
               <td>{c.school_year_label}</td>
+              <td>{c.program_name ?? "—"}</td>
               <td>
                 {c.student_count}
                 {c.capacity ? ` / ${c.capacity}` : ""}
