@@ -87,3 +87,4 @@ textarea { padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px;
 .two-factor img { background: #fff; padding: 0.5rem; border: 1px solid var(--border); border-radius: 8px; }
 .two-factor code { font-size: 1.05rem; letter-spacing: 0.05em; }
 .login .card { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 0.9rem; }
+pre { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.85rem; }

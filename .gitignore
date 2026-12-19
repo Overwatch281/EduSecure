@@ -7,3 +7,6 @@ db.sqlite3
 backend/staticfiles/
 .ruff_cache/
 media/
+
+# Sauvegardes locales
+backend/var/

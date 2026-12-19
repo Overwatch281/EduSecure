@@ -12,6 +12,8 @@ from .services import family_of, grade_result, notify
 
 @receiver(post_save, sender=Grade)
 def grade_saved(sender, instance, created, **kwargs):
+    if kwargs.get("raw"):  # chargement de données (restauration) : pas de notification
+        return
     ev = instance.evaluation
     result = grade_result(instance)
     verb = "Nouvelle note" if created else "Note modifiée"
@@ -25,6 +27,8 @@ def grade_saved(sender, instance, created, **kwargs):
 
 @receiver(post_save, sender=Absence)
 def absence_saved(sender, instance, created, **kwargs):
+    if kwargs.get("raw"):  # chargement de données (restauration) : pas de notification
+        return
     if created:
         what = "Retard" if instance.kind == Absence.Kind.LATE else "Absence"
         when = instance.date.strftime("%d/%m/%Y")
@@ -41,6 +45,8 @@ def absence_saved(sender, instance, created, **kwargs):
 
 @receiver(post_save, sender=Document)
 def document_saved(sender, instance, created, **kwargs):
+    if kwargs.get("raw"):  # chargement de données (restauration) : pas de notification
+        return
     if created and instance.visible_to_family:
         family = [u for u in family_of(instance.student) if u != instance.uploaded_by]
         notify(family, "Nouveau document disponible", f"{instance.title} ({instance.student})", "/documents")
@@ -48,6 +54,8 @@ def document_saved(sender, instance, created, **kwargs):
 
 @receiver(post_save, sender=Enrollment)
 def enrollment_saved(sender, instance, created, **kwargs):
+    if kwargs.get("raw"):  # chargement de données (restauration) : pas de notification
+        return
     notify(
         family_of(instance.student),
         f"Inscription : {instance.get_status_display().lower()}",

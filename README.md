@@ -55,6 +55,8 @@ avec une attention particulière à la sécurité et à la protection des donné
   secret chiffré en base, code à usage unique) ; mot de passe oublié par lien e-mail valable 1 heure ;
   « déconnecter tous les appareils » avec révocation immédiate des jetons ; historique des connexions ;
   alerte en cas de connexion depuis une nouvelle adresse ; déconnexion après 15 minutes d'inactivité.
+- Sauvegardes chiffrées de la base et des documents (commande, interface administrateur, tâche
+  quotidienne dans Docker), vérification sans rien modifier et restauration en ligne de commande.
 - Interface web : connexion, tableau de bord, élèves et bulletins, classes, notes, absences, journal d'audit.
 - Saisie dans l'interface : la direction ajoute des élèves et justifie les absences ; un enseignant crée
   ses évaluations, remplit la feuille de notes de la classe et signale les absences et retards.
@@ -99,9 +101,30 @@ l'environnement Python peut y échouer et le serveur de développement peut s'ar
 | `FIELD_ENCRYPTION_KEY` | Clé Fernet des secrets 2FA. À définir en production : sans elle, la clé dérive de `DJANGO_SECRET_KEY`, et changer cette dernière oblige chacun à réactiver la 2FA. Générer avec `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` | dérivée |
 | `FRONTEND_URL` | Adresse du site dans les e-mails de réinitialisation | http://localhost:3000 |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Envoi des e-mails (SMTP). En développement, les e-mails s'affichent dans la console du backend. | console |
+| `BACKUP_ENCRYPTION_KEY`, `BACKUP_DIR`, `BACKUP_KEEP` | Sauvegardes (voir ci-dessous) | obligatoire hors développement / `backend/var/backups` / 14 |
 | `IDLE_LOGOUT_MINUTES` (frontend) | Déconnexion après inactivité | 15 |
 
 Les comptes de démonstration ont une adresse fictive `<identifiant>@demo.edusecure.test` pour essayer « mot de passe oublié ».
+
+## Sauvegardes
+
+Une sauvegarde est un fichier `edusecure-AAAAMMJJ-HHMMSS.esbk` : la base au format JSON de Django et les documents
+déposés, compressés puis chiffrés par blocs (Fernet : AES-128 et signature HMAC). Un fichier modifié, tronqué ou ouvert
+avec une autre clé est refusé.
+
+1. Générer une clé une fois et la ranger hors du serveur (gestionnaire de mots de passe, coffre) :
+   `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`
+   puis la donner au backend dans `BACKUP_ENCRYPTION_KEY`. Sans cette clé, les sauvegardes sont perdues.
+2. Créer une sauvegarde : `python manage.py backup_create` ou Administration > Sauvegardes (administrateurs).
+   Dossier : `BACKUP_DIR` (par défaut `backend/var/backups`). Les `BACKUP_KEEP` plus récentes sont gardées (14).
+3. Vérifier une sauvegarde sans rien toucher : `python manage.py backup_verify <fichier>`.
+4. Restaurer (remplace toutes les données, sauvegarde l'état actuel avant) :
+   `python manage.py backup_restore <fichier>` puis taper `RESTAURER`.
+
+Planification : avec Docker, le service `backup` en fait une par jour. Sous Windows, une tâche planifiée qui lance
+`C:\chemin\venv\Scripts\python.exe manage.py backup_create` dans le dossier `backend` ; sous Linux, une ligne cron.
+Copiez régulièrement le dossier des sauvegardes sur un autre support (disque externe, stockage S3) : une sauvegarde
+restée sur le même serveur ne protège pas d'une panne de ce serveur.
 
 ## Organisation du code
 
