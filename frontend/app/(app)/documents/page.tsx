@@ -84,7 +84,7 @@ export default async function DocumentsPage({
             </label>
             <label>
               Titre
-              <input name="title" required maxLength={150} placeholder={family ? "Certificat médical du 20/10" : ""} />
+              <input name="title" required maxLength={150} placeholder={family ? "Certificat médical" : ""} />
             </label>
             {family ? (
               <input type="hidden" name="is_family" value="1" />
@@ -139,7 +139,7 @@ export default async function DocumentsPage({
         </form>
       )}
 
-      <p className="muted">{docs.count} document(s)</p>
+      <p className="muted">{docs.count} {docs.count > 1 ? "documents" : "document"}</p>
       <div className="table-wrap">
         <table>
           <thead>

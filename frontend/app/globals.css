@@ -390,3 +390,16 @@ td a, td button, td .button { white-space: nowrap; }
 .stat-card { position: relative; display: block; }
 .stat-card .stat-icon { position: absolute; top: 1rem; right: 1rem; width: 38px; height: 38px; }
 .stat-card .stat { padding-right: 3rem; }
+
+/* Formulaire avec fichier : les champs se partagent toute la largeur, sans colonne vide */
+.form:has(input[type="file"]) { display: flex; flex-wrap: wrap; align-items: flex-end; }
+.form:has(input[type="file"]) > label { flex: 1 1 200px; }
+.form:has(input[type="file"]) > label:has(input[type="file"]), .form:has(input[type="file"]) > .form-actions { flex-basis: 100%; }
+
+/* Écrans d'ordinateur moyens (≈1024 px) : 5 jours tiennent sans défilement */
+@media (min-width: 901px) and (max-width: 1200px) {
+  main { padding: 1.5rem 1.5rem 2.5rem; }
+  .week { gap: 0.5rem; }
+  .day { padding: 0.5rem; }
+  .slot { padding: 0.4rem 0.45rem; font-size: 0.8rem; }
+}
