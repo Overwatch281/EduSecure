@@ -29,7 +29,10 @@ class Command(BaseCommand):
             )
             if created:
                 obj.set_password(DEMO_PASSWORD)
-                obj.save()
+            if not obj.email:
+                # Adresse fictive, pour essayer « mot de passe oublié » (e-mail affiché dans la console).
+                obj.email = f"{username}@demo.edusecure.test"
+            obj.save()
             return obj
 
         user("admin", Role.ADMIN, "Admin", "EduSecure")

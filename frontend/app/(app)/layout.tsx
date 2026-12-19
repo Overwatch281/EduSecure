@@ -1,8 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { IdleLogout } from "@/components/IdleLogout";
 import { ApiError, apiGet, getMe } from "@/lib/api";
 import { ROLE_LABELS, isStaff } from "@/lib/session";
+
+// Déconnexion automatique après inactivité (cahier des charges, §6).
+const IDLE_MINUTES = Number(process.env.IDLE_LOGOUT_MINUTES ?? 15);
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const [me, unread] = await Promise.all([
@@ -44,6 +48,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <br />
           {ROLE_LABELS[me.role]}
         </div>
+        <Link href="/securite">Sécurité du compte</Link>
         <form action="/api/auth/logout" method="post">
           <button className="link" type="submit">
             Se déconnecter
@@ -51,6 +56,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         </form>
       </nav>
       <main>{children}</main>
+      <IdleLogout minutes={IDLE_MINUTES} />
     </div>
   );
 }

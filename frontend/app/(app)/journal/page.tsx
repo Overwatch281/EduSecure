@@ -8,6 +8,7 @@ type AuditEntry = {
   username: string;
   action_label: string;
   target_repr: string;
+  details: { username?: unknown };
   ip_address: string | null;
 };
 
@@ -22,6 +23,12 @@ const ACTIONS = [
   ["DEACTIVATE", "Désactivation"],
   ["DOWNLOAD", "Téléchargement"],
   ["ACCESS_DENIED", "Accès refusé"],
+  ["ACCOUNT_LOCKED", "Compte verrouillé"],
+  ["ACCOUNT_UNLOCKED", "Compte déverrouillé"],
+  ["PASSWORD_RESET", "Réinitialisation du mot de passe"],
+  ["TWO_FACTOR_ENABLED", "Double authentification activée"],
+  ["TWO_FACTOR_DISABLED", "Double authentification désactivée"],
+  ["SESSIONS_REVOKED", "Déconnexion de tous les appareils"],
 ];
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ action?: string }> }) {
@@ -64,7 +71,14 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           {data.results.map((e) => (
             <tr key={e.id}>
               <td>{new Date(e.timestamp).toLocaleString("fr-FR")}</td>
-              <td>{e.username || "—"}</td>
+              <td>
+                {e.username ||
+                  (typeof e.details?.username === "string" && e.details.username ? (
+                    <span className="muted">tentative : {e.details.username}</span>
+                  ) : (
+                    "—"
+                  ))}
+              </td>
               <td>{e.action_label}</td>
               <td>{e.target_repr || "—"}</td>
               <td>{e.ip_address ?? "—"}</td>

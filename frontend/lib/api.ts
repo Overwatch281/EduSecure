@@ -12,6 +12,7 @@ export type Me = {
   last_name: string;
   email: string;
   role: Role;
+  totp_enabled: boolean;
 };
 
 export type Page<T> = { count: number; next: string | null; previous: string | null; results: T[] };
@@ -43,6 +44,10 @@ export type ActionState = { ok?: boolean; error?: string; message?: string };
 
 const FIELD_LABELS: Record<string, string> = {
   registration_number: "Matricule",
+  current_password: "Mot de passe actuel",
+  new_password: "Nouveau mot de passe",
+  code: "Code",
+  password: "Mot de passe",
   first_name: "Prénom",
   last_name: "Nom",
   birth_date: "Date de naissance",

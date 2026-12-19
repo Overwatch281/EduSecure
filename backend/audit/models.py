@@ -13,6 +13,12 @@ class AuditAction(models.TextChoices):
     DEACTIVATE = "DEACTIVATE", "Désactivation"
     DOWNLOAD = "DOWNLOAD", "Téléchargement"
     ACCESS_DENIED = "ACCESS_DENIED", "Accès refusé"
+    ACCOUNT_LOCKED = "ACCOUNT_LOCKED", "Compte verrouillé"
+    ACCOUNT_UNLOCKED = "ACCOUNT_UNLOCKED", "Compte déverrouillé"
+    PASSWORD_RESET = "PASSWORD_RESET", "Réinitialisation du mot de passe"
+    TWO_FACTOR_ENABLED = "TWO_FACTOR_ENABLED", "Double authentification activée"
+    TWO_FACTOR_DISABLED = "TWO_FACTOR_DISABLED", "Double authentification désactivée"
+    SESSIONS_REVOKED = "SESSIONS_REVOKED", "Déconnexion de tous les appareils"
 
 
 class ImmutableAuditError(Exception):

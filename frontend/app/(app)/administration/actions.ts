@@ -50,6 +50,19 @@ export async function setUserActive(_s: ActionState, form: FormData): Promise<Ac
   return send("PATCH", `users/${userId}/`, { is_active: active }, "/administration/comptes", active ? "Réactivé." : "Désactivé.");
 }
 
+export async function unlockUser(_s: ActionState, form: FormData): Promise<ActionState> {
+  const userId = id(form);
+  if (!userId) return { error: "Compte inconnu." };
+  return send("POST", `users/${userId}/unlock/`, {}, "/administration/comptes", "Déverrouillé.");
+}
+
+/** Pour un utilisateur qui a perdu son téléphone. */
+export async function resetTwoFactor(_s: ActionState, form: FormData): Promise<ActionState> {
+  const userId = id(form);
+  if (!userId) return { error: "Compte inconnu." };
+  return send("POST", `users/${userId}/reset-2fa/`, {}, "/administration/comptes", "2FA retirée.");
+}
+
 export async function resetPassword(_s: ActionState, form: FormData): Promise<ActionState> {
   const userId = id(form);
   if (!userId) return { error: "Compte inconnu." };
