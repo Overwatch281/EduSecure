@@ -79,7 +79,7 @@ export default async function TimetablePage({
       {!slots ? (
         <p className="muted">Aucune classe à afficher.</p>
       ) : (
-        <div className="week" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
+        <div className="week" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(8.5rem, 1fr))` }}>
           {days.map((day, i) => (
             <div key={day} className="day">
               <h3>{day}</h3>

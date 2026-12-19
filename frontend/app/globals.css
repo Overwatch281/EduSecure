@@ -42,7 +42,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #0d1424;
+    --bg: #111a2e;
     --surface: #151e33;
     --surface-2: #1a2440;
     --surface-hover: #1f2a48;
@@ -60,7 +60,7 @@
     --success-soft: #15332a;
     --warning: #f5b25b;
     --warning-soft: #3a2b14;
-    --sidebar: #0a1020;
+    --sidebar: #070b17;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.45);
     --focus: 0 0 0 3px rgba(91, 134, 240, 0.45);
@@ -95,12 +95,12 @@ li { margin-bottom: 0.25rem; }
   padding: 1.25rem 0.85rem; display: flex; flex-direction: column; gap: 0.15rem;
 }
 .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 750; font-size: 1.15rem; color: var(--primary-text); letter-spacing: -0.01em; text-decoration: none; }
-.sidebar .brand { color: #fff; padding: 0.25rem 0.6rem 1.25rem; }
+.sidebar .brand { color: #fff; padding: 0.25rem 0.6rem 0.75rem; }
 .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #3b6cf0, #0f9d8a); color: #fff; flex: none; }
-.nav-section { margin: 1rem 0.6rem 0.35rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7d89a6; }
+.nav-section { margin: 0.8rem 0.6rem 0.25rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7d89a6; }
 .sidebar a.nav-link {
-  display: flex; align-items: center; gap: 0.7rem; min-height: 40px;
-  text-decoration: none; color: var(--sidebar-text); padding: 0.5rem 0.65rem; border-radius: var(--radius-sm);
+  display: flex; align-items: center; gap: 0.7rem; min-height: 38px;
+  text-decoration: none; color: var(--sidebar-text); padding: 0.4rem 0.65rem; border-radius: var(--radius-sm);
   font-size: 0.94rem; font-weight: 500;
 }
 .sidebar a.nav-link svg { flex: none; opacity: 0.85; }
@@ -204,8 +204,8 @@ td span.error, td span.success { font-weight: 600; }
 .sheet .form-actions { margin-top: 1rem; }
 
 /* ---------- Emploi du temps ---------- */
-.week { display: grid; gap: 0.75rem; }
-.day { min-width: 0; overflow-wrap: break-word; hyphens: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.65rem; min-height: 8rem; box-shadow: var(--shadow); }
+.week { display: grid; gap: 0.75rem; overflow-x: auto; padding-bottom: 0.25rem; }
+.day { min-width: 0; overflow-wrap: normal; hyphens: manual; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.65rem; min-height: 8rem; box-shadow: var(--shadow); }
 .day h3 { margin: 0 0 0.6rem; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .slot { border-left: 3px solid var(--primary); background: var(--primary-soft); border-radius: 6px; padding: 0.45rem 0.55rem; margin-bottom: 0.5rem; font-size: 0.82rem; }
 .slot .inline-form { margin-top: 0.3rem; }
@@ -251,7 +251,7 @@ pre { background: var(--surface-2); border: 1px solid var(--border); border-radi
 }
 
 @media (max-width: 900px) {
-  .shell { grid-template-columns: 1fr; }
+  .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-content: start; }
   .topbar {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     position: sticky; top: 0; z-index: 40; padding: 0.6rem 1rem;
@@ -272,7 +272,7 @@ pre { background: var(--surface-2); border: 1px solid var(--border); border-radi
   .cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; }
   .stat { font-size: 1.6rem; }
   /* Tableaux larges : défilement horizontal plutôt que débordement */
-  table { display: block; overflow-x: auto; white-space: nowrap; }
+  .table-wrap table { white-space: nowrap; }
   td input[type="text"] { min-width: 10rem; }
   button, .button, input, select { min-height: 44px; }
   .inline-form button, .inline-form input { min-height: 40px; }
@@ -327,7 +327,6 @@ td .inline-form button.danger, .inline-form button.danger { background: var(--da
 @media (max-width: 900px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
   .nav-backdrop, .nav-backdrop:hover { background: rgba(8, 12, 24, 0.55); }
-  table { max-width: 100%; }
   .stat-card { flex-direction: column; gap: 0.6rem; }
   .stat-icon { width: 36px; height: 36px; }
 }
@@ -348,3 +347,46 @@ input[type="file"]::file-selector-button { font: inherit; font-size: 0.88rem; fo
   .search button { background: var(--surface); color: var(--text); }
   .search button:hover { background: var(--surface-hover); }
 }
+
+/* Tableaux : le cadre défile horizontalement si le tableau est trop large, la page jamais */
+.table-wrap { max-width: 100%; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 1.5rem; }
+.table-wrap > table { border: 0; border-radius: 0; box-shadow: none; margin: 0; }
+td input[type="password"] { width: 11rem; }
+td a, td button, td .button { white-space: nowrap; }
+
+/* Libellés des indicateurs : retours à la ligne équilibrés */
+.stat-label { text-wrap: balance; }
+.cards { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+
+/* Fichier joint : toute la largeur du formulaire, pour que le bouton et le nom du fichier tiennent */
+.form label:has(input[type="file"]) { grid-column: 1 / -1; }
+
+/* Boutons secondaires discrets (ex. supprimer une annonce) ; rouge au moment de confirmer */
+.inline-form.discreet button:not(.danger):not(.link) { background: var(--surface); color: var(--danger); border: 1px solid var(--border-strong); }
+.inline-form.discreet button:not(.danger):not(.link):hover { background: var(--danger-soft); }
+
+/* Menu : plus compact sur les écrans peu hauts, pour que le compte et la déconnexion restent visibles */
+@media (min-width: 901px) and (max-height: 860px) {
+  .sidebar { padding: 0.9rem 0.75rem; }
+  .sidebar .brand { padding-bottom: 0.5rem; }
+  .nav-section { margin: 0.6rem 0.6rem 0.15rem; }
+  .sidebar a.nav-link, .sidebar form button.link { min-height: 34px; padding: 0.3rem 0.65rem; font-size: 0.9rem; }
+  .user-card { padding: 0.5rem 0.6rem; }
+  .avatar { width: 32px; height: 32px; }
+}
+
+/* Mode sombre : séparation nette entre le menu et le contenu */
+@media (prefers-color-scheme: dark) {
+  .sidebar { border-right: 1px solid #22304f; }
+  .inline-form.discreet button:not(.danger):not(.link) { background: var(--surface); color: var(--danger); }
+}
+
+@media (max-width: 900px) {
+  .cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .sidebar { border-right: 0; }
+}
+
+/* Indicateurs : icône en haut à droite, le libellé prend toute la largeur de la carte */
+.stat-card { position: relative; display: block; }
+.stat-card .stat-icon { position: absolute; top: 1rem; right: 1rem; width: 38px; height: 38px; }
+.stat-card .stat { padding-right: 3rem; }

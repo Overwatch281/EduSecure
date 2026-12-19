@@ -38,26 +38,28 @@ export default async function BackupsPage({ searchParams }: { searchParams: Prom
       {backups.length === 0 ? (
         <p className="muted">Aucune sauvegarde pour l&apos;instant.</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Fichier</th>
-              <th>Taille</th>
-            </tr>
-          </thead>
-          <tbody>
-            {backups.map((b) => (
-              <tr key={b.name}>
-                <td>{new Date(b.created_at).toLocaleString("fr-FR")}</td>
-                <td>
-                  <a href={`/api/backups/${b.name}/download`}>{b.name}</a>
-                </td>
-                <td>{formatSize(b.size)}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Fichier</th>
+                <th>Taille</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {backups.map((b) => (
+                <tr key={b.name}>
+                  <td>{new Date(b.created_at).toLocaleString("fr-FR")}</td>
+                  <td>
+                    <a href={`/api/backups/${b.name}/download`}>{b.name}</a>
+                  </td>
+                  <td>{formatSize(b.size)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <h2>Restaurer</h2>
@@ -65,7 +67,10 @@ export default async function BackupsPage({ searchParams }: { searchParams: Prom
         La restauration remplace toutes les données actuelles. Pour éviter une erreur de manipulation, elle se fait
         uniquement sur le serveur, en ligne de commande. L&apos;état actuel est sauvegardé juste avant :
       </p>
-      <pre>python manage.py backup_verify chemin/vers/edusecure-AAAAMMJJ-HHMMSS.esbk{"\n"}python manage.py backup_restore chemin/vers/edusecure-AAAAMMJJ-HHMMSS.esbk</pre>
+      <pre>
+        python manage.py backup_verify chemin/vers/edusecure-AAAAMMJJ-HHMMSS.esbk{"\n"}python manage.py backup_restore
+        chemin/vers/edusecure-AAAAMMJJ-HHMMSS.esbk
+      </pre>
     </>
   );
 }

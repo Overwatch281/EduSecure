@@ -6,7 +6,13 @@ import { isStaff } from "@/lib/session";
 
 import { createClass, createDepartment, createProgram, createSchoolYear, createSubject } from "../actions";
 
-type Year = { id: number; label: string; start_date: string; end_date: string; is_current: boolean };
+type Year = {
+  id: number;
+  label: string;
+  start_date: string;
+  end_date: string;
+  is_current: boolean;
+};
 type Department = { id: number; name: string; code: string };
 type Program = {
   id: number;
@@ -26,7 +32,12 @@ type SchoolClass = {
   capacity: number | null;
   student_count: number;
 };
-type Subject = { id: number; name: string; code: string; credits: number | null };
+type Subject = {
+  id: number;
+  name: string;
+  code: string;
+  credits: number | null;
+};
 type Teacher = { id: number; full_name: string };
 
 const CYCLES = [
@@ -75,7 +86,13 @@ export default async function StructurePage() {
             Fin
             <input name="end_date" type="date" required />
           </label>
-          <label style={{ flexDirection: "row", alignItems: "center", gap: "0.5rem" }}>
+          <label
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: "0.5rem",
+            }}
+          >
             <input type="checkbox" name="is_current" />
             Année en cours
           </label>
@@ -145,30 +162,32 @@ export default async function StructurePage() {
             </select>
           </label>
         </ActionForm>
-        <table>
-          <thead>
-            <tr>
-              <th>Formation</th>
-              <th>Code</th>
-              <th>Cycle</th>
-              <th>Département</th>
-              <th>Durée</th>
-              <th>Classes</th>
-            </tr>
-          </thead>
-          <tbody>
-            {programs.results.map((p) => (
-              <tr key={p.id}>
-                <td>{p.name}</td>
-                <td>{p.code}</td>
-                <td>{p.cycle_label}</td>
-                <td>{p.department_name ?? "—"}</td>
-                <td>{p.duration_years ? `${p.duration_years} an(s)` : "—"}</td>
-                <td>{p.class_count}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Formation</th>
+                <th>Code</th>
+                <th>Cycle</th>
+                <th>Département</th>
+                <th>Durée</th>
+                <th>Classes</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {programs.results.map((p) => (
+                <tr key={p.id}>
+                  <td>{p.name}</td>
+                  <td>{p.code}</td>
+                  <td>{p.cycle_label}</td>
+                  <td>{p.department_name ?? "—"}</td>
+                  <td>{p.duration_years ? `${p.duration_years} an(s)` : "—"}</td>
+                  <td>{p.class_count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className="admin-section">
@@ -219,37 +238,40 @@ export default async function StructurePage() {
             </select>
           </label>
         </ActionForm>
-        <table>
-          <thead>
-            <tr>
-              <th>Classe</th>
-              <th>Niveau</th>
-              <th>Année</th>
-              <th>Formation</th>
-              <th>Effectif</th>
-            </tr>
-          </thead>
-          <tbody>
-            {classes.results.map((c) => (
-              <tr key={c.id}>
-                <td>{c.name}</td>
-                <td>{c.level}</td>
-                <td>{c.school_year_label}</td>
-                <td>{c.program_name ?? "—"}</td>
-                <td>
-                  {c.student_count}
-                  {c.capacity ? ` / ${c.capacity}` : ""}
-                </td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Classe</th>
+                <th>Niveau</th>
+                <th>Année</th>
+                <th>Formation</th>
+                <th>Effectif</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {classes.results.map((c) => (
+                <tr key={c.id}>
+                  <td>{c.name}</td>
+                  <td>{c.level}</td>
+                  <td>{c.school_year_label}</td>
+                  <td>{c.program_name ?? "—"}</td>
+                  <td>
+                    {c.student_count}
+                    {c.capacity ? ` / ${c.capacity}` : ""}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className="admin-section">
         <h2>Matières</h2>
         <p className="muted">
-          {subjects.results.map((s) => `${s.name}${s.credits ? ` (${s.credits} crédits)` : ""}`).join(" · ") || "Aucune"}
+          {subjects.results.map((s) => `${s.name}${s.credits ? ` (${s.credits} crédits)` : ""}`).join(" · ") ||
+            "Aucune"}
         </p>
         <ActionForm action={createSubject} submitLabel="Créer la matière">
           <label>

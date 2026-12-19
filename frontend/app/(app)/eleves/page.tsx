@@ -33,34 +33,36 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         <button type="submit">Rechercher</button>
       </form>
       <p className="muted">{data.count} élève(s)</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Matricule</th>
-            <th>Nom</th>
-            <th>Prénom</th>
-            <th>Date de naissance</th>
-            <th>Classe</th>
-            <th>Statut</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.results.map((s) => (
-            <tr key={s.id}>
-              <td>{s.registration_number}</td>
-              <td>{s.last_name}</td>
-              <td>{s.first_name}</td>
-              <td>{new Date(s.birth_date).toLocaleDateString("fr-FR")}</td>
-              <td>{s.class_name ?? "—"}</td>
-              <td>{s.is_active ? "Actif" : "Inactif"}</td>
-              <td>
-                <Link href={`/eleves/${s.id}`}>Bulletin</Link>
-              </td>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Matricule</th>
+              <th>Nom</th>
+              <th>Prénom</th>
+              <th>Date de naissance</th>
+              <th>Classe</th>
+              <th>Statut</th>
+              <th></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.results.map((s) => (
+              <tr key={s.id}>
+                <td>{s.registration_number}</td>
+                <td>{s.last_name}</td>
+                <td>{s.first_name}</td>
+                <td>{new Date(s.birth_date).toLocaleDateString("fr-FR")}</td>
+                <td>{s.class_name ?? "—"}</td>
+                <td>{s.is_active ? "Actif" : "Inactif"}</td>
+                <td>
+                  <Link href={`/eleves/${s.id}`}>Bulletin</Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

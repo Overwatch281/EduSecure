@@ -87,7 +87,7 @@ export default async function AnnouncementsPage() {
             </span>
             <p style={{ whiteSpace: "pre-line" }}>{a.body}</p>
             {staff && (
-              <ActionForm action={deleteAnnouncement} submitLabel="Supprimer" confirmLabel="Confirmer la suppression" className="inline-form">
+              <ActionForm action={deleteAnnouncement} submitLabel="Supprimer" confirmLabel="Confirmer la suppression" className="inline-form discreet">
                 <input type="hidden" name="id" value={a.id} />
               </ActionForm>
             )}

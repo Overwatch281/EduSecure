@@ -4,7 +4,13 @@ import { apiGet, getMe } from "@/lib/api";
 import { changePassword, disableTwoFactor, logoutEverywhere } from "./actions";
 import { TwoFactorSetup } from "./TwoFactorSetup";
 
-type HistoryEntry = { timestamp: string; action: string; action_label: string; ip_address: string | null; user_agent: string };
+type HistoryEntry = {
+  timestamp: string;
+  action: string;
+  action_label: string;
+  ip_address: string | null;
+  user_agent: string;
+};
 
 function device(userAgent: string) {
   if (!userAgent) return "—";
@@ -32,10 +38,7 @@ function device(userAgent: string) {
 }
 
 export default async function SecurityPage() {
-  const [me, history] = await Promise.all([
-    getMe(),
-    apiGet<HistoryEntry[]>("auth/login-history/"),
-  ]);
+  const [me, history] = await Promise.all([getMe(), apiGet<HistoryEntry[]>("auth/login-history/")]);
 
   return (
     <>
@@ -49,8 +52,8 @@ export default async function SecurityPage() {
             <input name="current_password" type="password" autoComplete="current-password" required />
           </label>
           <label>
-            Nouveau mot de passe (12 caractères minimum)
-            <input name="new_password" type="password" autoComplete="new-password" minLength={12} required />
+            Nouveau mot de passe
+            <input name="new_password" placeholder="12 caractères minimum" type="password" autoComplete="new-password" minLength={12} required />
           </label>
           <label>
             Confirmation
@@ -99,26 +102,28 @@ export default async function SecurityPage() {
 
       <section className="admin-section">
         <h2>Dernières connexions</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Événement</th>
-              <th>Adresse IP</th>
-              <th>Appareil</th>
-            </tr>
-          </thead>
-          <tbody>
-            {history.map((h, i) => (
-              <tr key={i}>
-                <td>{new Date(h.timestamp).toLocaleString("fr-FR")}</td>
-                <td className={h.action === "LOGIN" ? undefined : "error"}>{h.action_label}</td>
-                <td>{h.ip_address ?? "—"}</td>
-                <td>{device(h.user_agent)}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Événement</th>
+                <th>Adresse IP</th>
+                <th>Appareil</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {history.map((h, i) => (
+                <tr key={i}>
+                  <td>{new Date(h.timestamp).toLocaleString("fr-FR")}</td>
+                  <td className={h.action === "LOGIN" ? undefined : "error"}>{h.action_label}</td>
+                  <td>{h.ip_address ?? "—"}</td>
+                  <td>{device(h.user_agent)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </>
   );

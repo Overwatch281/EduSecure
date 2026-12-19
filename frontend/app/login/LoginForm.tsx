@@ -53,11 +53,11 @@ export function LoginForm({ notice }: { notice?: string }) {
       {notice && <p className="success">{notice}</p>}
       <label style={otpStep ? { display: "none" } : undefined}>
         Identifiant, e-mail ou matricule
-        <input name="username" autoComplete="username" required />
+        <input id="login-username" name="username" autoComplete="username" required />
       </label>
-      <label style={otpStep ? { display: "none" } : undefined}>
+      <label htmlFor="login-password" style={otpStep ? { display: "none" } : undefined}>
         Mot de passe
-        <input name="password" type="password" autoComplete="current-password" required />
+        <input id="login-password" name="password" type="password" autoComplete="current-password" required />
       </label>
       {otpStep && (
         <label>

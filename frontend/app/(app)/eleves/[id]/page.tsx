@@ -41,7 +41,10 @@ export default async function ReportCardPage({
       <h1>Bulletin de {card.student_name}</h1>
       <nav className="search" aria-label="Trimestre">
         {["1", "2", "3"].map((t) => (
-          <Link key={t} href={`?term=${t}`} className={t === safeTerm ? "button" : undefined}
+          <Link
+            key={t}
+            href={`?term=${t}`}
+            className={t === safeTerm ? "button" : undefined}
             aria-current={t === safeTerm ? "page" : undefined}
           >
             Trimestre {t}
@@ -65,22 +68,24 @@ export default async function ReportCardPage({
       {card.subjects.length === 0 ? (
         <p className="muted">Aucune note pour ce trimestre.</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Matière</th>
-              <th>Moyenne / 20</th>
-            </tr>
-          </thead>
-          <tbody>
-            {card.subjects.map((s) => (
-              <tr key={s.subject}>
-                <td>{s.subject}</td>
-                <td>{s.average}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Matière</th>
+                <th>Moyenne / 20</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {card.subjects.map((s) => (
+                <tr key={s.subject}>
+                  <td>{s.subject}</td>
+                  <td>{s.average}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <p className="muted">Les absences et retards sont comptés sur toute l&apos;année.</p>
     </>

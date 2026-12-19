@@ -15,7 +15,12 @@ type Doc = {
   uploaded_by_name: string | null;
   created_at: string;
 };
-type Student = { id: number; first_name: string; last_name: string; is_active: boolean };
+type Student = {
+  id: number;
+  first_name: string;
+  last_name: string;
+  is_active: boolean;
+};
 
 const CATEGORIES = [
   ["CERTIFICATE", "Certificat"],
@@ -29,7 +34,11 @@ function formatSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} Ko` : `${(bytes / 1024 / 1024).toFixed(1)} Mo`;
 }
 
-export default async function DocumentsPage({ searchParams }: { searchParams: Promise<{ eleve?: string; erreur?: string }> }) {
+export default async function DocumentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ eleve?: string; erreur?: string }>;
+}) {
   const { eleve = "", erreur } = await searchParams;
   const me = await getMe();
   const staff = isStaff(me.role);
@@ -58,7 +67,11 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
           <ActionForm action={uploadDocument} submitLabel="Déposer">
             <label>
               Élève
-              <select name="student" required defaultValue={eleve || (activeStudents.length === 1 ? activeStudents[0].id : "")}>
+              <select
+                name="student"
+                required
+                defaultValue={eleve || (activeStudents.length === 1 ? activeStudents[0].id : "")}
+              >
                 <option value="" disabled>
                   Choisir
                 </option>
@@ -87,7 +100,13 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
                     ))}
                   </select>
                 </label>
-                <label style={{ flexDirection: "row", alignItems: "center", gap: "0.5rem" }}>
+                <label
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                  }}
+                >
                   <input type="checkbox" name="visible_to_family" defaultChecked />
                   Visible par la famille
                 </label>
@@ -95,7 +114,12 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
             )}
             <label>
               Fichier (PDF, JPEG ou PNG, 5 Mo maximum)
-              <input name="file" type="file" required accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" />
+              <input
+                name="file"
+                type="file"
+                required
+                accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+              />
             </label>
           </ActionForm>
         </>
@@ -116,48 +140,50 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
       )}
 
       <p className="muted">{docs.count} document(s)</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Élève</th>
-            <th>Titre</th>
-            <th>Catégorie</th>
-            <th>Fichier</th>
-            {!family && me.role !== "STUDENT" && <th>Famille</th>}
-            <th>Déposé par</th>
-            {staff && <th></th>}
-          </tr>
-        </thead>
-        <tbody>
-          {docs.results.map((d) => (
-            <tr key={d.id}>
-              <td>{new Date(d.created_at).toLocaleDateString("fr-FR")}</td>
-              <td>{d.student_name}</td>
-              <td>{d.title}</td>
-              <td>{d.category_label}</td>
-              <td>
-                <a href={`/api/documents/${d.id}/download`}>{d.original_name}</a>{" "}
-                <span className="muted">({formatSize(d.size)})</span>
-              </td>
-              {!family && me.role !== "STUDENT" && <td>{d.visible_to_family ? "Visible" : "Masqué"}</td>}
-              <td>{d.uploaded_by_name ?? "—"}</td>
-              {staff && (
-                <td>
-                  <ActionForm
-                    action={deleteDocument}
-                    submitLabel="Supprimer"
-                    confirmLabel="Confirmer la suppression"
-                    className="inline-form"
-                  >
-                    <input type="hidden" name="id" value={d.id} />
-                  </ActionForm>
-                </td>
-              )}
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Élève</th>
+              <th>Titre</th>
+              <th>Catégorie</th>
+              <th>Fichier</th>
+              {!family && me.role !== "STUDENT" && <th>Famille</th>}
+              <th>Déposé par</th>
+              {staff && <th></th>}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {docs.results.map((d) => (
+              <tr key={d.id}>
+                <td>{new Date(d.created_at).toLocaleDateString("fr-FR")}</td>
+                <td>{d.student_name}</td>
+                <td>{d.title}</td>
+                <td>{d.category_label}</td>
+                <td>
+                  <a href={`/api/documents/${d.id}/download`}>{d.original_name}</a>{" "}
+                  <span className="muted">({formatSize(d.size)})</span>
+                </td>
+                {!family && me.role !== "STUDENT" && <td>{d.visible_to_family ? "Visible" : "Masqué"}</td>}
+                <td>{d.uploaded_by_name ?? "—"}</td>
+                {staff && (
+                  <td>
+                    <ActionForm
+                      action={deleteDocument}
+                      submitLabel="Supprimer"
+                      confirmLabel="Confirmer la suppression"
+                      className="inline-form"
+                    >
+                      <input type="hidden" name="id" value={d.id} />
+                    </ActionForm>
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

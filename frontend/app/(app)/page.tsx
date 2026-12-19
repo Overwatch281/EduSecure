@@ -76,6 +76,11 @@ type Dashboard = {
 
 type Tone = "blue" | "teal" | "amber" | "red" | "violet";
 
+// « absence(s) » devient « absence » ou « absences » selon le nombre affiché.
+function plural(label: string, value: number | string) {
+  return label.replaceAll("(s)", typeof value === "number" && value <= 1 ? "" : "s");
+}
+
 function Stat({
   value,
   label,
@@ -98,7 +103,7 @@ function Stat({
       </span>
       <div>
         <div className={alert ? "stat stat-alert" : "stat"}>{value}</div>
-        <div className="muted">{label}</div>
+        <div className="muted stat-label">{plural(label, value)}</div>
       </div>
     </>
   );
@@ -141,7 +146,7 @@ export default async function DashboardPage() {
             />
             <Stat
               value={d.absences_unjustified_30d ?? 0}
-              label="absences non justifiées (30 jours)"
+              label="absences non justifiées sur 30 jours"
               href="/absences"
               icon={UserX}
               tone="red"

@@ -66,8 +66,8 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
           </select>
         </label>
         <label>
-          Mot de passe provisoire (12 caractères minimum)
-          <input name="password" type="password" required minLength={12} autoComplete="new-password" />
+          Mot de passe provisoire
+          <input name="password" placeholder="12 caractères minimum" type="password" required minLength={12} autoComplete="new-password" />
         </label>
       </ActionForm>
 
@@ -83,82 +83,84 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
         <button type="submit">Filtrer</button>
       </form>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Identifiant</th>
-            <th>Nom</th>
-            <th>Rôle</th>
-            <th>Dernière connexion</th>
-            <th>Statut</th>
-            <th>Sécurité</th>
-            <th>Nouveau mot de passe</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.results.map((u) => (
-            <tr key={u.id}>
-              <td>{u.username}</td>
-              <td>
-                {u.first_name} {u.last_name}
-                {u.email && <div className="muted">{u.email}</div>}
-              </td>
-              <td>{ROLE_LABELS[u.role]}</td>
-              <td>{u.last_login ? new Date(u.last_login).toLocaleString("fr-FR") : "Jamais"}</td>
-              <td>
-                {u.id === me.id ? (
-                  "Vous"
-                ) : (
-                  <ActionForm
-                    action={setUserActive}
-                    submitLabel={u.is_active ? "Désactiver" : "Réactiver"}
-                    confirmLabel={u.is_active ? "Confirmer" : undefined}
-                    className="inline-form"
-                  >
-                    <input type="hidden" name="id" value={u.id} />
-                    <input type="hidden" name="active" value={u.is_active ? "false" : "true"} />
-                    <span className={u.is_active ? "success" : "error"}>{u.is_active ? "Actif" : "Inactif"}</span>
-                  </ActionForm>
-                )}
-              </td>
-              <td>
-                {u.is_locked && (
-                  <ActionForm action={unlockUser} submitLabel="Déverrouiller" className="inline-form">
-                    <input type="hidden" name="id" value={u.id} />
-                    <span className="error">Verrouillé</span>
-                  </ActionForm>
-                )}
-                {u.totp_enabled && u.id !== me.id && (
-                  <ActionForm
-                    action={resetTwoFactor}
-                    submitLabel="Retirer la 2FA"
-                    confirmLabel="Confirmer"
-                    className="inline-form"
-                  >
-                    <input type="hidden" name="id" value={u.id} />
-                    <span className="success">2FA</span>
-                  </ActionForm>
-                )}
-                {u.totp_enabled && u.id === me.id && <span className="success">2FA</span>}
-                {!u.is_locked && !u.totp_enabled && <span className="muted">—</span>}
-              </td>
-              <td>
-                <ActionForm action={resetPassword} submitLabel="Changer" className="inline-form">
-                  <input type="hidden" name="id" value={u.id} />
-                  <input
-                    name="password"
-                    type="password"
-                    required
-                    minLength={12}
-                    autoComplete="new-password"
-                    aria-label={`Nouveau mot de passe pour ${u.username}`}
-                  />
-                </ActionForm>
-              </td>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Identifiant</th>
+              <th>Nom</th>
+              <th>Rôle</th>
+              <th>Dernière connexion</th>
+              <th>Statut</th>
+              <th>Sécurité</th>
+              <th>Nouveau mot de passe</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {users.results.map((u) => (
+              <tr key={u.id}>
+                <td>{u.username}</td>
+                <td>
+                  {u.first_name} {u.last_name}
+                  {u.email && <div className="muted">{u.email}</div>}
+                </td>
+                <td>{ROLE_LABELS[u.role]}</td>
+                <td>{u.last_login ? new Date(u.last_login).toLocaleString("fr-FR") : "Jamais"}</td>
+                <td>
+                  {u.id === me.id ? (
+                    "Vous"
+                  ) : (
+                    <ActionForm
+                      action={setUserActive}
+                      submitLabel={u.is_active ? "Désactiver" : "Réactiver"}
+                      confirmLabel={u.is_active ? "Confirmer" : undefined}
+                      className="inline-form"
+                    >
+                      <input type="hidden" name="id" value={u.id} />
+                      <input type="hidden" name="active" value={u.is_active ? "false" : "true"} />
+                      <span className={u.is_active ? "success" : "error"}>{u.is_active ? "Actif" : "Inactif"}</span>
+                    </ActionForm>
+                  )}
+                </td>
+                <td>
+                  {u.is_locked && (
+                    <ActionForm action={unlockUser} submitLabel="Déverrouiller" className="inline-form">
+                      <input type="hidden" name="id" value={u.id} />
+                      <span className="error">Verrouillé</span>
+                    </ActionForm>
+                  )}
+                  {u.totp_enabled && u.id !== me.id && (
+                    <ActionForm
+                      action={resetTwoFactor}
+                      submitLabel="Retirer la 2FA"
+                      confirmLabel="Confirmer"
+                      className="inline-form"
+                    >
+                      <input type="hidden" name="id" value={u.id} />
+                      <span className="success">2FA</span>
+                    </ActionForm>
+                  )}
+                  {u.totp_enabled && u.id === me.id && <span className="success">2FA</span>}
+                  {!u.is_locked && !u.totp_enabled && <span className="muted">—</span>}
+                </td>
+                <td>
+                  <ActionForm action={resetPassword} submitLabel="Changer" className="inline-form">
+                    <input type="hidden" name="id" value={u.id} />
+                    <input
+                      name="password"
+                      type="password"
+                      required
+                      minLength={12}
+                      autoComplete="new-password"
+                      aria-label={`Nouveau mot de passe pour ${u.username}`}
+                    />
+                  </ActionForm>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

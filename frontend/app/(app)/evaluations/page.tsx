@@ -87,34 +87,36 @@ export default async function EvaluationsPage() {
         </label>
       </ActionForm>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Classe</th>
-            <th>Matière</th>
-            <th>Intitulé</th>
-            <th>Trimestre</th>
-            <th>Coef.</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {evaluations.results.map((e) => (
-            <tr key={e.id}>
-              <td>{new Date(e.date).toLocaleDateString("fr-FR")}</td>
-              <td>{e.class_name}</td>
-              <td>{e.subject_name}</td>
-              <td>{e.title}</td>
-              <td>{e.term_label}</td>
-              <td>{Number(e.coefficient)}</td>
-              <td>
-                <Link href={`/evaluations/${e.id}`}>Saisir les notes</Link>
-              </td>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Classe</th>
+              <th>Matière</th>
+              <th>Intitulé</th>
+              <th>Trimestre</th>
+              <th>Coef.</th>
+              <th></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {evaluations.results.map((e) => (
+              <tr key={e.id}>
+                <td>{new Date(e.date).toLocaleDateString("fr-FR")}</td>
+                <td>{e.class_name}</td>
+                <td>{e.subject_name}</td>
+                <td>{e.title}</td>
+                <td>{e.term_label}</td>
+                <td>{Number(e.coefficient)}</td>
+                <td>
+                  <Link href={`/evaluations/${e.id}`}>Saisir les notes</Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }
