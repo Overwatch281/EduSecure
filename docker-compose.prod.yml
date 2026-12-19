@@ -5,6 +5,7 @@ x-backend-env: &backend-env
   DJANGO_DEBUG: "false"
   DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?DJANGO_SECRET_KEY manquant}
   DJANGO_ALLOWED_HOSTS: backend
+  DJANGO_TIME_ZONE: ${DJANGO_TIME_ZONE:-UTC}
   # Nginx redirige déjà vers HTTPS ; les appels internes Next.js -> Django restent en HTTP.
   DJANGO_SECURE_SSL_REDIRECT: "false"
   DATABASE_URL: postgres://edusecure:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}@db:5432/edusecure

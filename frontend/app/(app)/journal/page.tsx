@@ -8,7 +8,7 @@ type AuditEntry = {
   username: string;
   action_label: string;
   target_repr: string;
-  details: { username?: unknown };
+  details: { username?: unknown; origine?: unknown; fichier?: unknown; sauvegarde?: unknown };
   ip_address: string | null;
 };
 
@@ -78,12 +78,18 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                 {e.username ||
                   (typeof e.details?.username === "string" && e.details.username ? (
                     <span className="muted">tentative : {e.details.username}</span>
+                  ) : e.details?.origine === "commande" ? (
+                    <span className="muted">serveur (commande)</span>
                   ) : (
                     "—"
                   ))}
               </td>
               <td>{e.action_label}</td>
-              <td>{e.target_repr || "—"}</td>
+              <td>
+                {e.target_repr ||
+                  [e.details?.fichier, e.details?.sauvegarde].find((v): v is string => typeof v === "string") ||
+                  "—"}
+              </td>
               <td>{e.ip_address ?? "—"}</td>
             </tr>
           ))}

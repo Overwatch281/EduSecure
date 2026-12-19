@@ -13,6 +13,7 @@ from rest_framework.test import APIClient
 from academics.models import Absence
 from accounts.models import Role, User
 from audit.models import AuditAction, AuditLog
+from audit.services import log_action
 from notifications.models import Notification
 from school.models import SchoolClass, SchoolYear, Student
 
@@ -117,8 +118,13 @@ class BackupTests(TransactionTestCase):
         self.assertIn("Sauvegarde valide", out.getvalue())
         with self.assertRaises(CommandError):
             call_command("backup_verify", str(self.tmp / "absent.esbk"))
+        log_action(None, AuditAction.LOGIN_FAILED, details={"username": "apres-sauvegarde"}, user=None)
         call_command("backup_restore", str(backup_path(name)), "--oui", stdout=out)
-        self.assertTrue(AuditLog.objects.filter(action=AuditAction.BACKUP_RESTORED).exists())
+        restored = AuditLog.objects.get(action=AuditAction.BACKUP_RESTORED)
+        self.assertEqual(restored.details["fichier"], name)
+        # Les traces postérieures à la sauvegarde ne sont pas effacées par la restauration.
+        self.assertTrue(AuditLog.objects.filter(details__username="apres-sauvegarde").exists())
+        self.assertTrue(AuditLog.objects.filter(details__motif="avant restauration").exists())
         # L'état d'avant la restauration a été sauvegardé.
         self.assertEqual(len(list_backups()), 2)
 

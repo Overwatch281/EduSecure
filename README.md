@@ -102,6 +102,7 @@ l'environnement Python peut y échouer et le serveur de développement peut s'ar
 | `FRONTEND_URL` | Adresse du site dans les e-mails de réinitialisation | http://localhost:3000 |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Envoi des e-mails (SMTP). En développement, les e-mails s'affichent dans la console du backend. | console |
 | `BACKUP_ENCRYPTION_KEY`, `BACKUP_DIR`, `BACKUP_KEEP` | Sauvegardes (voir ci-dessous) | obligatoire hors développement / `backend/var/backups` / 14 |
+| `DJANGO_TIME_ZONE` | Fuseau horaire (noms des sauvegardes, dates côté serveur), par exemple `Europe/Paris` | UTC |
 | `IDLE_LOGOUT_MINUTES` (frontend) | Déconnexion après inactivité | 15 |
 
 Les comptes de démonstration ont une adresse fictive `<identifiant>@demo.edusecure.test` pour essayer « mot de passe oublié ».

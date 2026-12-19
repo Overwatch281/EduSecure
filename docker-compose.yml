@@ -4,6 +4,7 @@ x-backend-env: &backend-env
   DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
   DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-a-changer}
   DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+  DJANGO_TIME_ZONE: ${DJANGO_TIME_ZONE:-UTC}
   DATABASE_URL: postgres://edusecure:${POSTGRES_PASSWORD:-edusecure}@db:5432/edusecure
   AUDIT_TRUST_X_REAL_IP: "true"
   MEDIA_ROOT: /data/media

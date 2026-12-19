@@ -26,12 +26,22 @@ class Command(BaseCommand):
             if answer.strip() != "RESTAURER":
                 raise CommandError("Restauration annulée.")
         try:
+            before = None
             if not options["sans_sauvegarde_avant"]:
                 # Sans rétention : elle pourrait supprimer le fichier qu'on s'apprête à restaurer.
                 before = create_backup(retention=False)
+                log_action(
+                    None,
+                    AuditAction.BACKUP_CREATED,
+                    details={"fichier": before.name, "origine": "commande", "motif": "avant restauration"},
+                    user=None,
+                )
                 self.stdout.write(f"État actuel sauvegardé dans {before.name}")
             manifest = restore_backup(path)
-            log_action(None, AuditAction.BACKUP_RESTORED, details={"fichier": path.name}, user=None)
+            details = {"fichier": path.name, "origine": "commande", "sauvegarde_du": manifest.get("created_at")}
+            if before:
+                details["etat_precedent"] = before.name
+            log_action(None, AuditAction.BACKUP_RESTORED, details=details, user=None)
         except (BackupError, OSError) as exc:
             raise CommandError(str(exc)) from exc
         self.stdout.write(self.style.SUCCESS(f"Restauration terminée (sauvegarde du {manifest['created_at']})."))

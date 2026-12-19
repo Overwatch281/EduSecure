@@ -120,7 +120,8 @@ ne jamais y mettre la clé.
 **Testez une restauration au moins une fois par trimestre**, sur une machine de test, avec la commande
 `backup_restore`. Une sauvegarde jamais restaurée n'est pas une sauvegarde fiable.
 
-Pour restaurer en production (remplace toutes les données ; l'état actuel est sauvegardé juste avant) :
+Pour restaurer en production (remplace toutes les données ; l'état actuel est sauvegardé juste avant, et les
+entrées du journal d'audit postérieures à la sauvegarde sont conservées) :
 
 ```sh
 edc exec backend python manage.py backup_restore /data/backups/edusecure-AAAAMMJJ-HHMMSS.esbk
