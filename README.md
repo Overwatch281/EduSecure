@@ -24,7 +24,49 @@ avec une attention particulière à la sécurité et à la protection des donné
 - Base de données : PostgreSQL
 - Déploiement : Docker, Nginx, stockage S3
 
-## État
+## Ce qui fonctionne aujourd'hui
 
-Projet en phase de conception. Le cahier des charges de référence est le document
-« EduSecure » (v2.0). Le code de l'application n'a pas encore été écrit.
+- Connexion par identifiant et mot de passe (Argon2id, jetons JWT courts, révocation à la déconnexion,
+  limitation des tentatives).
+- Cinq rôles : administrateur, direction, enseignant, élève, parent.
+- Années scolaires, classes, enseignants et élèves, avec des droits par rôle :
+  la direction voit tout, un enseignant ne voit que ses classes, un parent ses enfants, un élève sa fiche.
+- Journal d'audit non modifiable : connexions, échecs de connexion, créations, modifications, désactivations.
+- Interface web : connexion, tableau de bord, liste des élèves, liste des classes, journal d'audit.
+
+Les notes, absences et inscriptions viendront dans les prochaines étapes.
+
+## Lancer le projet en local
+
+Avec Docker :
+
+```bash
+docker compose up --build
+docker compose exec backend python manage.py seed_demo   # données de démonstration
+```
+
+Puis ouvrir http://localhost:3000. Les comptes de démonstration sont `admin`, `direction`, `prof`,
+`parent` et `eleve`, avec le mot de passe `Demo-EduSecure-2026`.
+
+Sans Docker :
+
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+export DJANGO_DEBUG=true
+python manage.py migrate && python manage.py seed_demo
+python manage.py runserver
+
+cd ../frontend
+npm install
+npm run dev
+```
+
+## Organisation du code
+
+- `backend/` : API Django REST (`accounts` pour les comptes et rôles, `school` pour la scolarité,
+  `audit` pour le journal).
+- `frontend/` : interface Next.js. Les jetons sont gardés dans des cookies `httpOnly`,
+  jamais accessibles au JavaScript du navigateur.
+- Tests : `cd backend && python manage.py test`.
