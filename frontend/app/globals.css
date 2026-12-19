@@ -74,3 +74,13 @@ h2 { font-size: 1.1rem; margin-top: 0; }
 .admin-section { margin-bottom: 2.5rem; }
 a.card { text-decoration: none; color: var(--text); }
 a.card:hover { border-color: var(--primary); }
+textarea { padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; font-family: inherit; }
+.stat-alert { color: #b42318; }
+.badge { display: inline-block; min-width: 1.4rem; margin-left: 0.4rem; padding: 0 0.4rem; border-radius: 999px; background: #b42318; color: #fff; font-size: 0.75rem; text-align: center; }
+.announcement { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
+.announcement p { margin: 0.4rem 0; }
+.notifications { list-style: none; padding: 0; }
+.notifications li { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.5rem; background: var(--surface); }
+.notifications li.unread { border-left: 4px solid var(--primary, #2563eb); }
+.notifications li.read { opacity: 0.75; }
+.cards + .admin-section { margin-top: 2rem; }

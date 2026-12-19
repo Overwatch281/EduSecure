@@ -44,6 +44,12 @@ avec une attention particulière à la sécurité et à la protection des donné
 - Formations : départements, formations (cycle, durée, responsable), classes rattachées, matières avec crédits.
 - Administration dans l'interface : comptes (création, désactivation, mot de passe), fiches enseignants et
   affectations, années, départements, formations, classes et matières.
+- Notifications automatiques à l'élève et à ses parents : nouvelle note, absence ou retard, justification,
+  document déposé, inscription. Compteur de non-lues dans le menu, « tout marquer comme lu ».
+- Annonces : la direction écrit à tout l'établissement, au personnel, aux enseignants, aux familles ou à une
+  classe ; un enseignant écrit seulement à ses classes. Chaque annonce notifie ses destinataires.
+- Tableau de bord selon le rôle : indicateurs et alertes de sécurité pour la direction, cours du jour et
+  notes à compléter pour l'enseignant, prochain cours, dernières notes et absences pour chaque enfant.
 - Interface web : connexion, tableau de bord, élèves et bulletins, classes, notes, absences, journal d'audit.
 - Saisie dans l'interface : la direction ajoute des élèves et justifie les absences ; un enseignant crée
   ses évaluations, remplit la feuille de notes de la classe et signale les absences et retards.

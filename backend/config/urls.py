@@ -6,7 +6,9 @@ from rest_framework.routers import DefaultRouter
 from academics.views import AbsenceViewSet, EvaluationViewSet, GradeViewSet, ReportCardView, SubjectViewSet
 from accounts.views import UserViewSet
 from audit.views import AuditLogViewSet
+from config.dashboard import DashboardView
 from documents.views import DocumentViewSet
+from notifications.views import AnnouncementViewSet, NotificationViewSet
 from school.views import (
     DepartmentViewSet,
     EnrollmentViewSet,
@@ -33,6 +35,8 @@ router.register("grades", GradeViewSet, basename="grade")
 router.register("absences", AbsenceViewSet, basename="absence")
 router.register("timetable", TimeSlotViewSet, basename="timeslot")
 router.register("documents", DocumentViewSet, basename="document")
+router.register("notifications", NotificationViewSet, basename="notification")
+router.register("announcements", AnnouncementViewSet, basename="announcement")
 router.register("audit-logs", AuditLogViewSet, basename="audit-log")
 
 
@@ -44,6 +48,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health, name="health"),
     path("api/auth/", include("accounts.urls")),
+    path("api/dashboard/", DashboardView.as_view(), name="dashboard"),
     path("api/students/<int:student_id>/report-card/", ReportCardView.as_view(), name="report-card"),
     path("api/", include(router.urls)),
 ]

@@ -1,11 +1,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { getMe } from "@/lib/api";
+import { ApiError, apiGet, getMe } from "@/lib/api";
 import { ROLE_LABELS, isStaff } from "@/lib/session";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const me = await getMe();
+  const [me, unread] = await Promise.all([
+    getMe(),
+    apiGet<{ count: number }>("notifications/unread_count/").catch((error) => {
+      // Le compteur ne doit pas bloquer la page ; les redirections passent.
+      if (error instanceof ApiError) return { count: 0 };
+      throw error;
+    }),
+  ]);
   const name = `${me.first_name} ${me.last_name}`.trim() || me.username;
 
   return (
@@ -13,6 +20,15 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <nav className="sidebar">
         <div className="brand">EduSecure</div>
         <Link href="/">Tableau de bord</Link>
+        <Link href="/notifications">
+          Notifications
+          {unread.count > 0 && (
+            <span className="badge" aria-label={`${unread.count} non lue(s)`}>
+              {unread.count > 99 ? "99+" : unread.count}
+            </span>
+          )}
+        </Link>
+        <Link href="/annonces">Annonces</Link>
         <Link href="/eleves">Élèves</Link>
         <Link href="/classes">Classes</Link>
         <Link href="/emploi-du-temps">Emploi du temps</Link>

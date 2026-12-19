@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "academics",
     "timetable",
     "documents",
+    "notifications",
 ]
 
 MIDDLEWARE = [
