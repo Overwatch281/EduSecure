@@ -63,6 +63,8 @@ const FIELD_LABELS: Record<string, string> = {
   start_time: "Début",
   end_time: "Fin",
   room: "Salle",
+  file: "Fichier",
+  category: "Catégorie",
   term: "Trimestre",
 };
 
@@ -96,6 +98,30 @@ export async function apiSend(
   const data = response.status === 204 ? {} : await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 403) return { ok: false, error: "Vous n'avez pas le droit de faire cette action." };
+    return { ok: false, error: formatErrors(data) };
+  }
+  return { ok: true, data };
+}
+
+/** Envoi d'un formulaire avec fichier (multipart) vers l'API Django. */
+export async function apiUpload(
+  path: string,
+  form: FormData,
+): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; error: string }> {
+  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+  if (!token) redirect("/login");
+  const response = await fetch(`${BACKEND_URL}/api/${path}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+    body: form,
+    cache: "no-store",
+  }).catch(() => null);
+  if (!response) return { ok: false, error: "Le serveur est injoignable." };
+  if (response.status === 401) redirect("/login");
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (response.status === 403) return { ok: false, error: formatErrors(data) };
+    if (response.status === 413) return { ok: false, error: "Fichier trop volumineux." };
     return { ok: false, error: formatErrors(data) };
   }
   return { ok: true, data };

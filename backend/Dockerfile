@@ -13,7 +13,8 @@ COPY . .
 
 RUN useradd --create-home --uid 10001 edusecure \
     && DJANGO_SECRET_KEY=build python manage.py collectstatic --noinput \
-    && chown -R edusecure /app
+    && mkdir -p /data/media \
+    && chown -R edusecure /app /data
 USER edusecure
 
 EXPOSE 8000

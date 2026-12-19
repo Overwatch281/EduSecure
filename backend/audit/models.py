@@ -11,6 +11,7 @@ class AuditAction(models.TextChoices):
     UPDATE = "UPDATE", "Modification"
     DELETE = "DELETE", "Suppression"
     DEACTIVATE = "DEACTIVATE", "Désactivation"
+    DOWNLOAD = "DOWNLOAD", "Téléchargement"
 
 
 class ImmutableAuditError(Exception):
