@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "school",
     "audit",
     "academics",
+    "timetable",
 ]
 
 MIDDLEWARE = [

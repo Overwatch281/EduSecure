@@ -58,6 +58,11 @@ const FIELD_LABELS: Record<string, string> = {
   reason: "Motif",
   coefficient: "Coefficient",
   max_score: "Barème",
+  teacher: "Enseignant",
+  weekday: "Jour",
+  start_time: "Début",
+  end_time: "Fin",
+  room: "Salle",
   term: "Trimestre",
 };
 
@@ -74,21 +79,21 @@ function formatErrors(data: unknown): string {
 
 /** Écriture vers l'API Django depuis une Server Action, avec le jeton de la session. */
 export async function apiSend(
-  method: "POST" | "PATCH",
+  method: "POST" | "PATCH" | "DELETE",
   path: string,
-  body: Record<string, unknown>,
+  body?: Record<string, unknown>,
 ): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; error: string }> {
   const token = (await cookies()).get(ACCESS_COOKIE)?.value;
   if (!token) redirect("/login");
   const response = await fetch(`${BACKEND_URL}/api/${path}`, {
     method,
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify(body),
+    body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
   }).catch(() => null);
   if (!response) return { ok: false, error: "Le serveur est injoignable." };
   if (response.status === 401) redirect("/login");
-  const data = await response.json().catch(() => ({}));
+  const data = response.status === 204 ? {} : await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 403) return { ok: false, error: "Vous n'avez pas le droit de faire cette action." };
     return { ok: false, error: formatErrors(data) };

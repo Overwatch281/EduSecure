@@ -7,6 +7,7 @@ from django.db import transaction
 from academics.models import Absence, Evaluation, Grade, Subject
 from accounts.models import Role, User
 from school.models import Enrollment, SchoolClass, SchoolYear, Student, Teacher
+from timetable.models import TimeSlot
 
 DEMO_PASSWORD = "Demo-EduSecure-2026"
 
@@ -111,6 +112,21 @@ class Command(BaseCommand):
                 "recorded_by": prof,
             },
         )
+
+        for weekday, start, end, subject, room in [
+            (1, "08:00", "10:00", maths, "Salle 12"),
+            (1, "10:15", "12:00", french, "Salle 12"),
+            (2, "08:00", "09:00", french, "Salle 12"),
+            (3, "10:15", "12:15", maths, "Salle 4"),
+            (4, "14:00", "16:00", maths, "Salle 12"),
+            (5, "08:00", "10:00", french, "Salle 12"),
+        ]:
+            TimeSlot.objects.get_or_create(
+                school_class=class_a,
+                weekday=weekday,
+                start_time=start,
+                defaults={"end_time": end, "subject": subject, "teacher": teacher, "room": room},
+            )
 
         self.stdout.write(
             self.style.SUCCESS(

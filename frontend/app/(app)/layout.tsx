@@ -15,6 +15,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <Link href="/">Tableau de bord</Link>
         <Link href="/eleves">Élèves</Link>
         <Link href="/classes">Classes</Link>
+        <Link href="/emploi-du-temps">Emploi du temps</Link>
         <Link href="/notes">Notes</Link>
         {(isStaff(me.role) || me.role === "TEACHER") && <Link href="/evaluations">Évaluations</Link>}
         <Link href="/absences">Absences</Link>
