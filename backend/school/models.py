@@ -121,3 +121,31 @@ class Student(models.Model):
 
     def __str__(self) -> str:
         return f"{self.last_name.upper()} {self.first_name}"
+
+
+class Enrollment(models.Model):
+    """Inscription d'un élève dans une classe pour une année scolaire."""
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "En attente"
+        VALIDATED = "VALIDATED", "Validée"
+        CANCELLED = "CANCELLED", "Annulée"
+
+    student = models.ForeignKey(Student, on_delete=models.PROTECT, related_name="enrollments", verbose_name="élève")
+    school_year = models.ForeignKey(SchoolYear, on_delete=models.PROTECT, related_name="enrollments")
+    school_class = models.ForeignKey(
+        SchoolClass, on_delete=models.PROTECT, related_name="enrollments", verbose_name="classe"
+    )
+    status = models.CharField("statut", max_length=20, choices=Status.choices, default=Status.PENDING)
+    enrolled_on = models.DateField("date d'inscription", auto_now_add=True)
+    notes = models.TextField("remarques", blank=True)
+
+    class Meta:
+        verbose_name = "inscription"
+        ordering = ["-school_year__start_date", "student__last_name"]
+        constraints = [
+            models.UniqueConstraint(fields=["student", "school_year"], name="une_inscription_par_annee"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.student} – {self.school_class}"

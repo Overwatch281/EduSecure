@@ -3,9 +3,10 @@ from django.http import JsonResponse
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from academics.views import AbsenceViewSet, EvaluationViewSet, GradeViewSet, ReportCardView, SubjectViewSet
 from accounts.views import UserViewSet
 from audit.views import AuditLogViewSet
-from school.views import SchoolClassViewSet, SchoolYearViewSet, StudentViewSet, TeacherViewSet
+from school.views import EnrollmentViewSet, SchoolClassViewSet, SchoolYearViewSet, StudentViewSet, TeacherViewSet
 
 router = DefaultRouter()
 router.register("users", UserViewSet, basename="user")
@@ -13,6 +14,11 @@ router.register("school-years", SchoolYearViewSet, basename="school-year")
 router.register("teachers", TeacherViewSet, basename="teacher")
 router.register("classes", SchoolClassViewSet, basename="school-class")
 router.register("students", StudentViewSet, basename="student")
+router.register("enrollments", EnrollmentViewSet, basename="enrollment")
+router.register("subjects", SubjectViewSet, basename="subject")
+router.register("evaluations", EvaluationViewSet, basename="evaluation")
+router.register("grades", GradeViewSet, basename="grade")
+router.register("absences", AbsenceViewSet, basename="absence")
 router.register("audit-logs", AuditLogViewSet, basename="audit-log")
 
 
@@ -24,5 +30,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health, name="health"),
     path("api/auth/", include("accounts.urls")),
+    path("api/students/<int:student_id>/report-card/", ReportCardView.as_view(), name="report-card"),
     path("api/", include(router.urls)),
 ]

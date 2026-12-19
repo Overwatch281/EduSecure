@@ -1,13 +1,20 @@
 from django.db.models import Q
 from rest_framework import viewsets
+from rest_framework.exceptions import PermissionDenied
 
 from accounts.models import Role
 from accounts.permissions import StaffWriteOthersRead, has_role
 from audit.models import AuditAction
 from audit.services import AuditedModelViewSetMixin, log_action
 
-from .models import SchoolClass, SchoolYear, Student, Teacher
-from .serializers import SchoolClassSerializer, SchoolYearSerializer, StudentSerializer, TeacherSerializer
+from .models import Enrollment, SchoolClass, SchoolYear, Student, Teacher
+from .serializers import (
+    EnrollmentSerializer,
+    SchoolClassSerializer,
+    SchoolYearSerializer,
+    StudentSerializer,
+    TeacherSerializer,
+)
 
 
 def visible_classes(user):
@@ -89,3 +96,40 @@ class StudentViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
         instance.is_active = False
         instance.save(update_fields=["is_active", "updated_at"])
         log_action(self.request, AuditAction.DEACTIVATE, target=instance)
+
+
+class EnrollmentViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
+    """Inscriptions. Valider une inscription place l'élève dans la classe."""
+
+    serializer_class = EnrollmentSerializer
+    permission_classes = [StaffWriteOthersRead]
+
+    def get_queryset(self):
+        qs = Enrollment.objects.select_related("student", "school_class").filter(
+            student__in=visible_students(self.request.user)
+        )
+        if (year := self.request.query_params.get("school_year")) and year.isdigit():
+            qs = qs.filter(school_year_id=year)
+        if (status := self.request.query_params.get("status")) in Enrollment.Status.values:
+            qs = qs.filter(status=status)
+        return qs
+
+    def _apply(self, enrollment):
+        student = enrollment.student
+        if enrollment.status == Enrollment.Status.VALIDATED and enrollment.school_year.is_current:
+            student.school_class = enrollment.school_class
+            student.save(update_fields=["school_class", "updated_at"])
+        elif enrollment.status == Enrollment.Status.CANCELLED and student.school_class_id == enrollment.school_class_id:
+            student.school_class = None
+            student.save(update_fields=["school_class", "updated_at"])
+
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        self._apply(serializer.instance)
+
+    def perform_update(self, serializer):
+        super().perform_update(serializer)
+        self._apply(serializer.instance)
+
+    def perform_destroy(self, instance):
+        raise PermissionDenied("Une inscription ne se supprime pas : passez-la au statut « Annulée ».")

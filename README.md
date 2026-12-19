@@ -32,9 +32,11 @@ avec une attention particulière à la sécurité et à la protection des donné
 - Années scolaires, classes, enseignants et élèves, avec des droits par rôle :
   la direction voit tout, un enseignant ne voit que ses classes, un parent ses enfants, un élève sa fiche.
 - Journal d'audit non modifiable : connexions, échecs de connexion, créations, modifications, désactivations.
-- Interface web : connexion, tableau de bord, liste des élèves, liste des classes, journal d'audit.
-
-Les notes, absences et inscriptions viendront dans les prochaines étapes.
+- Inscriptions par année scolaire : valider une inscription place l'élève dans sa classe.
+- Matières, évaluations (coefficient, barème, trimestre) et notes. Un enseignant ne note que ses classes.
+- Absences et retards : saisis par l'enseignant, justifiés par la direction.
+- Bulletin par trimestre : moyennes par matière ramenées sur 20 et pondérées, moyenne générale, absences.
+- Interface web : connexion, tableau de bord, élèves et bulletins, classes, notes, absences, journal d'audit.
 
 ## Lancer le projet en local
 
@@ -65,8 +67,8 @@ npm run dev
 
 ## Organisation du code
 
-- `backend/` : API Django REST (`accounts` pour les comptes et rôles, `school` pour la scolarité,
-  `audit` pour le journal).
+- `backend/` : API Django REST (`accounts` pour les comptes et rôles, `school` pour la scolarité et les inscriptions,
+  `academics` pour les notes et absences, `audit` pour le journal).
 - `frontend/` : interface Next.js. Les jetons sont gardés dans des cookies `httpOnly`,
   jamais accessibles au JavaScript du navigateur.
 - Tests : `cd backend && python manage.py test`.
