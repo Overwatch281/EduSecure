@@ -58,8 +58,10 @@ sudo certbot certonly --standalone -d ecole.example.org --agree-tos -m admin@eco
 sudo mkdir -p /var/www/certbot
 ```
 
-Le certificat se renouvelle tous les 90 jours. Pour automatiser le renouvellement sans couper le site, ajoutez cette
-tâche avec `sudo crontab -e` :
+Le certificat se renouvelle tous les 90 jours. Le premier est obtenu en mode `--standalone` parce que Nginx ne tourne
+pas encore ; ensuite, le port 80 est occupé par Nginx, donc le renouvellement passe par `--webroot` : certbot dépose
+son fichier de vérification dans `/var/www/certbot`, que Nginx sert. Pour automatiser le renouvellement sans couper le
+site, ajoutez cette tâche avec `sudo crontab -e` :
 
 ```
 0 3 * * 1 certbot renew --webroot -w /var/www/certbot --quiet && docker compose -f /opt/edusecure/docker-compose.prod.yml --env-file /opt/edusecure/deploy/.env exec nginx nginx -s reload
@@ -75,8 +77,12 @@ docker compose -f docker-compose.prod.yml --env-file deploy/.env ps
 Les cinq services doivent être `running` : `db`, `backend`, `backup`, `frontend`, `nginx`. Les migrations de la base
 s'appliquent au démarrage du backend.
 
-Pour éviter de retaper les options, vous pouvez créer un alias :
-`alias edc='docker compose -f /opt/edusecure/docker-compose.prod.yml --env-file /opt/edusecure/deploy/.env'`.
+Pour éviter de retaper les options, créez un alias permanent (les étapes suivantes l'utilisent) :
+
+```sh
+echo "alias edc='docker compose -f /opt/edusecure/docker-compose.prod.yml --env-file /opt/edusecure/deploy/.env'" >> ~/.bashrc
+source ~/.bashrc
+```
 
 ## 7. Créer le premier administrateur
 
@@ -108,7 +114,8 @@ bien un e-mail.
 
 Le service `backup` fait une sauvegarde chiffrée par jour dans le volume Docker `backups` et garde les 14 dernières.
 Une sauvegarde restée sur le serveur ne protège pas d'une panne du serveur : copiez-les ailleurs chaque jour. Par
-exemple, vers un autre serveur avec rsync (tâche `crontab -e`) :
+exemple, vers un autre serveur avec rsync. Le dossier des volumes Docker n'est lisible que par root : ajoutez la tâche
+avec `sudo crontab -e` (et une clé SSH pour root vers l'autre serveur) :
 
 ```
 30 4 * * * rsync -a /var/lib/docker/volumes/edusecure_backups/_data/ sauvegarde@autre-serveur:/sauvegardes/edusecure/

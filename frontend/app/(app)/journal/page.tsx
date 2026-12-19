@@ -6,9 +6,10 @@ type AuditEntry = {
   id: number;
   timestamp: string;
   username: string;
+  action: string;
   action_label: string;
   target_repr: string;
-  details: { username?: unknown; origine?: unknown; fichier?: unknown; sauvegarde?: unknown };
+  details: { username?: unknown; origine?: unknown; fichier?: unknown; sauvegarde?: unknown; etape?: unknown; motif?: unknown };
   ip_address: string | null;
 };
 
@@ -84,7 +85,13 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                     "—"
                   ))}
               </td>
-              <td>{e.action_label}</td>
+              <td>
+                {e.action_label}
+                {typeof e.details?.etape === "string" && <span className="muted"> ({e.details.etape})</span>}
+                {typeof e.details?.motif === "string" && e.action !== "LOGIN_FAILED" && (
+                  <span className="muted"> ({e.details.motif})</span>
+                )}
+              </td>
               <td>
                 {e.target_repr ||
                   [e.details?.fichier, e.details?.sauvegarde].find((v): v is string => typeof v === "string") ||
