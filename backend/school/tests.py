@@ -133,3 +133,10 @@ class SchoolAccessTests(APITestCase):
             "/api/school-years/", {"label": "2027-2028", "start_date": "2027-09-01", "end_date": "2027-01-01"}
         )
         self.assertEqual(response.status_code, 400)
+
+    def test_page_size_is_capped(self):
+        self.client.force_authenticate(self.direction)
+        self.assertEqual(self.client.get("/api/students/?page_size=1").data["next"] is not None, True)
+        response = self.client.get("/api/students/?page_size=100000")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["results"]), 2)
