@@ -1,3 +1,5 @@
+import { AuthLayout } from "@/components/AuthLayout";
+
 import { LoginForm } from "./LoginForm";
 
 const NOTICES: Record<string, string> = {
@@ -9,8 +11,8 @@ const NOTICES: Record<string, string> = {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ raison?: string }> }) {
   const { raison } = await searchParams;
   return (
-    <div className="login">
+    <AuthLayout>
       <LoginForm notice={raison ? NOTICES[raison] : undefined} />
-    </div>
+    </AuthLayout>
   );
 }

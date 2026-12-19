@@ -44,6 +44,12 @@ export function LoginForm({ notice }: { notice?: string }) {
   return (
     <form className="card" onSubmit={onSubmit}>
       <div className="brand">EduSecure</div>
+      <div>
+        <h2>{otpStep ? "Vérification en deux étapes" : "Connexion"}</h2>
+        <p className="muted" style={{ margin: "0.25rem 0 0" }}>
+          {otpStep ? "Ouvrez votre application d'authentification." : "Accédez à votre espace EduSecure."}
+        </p>
+      </div>
       {notice && <p className="success">{notice}</p>}
       <label style={otpStep ? { display: "none" } : undefined}>
         Identifiant, e-mail ou matricule

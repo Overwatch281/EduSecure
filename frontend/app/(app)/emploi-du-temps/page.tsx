@@ -53,10 +53,10 @@ export default async function TimetablePage({
       <div className="search">
         {me.role === "TEACHER" && (
           <>
-            <Link href="?vue=moi" className={mine ? "button" : undefined}>
+            <Link href="?vue=moi" className={mine ? "button" : undefined} aria-current={mine ? "page" : undefined}>
               Mon emploi du temps
             </Link>
-            <Link href="?vue=classe" className={!mine ? "button" : undefined}>
+            <Link href="?vue=classe" className={!mine ? "button" : undefined} aria-current={!mine ? "page" : undefined}>
               Par classe
             </Link>
           </>

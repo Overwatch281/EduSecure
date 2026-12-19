@@ -1,3 +1,18 @@
+import {
+  Bell,
+  BookOpenCheck,
+  CalendarClock,
+  ClipboardList,
+  FileText,
+  GraduationCap,
+  KeyRound,
+  ShieldAlert,
+  TrendingUp,
+  UserCheck,
+  UserX,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 
 import { apiGet, getMe } from "@/lib/api";
@@ -12,7 +27,13 @@ type Slot = {
   class_name: string;
   room: string;
 };
-type Announcement = { id: number; title: string; body: string; author_name: string | null; created_at: string };
+type Announcement = {
+  id: number;
+  title: string;
+  body: string;
+  author_name: string | null;
+  created_at: string;
+};
 type Dashboard = {
   role: string;
   unread_notifications: number;
@@ -28,7 +49,13 @@ type Dashboard = {
   today?: Slot[];
   classes_count?: number;
   evaluations_count?: number;
-  to_grade?: { id: number; title: string; subject: string; class_name: string; missing: number }[];
+  to_grade?: {
+    id: number;
+    title: string;
+    subject: string;
+    class_name: string;
+    missing: number;
+  }[];
   absences_today?: number;
   // Famille
   children?: {
@@ -36,25 +63,51 @@ type Dashboard = {
     name: string;
     class_name: string | null;
     next_slot: Slot | null;
-    latest_grades: { subject: string; title: string; result: string; date: string }[];
+    latest_grades: {
+      subject: string;
+      title: string;
+      result: string;
+      date: string;
+    }[];
     absences_unjustified: number;
     documents: number;
   }[];
 };
 
-function Stat({ value, label, href, alert }: { value: number | string; label: string; href?: string; alert?: boolean }) {
+type Tone = "blue" | "teal" | "amber" | "red" | "violet";
+
+function Stat({
+  value,
+  label,
+  href,
+  alert,
+  icon: Icon,
+  tone = "blue",
+}: {
+  value: number | string;
+  label: string;
+  href?: string;
+  alert?: boolean;
+  icon: LucideIcon;
+  tone?: Tone;
+}) {
   const body = (
     <>
-      <div className={alert ? "stat stat-alert" : "stat"}>{value}</div>
-      <div className="muted">{label}</div>
+      <span className={`stat-icon tone-${alert ? "red" : tone}`} aria-hidden="true">
+        <Icon size={20} />
+      </span>
+      <div>
+        <div className={alert ? "stat stat-alert" : "stat"}>{value}</div>
+        <div className="muted">{label}</div>
+      </div>
     </>
   );
   return href ? (
-    <Link className="card" href={href}>
+    <Link className="card stat-card" href={href}>
       {body}
     </Link>
   ) : (
-    <div className="card">{body}</div>
+    <div className="card stat-card">{body}</div>
   );
 }
 
@@ -68,25 +121,57 @@ export default async function DashboardPage() {
       <p className="muted">Connecté en tant que {ROLE_LABELS[me.role]}.</p>
 
       <div className="cards">
-        <Stat value={d.unread_notifications} label="notification(s) non lue(s)" href="/notifications" />
+        <Stat
+          value={d.unread_notifications}
+          label="notification(s) non lue(s)"
+          href="/notifications"
+          icon={Bell}
+          tone="violet"
+        />
 
         {d.students_total !== undefined && (
           <>
-            <Stat value={d.students_total} label="élèves actifs" href="/eleves" />
-            <Stat value={d.enrollments_pending ?? 0} label="inscriptions en attente" href="/administration" />
-            <Stat value={d.absences_unjustified_30d ?? 0} label="absences non justifiées (30 jours)" href="/absences" />
+            <Stat value={d.students_total} label="élèves actifs" href="/eleves" icon={GraduationCap} />
+            <Stat
+              value={d.enrollments_pending ?? 0}
+              label="inscriptions en attente"
+              href="/administration"
+              icon={UserCheck}
+              tone="amber"
+            />
+            <Stat
+              value={d.absences_unjustified_30d ?? 0}
+              label="absences non justifiées (30 jours)"
+              href="/absences"
+              icon={UserX}
+              tone="red"
+            />
             <Stat
               value={d.overall_average != null ? d.overall_average.toLocaleString("fr-FR") : "—"}
               label="moyenne générale /20"
+              icon={TrendingUp}
+              tone="teal"
             />
           </>
         )}
 
         {d.classes_count !== undefined && (
           <>
-            <Stat value={d.classes_count} label="classe(s)" href="/classes" />
-            <Stat value={d.evaluations_count ?? 0} label="évaluation(s)" href="/evaluations" />
-            <Stat value={d.absences_today ?? 0} label="absence(s) ou retard(s) saisi(s) aujourd'hui" href="/absences" />
+            <Stat value={d.classes_count} label="classe(s)" href="/classes" icon={Users} />
+            <Stat
+              value={d.evaluations_count ?? 0}
+              label="évaluation(s)"
+              href="/evaluations"
+              icon={ClipboardList}
+              tone="teal"
+            />
+            <Stat
+              value={d.absences_today ?? 0}
+              label="absence(s) ou retard(s) saisi(s) aujourd'hui"
+              href="/absences"
+              icon={UserX}
+              tone="amber"
+            />
           </>
         )}
       </div>
@@ -99,12 +184,16 @@ export default async function DashboardPage() {
               value={alerts.failed_logins_24h}
               label="connexions échouées"
               href="/journal?action=LOGIN_FAILED"
+              icon={KeyRound}
+              tone="amber"
               alert={alerts.failed_logins_24h >= 10}
             />
             <Stat
               value={alerts.access_denied_24h}
               label="accès refusés"
               href="/journal?action=ACCESS_DENIED"
+              icon={ShieldAlert}
+              tone="amber"
               alert={alerts.access_denied_24h >= 10}
             />
           </div>
@@ -152,23 +241,36 @@ export default async function DashboardPage() {
             {c.class_name && <span className="muted"> · {c.class_name}</span>}
           </h2>
           <div className="cards">
-            <div className="card">
-              <div className="muted">Prochain cours</div>
-              {c.next_slot ? (
-                <strong>
-                  {c.next_slot.weekday_label} {c.next_slot.start_time} : {c.next_slot.subject}
-                </strong>
-              ) : (
-                <span>—</span>
-              )}
+            <div className="card stat-card">
+              <span className="stat-icon tone-blue" aria-hidden="true">
+                <CalendarClock size={20} />
+              </span>
+              <div>
+                <div className="muted">Prochain cours</div>
+                {c.next_slot ? (
+                  <strong>
+                    {c.next_slot.weekday_label} {c.next_slot.start_time} : {c.next_slot.subject}
+                  </strong>
+                ) : (
+                  <span>—</span>
+                )}
+              </div>
             </div>
             <Stat
               value={c.absences_unjustified}
               label="absence(s) à justifier"
               href="/absences"
+              icon={UserX}
+              tone="amber"
               alert={c.absences_unjustified > 0}
             />
-            <Stat value={c.documents} label="document(s)" href={`/documents?eleve=${c.id}`} />
+            <Stat
+              value={c.documents}
+              label="document(s)"
+              href={`/documents?eleve=${c.id}`}
+              icon={FileText}
+              tone="teal"
+            />
           </div>
           <h3>Dernières notes</h3>
           {c.latest_grades.length === 0 ? (

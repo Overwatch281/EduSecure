@@ -41,7 +41,7 @@ export function ActionForm({ action, submitLabel, children, className, resetOnSu
     <form ref={ref} action={formAction} onSubmit={onSubmit} className={className ?? "form"}>
       {children}
       <div className="form-actions">
-        <button type="submit" disabled={pending}>
+        <button type="submit" disabled={pending} className={armed ? "danger" : undefined}>
           {pending ? "Enregistrement…" : armed ? confirmLabel : submitLabel}
         </button>
         {armed && (

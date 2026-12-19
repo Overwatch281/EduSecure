@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+
+import { AuthLayout } from "@/components/AuthLayout";
 import { useState, type FormEvent } from "react";
 
 export default function ForgotPasswordPage() {
@@ -22,7 +24,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="login">
+    <AuthLayout>
       <form className="card" onSubmit={onSubmit}>
         <div className="brand">EduSecure</div>
         <h2 style={{ margin: 0 }}>Mot de passe oublié</h2>
@@ -44,6 +46,6 @@ export default function ForgotPasswordPage() {
         </button>
         <Link href="/login">Retour à la connexion</Link>
       </form>
-    </div>
+    </AuthLayout>
   );
 }

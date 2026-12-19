@@ -39,9 +39,11 @@ export default async function ReportCardPage({
         <Link href="/eleves">← Élèves</Link>
       </p>
       <h1>Bulletin de {card.student_name}</h1>
-      <nav className="search">
+      <nav className="search" aria-label="Trimestre">
         {["1", "2", "3"].map((t) => (
-          <Link key={t} href={`?term=${t}`} className={t === safeTerm ? "button" : undefined}>
+          <Link key={t} href={`?term=${t}`} className={t === safeTerm ? "button" : undefined}
+            aria-current={t === safeTerm ? "page" : undefined}
+          >
             Trimestre {t}
           </Link>
         ))}
