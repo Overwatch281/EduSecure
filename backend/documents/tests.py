@@ -117,6 +117,8 @@ class DocumentTests(APITestCase):
         hidden = Document.objects.get(visible_to_family=False)
         self.client.force_authenticate(self.parent)
         self.assertEqual(self.client.get(f"/api/documents/{hidden.id}/download/").status_code, 404)
+        denied = AuditLog.objects.get(action=AuditAction.ACCESS_DENIED)
+        self.assertEqual((denied.username, denied.target_id), ("parent", str(hidden.id)))
         self.client.force_authenticate(self.other_parent)
         self.assertEqual(self.client.get("/api/documents/").data["count"], 0)
 
@@ -126,6 +128,7 @@ class DocumentTests(APITestCase):
         path = doc.file.path
         self.client.force_authenticate(self.parent)
         self.assertEqual(self.client.delete(f"/api/documents/{doc.id}/").status_code, 403)
+        self.assertTrue(AuditLog.objects.filter(action=AuditAction.ACCESS_DENIED, username="parent").exists())
         self.client.force_authenticate(self.direction)
         self.assertEqual(self.client.delete(f"/api/documents/{doc.id}/").status_code, 204)
         import os

@@ -139,7 +139,12 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
               <td>{d.uploaded_by_name ?? "—"}</td>
               {staff && (
                 <td>
-                  <ActionForm action={deleteDocument} submitLabel="Supprimer" className="inline-form">
+                  <ActionForm
+                    action={deleteDocument}
+                    submitLabel="Supprimer"
+                    confirmLabel="Confirmer la suppression"
+                    className="inline-form"
+                  >
                     <input type="hidden" name="id" value={d.id} />
                   </ActionForm>
                 </td>

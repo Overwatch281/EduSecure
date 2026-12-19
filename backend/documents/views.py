@@ -1,5 +1,5 @@
 from django.db.models import Q
-from django.http import FileResponse
+from django.http import FileResponse, Http404
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -61,7 +61,14 @@ class DocumentViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
 
     @action(detail=True, methods=["get"])
     def download(self, request, pk=None):
-        document = self.get_object()
+        try:
+            document = self.get_object()
+        except Http404:
+            # Le document existe mais n'est pas accessible à cet utilisateur : tentative à tracer.
+            existing = Document.objects.filter(pk=pk).first() if str(pk).isdigit() else None
+            if existing is not None:
+                log_action(request, AuditAction.ACCESS_DENIED, target=existing, details={"action": "téléchargement"})
+            raise
         log_action(request, AuditAction.DOWNLOAD, target=document)
         response = FileResponse(
             document.file.open("rb"),
