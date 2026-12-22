@@ -12,10 +12,20 @@ type Props = {
   resetOnSuccess?: boolean;
   /** Pour une action irréversible : le premier clic affiche ce libellé, le second exécute l'action. */
   confirmLabel?: string;
+  /** Nom accessible du bouton quand son libellé visible est un symbole (↑, ↓). */
+  submitAriaLabel?: string;
 };
 
 /** Formulaire relié à une Server Action, qui affiche l'erreur ou la confirmation renvoyée. */
-export function ActionForm({ action, submitLabel, children, className, resetOnSuccess = true, confirmLabel }: Props) {
+export function ActionForm({
+  action,
+  submitLabel,
+  children,
+  className,
+  resetOnSuccess = true,
+  confirmLabel,
+  submitAriaLabel,
+}: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   const ref = useRef<HTMLFormElement>(null);
   const [armed, setArmed] = useState(false);
@@ -41,7 +51,12 @@ export function ActionForm({ action, submitLabel, children, className, resetOnSu
     <form ref={ref} action={formAction} onSubmit={onSubmit} className={className ?? "form"}>
       {children}
       <div className="form-actions">
-        <button type="submit" disabled={pending} className={armed ? "danger" : undefined}>
+        <button
+          type="submit"
+          disabled={pending}
+          className={armed ? "danger" : undefined}
+          aria-label={armed ? undefined : submitAriaLabel}
+        >
           {pending ? "Enregistrement…" : armed ? confirmLabel : submitLabel}
         </button>
         {armed && (

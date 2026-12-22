@@ -11,8 +11,8 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   experimental: {
-    // Dépôt de documents : 5 Mo côté Django, un peu de marge pour l'enveloppe du formulaire.
-    serverActions: { bodySizeLimit: "6mb" },
+    // Supports de cours : 50 Mo côté Django (documents : 5 Mo), un peu de marge pour l'enveloppe du formulaire.
+    serverActions: { bodySizeLimit: "52mb" },
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

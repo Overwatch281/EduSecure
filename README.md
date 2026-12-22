@@ -60,6 +60,11 @@ avec une attention particulière à la sécurité et à la protection des donné
 - Interface web : connexion, tableau de bord, élèves et bulletins, classes, notes, absences, journal d'audit.
 - Saisie dans l'interface : la direction ajoute des élèves et justifie les absences ; un enseignant crée
   ses évaluations, remplit la feuille de notes de la classe et signale les absences et retards.
+- Cours en ligne (comme Moodle ou Chamilo) : un espace par classe et par matière, découpé en chapitres, avec des
+  supports à télécharger (PDF, images, Word, Excel, PowerPoint, OpenDocument, MP3, MP4 ; 50 Mo au plus, type
+  vérifié), des liens et des pages de texte. L'enseignant publie, masque et réordonne ; les élèves sont prévenus
+  des nouveaux contenus, cochent ce qu'ils ont terminé et voient leur progression ; l'enseignant suit
+  l'avancement de chaque élève.
 
 ## Lancer le projet en local
 
@@ -103,6 +108,7 @@ l'environnement Python peut y échouer et le serveur de développement peut s'ar
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Envoi des e-mails (SMTP). En développement, les e-mails s'affichent dans la console du backend. | console |
 | `BACKUP_ENCRYPTION_KEY`, `BACKUP_DIR`, `BACKUP_KEEP` | Sauvegardes (voir ci-dessous) | obligatoire hors développement / `backend/var/backups` / 14 |
 | `DJANGO_TIME_ZONE` | Fuseau horaire (noms des sauvegardes, dates côté serveur), par exemple `Europe/Paris` | UTC |
+| `DOCUMENT_MAX_SIZE_MB` / `COURSE_FILE_MAX_SIZE_MB` | Taille maximale des documents d'élèves / des supports de cours | 5 / 50 |
 | `IDLE_LOGOUT_MINUTES` (frontend) | Déconnexion après inactivité | 15 |
 
 Les comptes de démonstration ont une adresse fictive `<identifiant>@demo.edusecure.test` pour essayer « mot de passe oublié ».
@@ -136,7 +142,8 @@ restée sur le même serveur ne protège pas d'une panne de ce serveur.
 ## Organisation du code
 
 - `backend/` : API Django REST (`accounts` pour les comptes et rôles, `school` pour la scolarité et les inscriptions,
-  `academics` pour les notes et absences, `timetable` pour l'emploi du temps, `documents` pour les fichiers, `audit` pour le journal).
+  `academics` pour les notes et absences, `timetable` pour l'emploi du temps, `documents` pour les fichiers, `courses` pour les cours en ligne,
+  `audit` pour le journal).
 - `frontend/` : interface Next.js. Les jetons sont gardés dans des cookies `httpOnly`,
   jamais accessibles au JavaScript du navigateur.
 - Tests : `cd backend && python manage.py test`.

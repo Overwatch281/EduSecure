@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "documents",
     "notifications",
     "backups",
+    "courses",
 ]
 
 MIDDLEWARE = [
@@ -120,6 +121,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
 DOCUMENT_MAX_SIZE = int(os.environ.get("DOCUMENT_MAX_SIZE_MB", "5")) * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = DOCUMENT_MAX_SIZE + 1024 * 1024
+# Supports de cours (PDF, bureautique, audio, vidéo) : 50 Mo par défaut.
+COURSE_FILE_MAX_SIZE = int(os.environ.get("COURSE_FILE_MAX_SIZE_MB", "50")) * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 FILE_UPLOAD_PERMISSIONS = 0o640
 
