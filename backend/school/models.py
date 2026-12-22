@@ -1,0 +1,123 @@
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.db.models import Q
+
+from accounts.models import Role
+
+
+class SchoolYear(models.Model):
+    label = models.CharField("libellé", max_length=20, unique=True, help_text="Par exemple 2026-2027")
+    start_date = models.DateField("début")
+    end_date = models.DateField("fin")
+    is_current = models.BooleanField("année en cours", default=False)
+
+    class Meta:
+        verbose_name = "année scolaire"
+        verbose_name_plural = "années scolaires"
+        ordering = ["-start_date"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["is_current"], condition=Q(is_current=True), name="une_seule_annee_en_cours"
+            ),
+        ]
+
+    def clean(self):
+        if self.start_date and self.end_date and self.end_date <= self.start_date:
+            raise ValidationError({"end_date": "La fin doit être après le début."})
+
+    def __str__(self) -> str:
+        return self.label
+
+
+class Teacher(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="teacher_profile",
+        limit_choices_to={"role": Role.TEACHER},
+    )
+    staff_number = models.CharField("matricule", max_length=30, unique=True)
+    subjects = models.CharField("matières", max_length=255, blank=True)
+
+    class Meta:
+        verbose_name = "enseignant"
+        ordering = ["user__last_name", "user__first_name"]
+
+    def clean(self):
+        if self.user_id and self.user.role != Role.TEACHER:
+            raise ValidationError({"user": "Le compte doit avoir le rôle Enseignant."})
+
+    def __str__(self) -> str:
+        return str(self.user)
+
+
+class SchoolClass(models.Model):
+    name = models.CharField("nom", max_length=50)
+    level = models.CharField("niveau", max_length=50)
+    school_year = models.ForeignKey(SchoolYear, on_delete=models.PROTECT, related_name="classes")
+    main_teacher = models.ForeignKey(
+        Teacher,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="main_classes",
+        verbose_name="professeur principal",
+    )
+    teachers = models.ManyToManyField(Teacher, blank=True, related_name="classes", verbose_name="enseignants")
+    capacity = models.PositiveIntegerField("effectif maximal", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "classe"
+        ordering = ["school_year", "level", "name"]
+        constraints = [
+            models.UniqueConstraint(fields=["school_year", "name"], name="classe_unique_par_annee"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.school_year})"
+
+
+class Student(models.Model):
+    class Sex(models.TextChoices):
+        FEMALE = "F", "Féminin"
+        MALE = "M", "Masculin"
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="student_profile",
+        limit_choices_to={"role": Role.STUDENT},
+        verbose_name="compte élève",
+    )
+    registration_number = models.CharField("matricule", max_length=30, unique=True)
+    first_name = models.CharField("prénom", max_length=100)
+    last_name = models.CharField("nom", max_length=100)
+    birth_date = models.DateField("date de naissance")
+    sex = models.CharField("sexe", max_length=1, choices=Sex.choices)
+    school_class = models.ForeignKey(
+        SchoolClass, null=True, blank=True, on_delete=models.SET_NULL, related_name="students", verbose_name="classe"
+    )
+    parents = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        related_name="children",
+        limit_choices_to={"role": Role.PARENT},
+        verbose_name="parents",
+    )
+    is_active = models.BooleanField("actif", default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "élève"
+        ordering = ["last_name", "first_name"]
+
+    def clean(self):
+        if self.user_id and self.user.role != Role.STUDENT:
+            raise ValidationError({"user": "Le compte doit avoir le rôle Élève."})
+
+    def __str__(self) -> str:
+        return f"{self.last_name.upper()} {self.first_name}"

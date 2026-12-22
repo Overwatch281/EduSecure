@@ -1,0 +1,42 @@
+# Environnement local complet : PostgreSQL, API Django et interface Next.js.
+# Lancer avec : docker compose up --build   puis ouvrir http://localhost:3000
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: edusecure
+      POSTGRES_USER: edusecure
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-edusecure}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edusecure"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-a-changer}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      DATABASE_URL: postgres://edusecure:${POSTGRES_PASSWORD:-edusecure}@db:5432/edusecure
+      AUDIT_TRUST_X_REAL_IP: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://backend:8000
+      COOKIE_SECURE: "false"
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+volumes:
+  db-data:
