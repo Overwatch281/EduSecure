@@ -11,10 +11,25 @@ type AuditEntry = {
   ip_address: string | null;
 };
 
-export default async function AuditPage() {
+const ACTIONS = [
+  ["LOGIN", "Connexion"],
+  ["LOGIN_FAILED", "Échec de connexion"],
+  ["LOGOUT", "Déconnexion"],
+  ["PASSWORD_CHANGE", "Changement de mot de passe"],
+  ["CREATE", "Création"],
+  ["UPDATE", "Modification"],
+  ["DELETE", "Suppression"],
+  ["DEACTIVATE", "Désactivation"],
+  ["DOWNLOAD", "Téléchargement"],
+  ["ACCESS_DENIED", "Accès refusé"],
+];
+
+export default async function AuditPage({ searchParams }: { searchParams: Promise<{ action?: string }> }) {
+  const { action = "" } = await searchParams;
+  const known = ACTIONS.some(([value]) => value === action);
   let data: Page<AuditEntry>;
   try {
-    data = await apiGet<Page<AuditEntry>>("audit-logs/");
+    data = await apiGet<Page<AuditEntry>>(`audit-logs/${known ? `?action=${action}` : ""}`);
   } catch (error) {
     if (error instanceof ApiError && error.status === 403) notFound();
     throw error;
@@ -23,7 +38,18 @@ export default async function AuditPage() {
   return (
     <>
       <h1>Journal d&apos;audit</h1>
-      <p className="muted">Les 50 dernières actions enregistrées. Ce journal ne peut pas être modifié.</p>
+      <p className="muted">Les 50 dernières actions enregistrées ({data.count} au total avec ce filtre). Ce journal ne peut pas être modifié.</p>
+      <form className="search">
+        <select name="action" defaultValue={known ? action : ""} aria-label="Filtrer par action">
+          <option value="">Toutes les actions</option>
+          {ACTIONS.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <button type="submit">Filtrer</button>
+      </form>
       <table>
         <thead>
           <tr>

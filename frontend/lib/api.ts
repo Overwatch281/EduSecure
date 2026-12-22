@@ -52,6 +52,8 @@ const FIELD_LABELS: Record<string, string> = {
   date: "Date",
   subject: "Matière",
   title: "Intitulé",
+  body: "Message",
+  audience: "Destinataires",
   score: "Note",
   evaluation: "Évaluation",
   is_justified: "Justification",

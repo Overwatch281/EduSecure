@@ -254,11 +254,11 @@ export default async function StructurePage() {
         <ActionForm action={createSubject} submitLabel="Créer la matière">
           <label>
             Nom
-            <input name="name" required maxLength={100} />
+            <input name="name" required maxLength={100} placeholder="Mathématiques" />
           </label>
           <label>
             Code
-            <input name="code" required maxLength={20} />
+            <input name="code" required maxLength={20} placeholder="MATH" />
           </label>
           <label>
             Crédits
