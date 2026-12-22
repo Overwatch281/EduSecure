@@ -14,7 +14,13 @@ type Absence = {
   is_justified: boolean;
   reason: string;
 };
-type Student = { id: number; first_name: string; last_name: string; class_name: string | null; is_active: boolean };
+type Student = {
+  id: number;
+  first_name: string;
+  last_name: string;
+  class_name: string | null;
+  is_active: boolean;
+};
 type Subject = { id: number; name: string };
 
 export default async function AbsencesPage({ searchParams }: { searchParams: Promise<{ justified?: string }> }) {
@@ -93,41 +99,43 @@ export default async function AbsencesPage({ searchParams }: { searchParams: Pro
         <button type="submit">Filtrer</button>
       </form>
       <p className="muted">{data.count} enregistrement(s)</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Élève</th>
-            <th>Classe</th>
-            <th>Type</th>
-            <th>Créneau</th>
-            <th>Justification</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.results.map((a) => (
-            <tr key={a.id}>
-              <td>{new Date(a.date).toLocaleDateString("fr-FR")}</td>
-              <td>{a.student_name}</td>
-              <td>{a.class_name ?? "—"}</td>
-              <td>{a.kind_label}</td>
-              <td>{a.period || "—"}</td>
-              <td>
-                {a.is_justified ? (
-                  `Justifiée${a.reason ? ` (${a.reason})` : ""}`
-                ) : staff ? (
-                  <ActionForm action={justifyAbsence} submitLabel="Justifier" className="inline-form">
-                    <input type="hidden" name="id" value={a.id} />
-                    <input name="reason" placeholder="Motif" aria-label="Motif" required maxLength={255} />
-                  </ActionForm>
-                ) : (
-                  "Non justifiée"
-                )}
-              </td>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Élève</th>
+              <th>Classe</th>
+              <th>Type</th>
+              <th>Créneau</th>
+              <th>Justification</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.results.map((a) => (
+              <tr key={a.id}>
+                <td>{new Date(a.date).toLocaleDateString("fr-FR")}</td>
+                <td>{a.student_name}</td>
+                <td>{a.class_name ?? "—"}</td>
+                <td>{a.kind_label}</td>
+                <td>{a.period || "—"}</td>
+                <td>
+                  {a.is_justified ? (
+                    `Justifiée${a.reason ? ` (${a.reason})` : ""}`
+                  ) : staff ? (
+                    <ActionForm action={justifyAbsence} submitLabel="Justifier" className="inline-form">
+                      <input type="hidden" name="id" value={a.id} />
+                      <input name="reason" placeholder="Motif" aria-label="Motif" required maxLength={255} />
+                    </ActionForm>
+                  ) : (
+                    "Non justifiée"
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

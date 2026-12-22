@@ -37,30 +37,32 @@ export default async function GradesPage({ searchParams }: { searchParams: Promi
         <button type="submit">Afficher</button>
       </form>
       <p className="muted">{data.count} note(s)</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Élève</th>
-            <th>Matière</th>
-            <th>Évaluation</th>
-            <th>Note</th>
-            <th>Appréciation</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.results.map((g) => (
-            <tr key={g.id}>
-              <td>{new Date(g.date).toLocaleDateString("fr-FR")}</td>
-              <td>{g.student_name}</td>
-              <td>{g.subject_name}</td>
-              <td>{g.evaluation_title}</td>
-              <td>{g.is_absent ? "Absent" : `${Number(g.score)} / ${Number(g.max_score)}`}</td>
-              <td>{g.comment || "—"}</td>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Élève</th>
+              <th>Matière</th>
+              <th>Évaluation</th>
+              <th>Note</th>
+              <th>Appréciation</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.results.map((g) => (
+              <tr key={g.id}>
+                <td>{new Date(g.date).toLocaleDateString("fr-FR")}</td>
+                <td>{g.student_name}</td>
+                <td>{g.subject_name}</td>
+                <td>{g.evaluation_title}</td>
+                <td>{g.is_absent ? "Absent" : `${Number(g.score)}\u00a0/\u00a0${Number(g.max_score)}`}</td>
+                <td>{g.comment || "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

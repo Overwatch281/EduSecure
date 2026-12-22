@@ -9,7 +9,14 @@ type AuditEntry = {
   action: string;
   action_label: string;
   target_repr: string;
-  details: { username?: unknown; origine?: unknown; fichier?: unknown; sauvegarde?: unknown; etape?: unknown; motif?: unknown };
+  details: {
+    username?: unknown;
+    origine?: unknown;
+    fichier?: unknown;
+    sauvegarde?: unknown;
+    etape?: unknown;
+    motif?: unknown;
+  };
   ip_address: string | null;
 };
 
@@ -49,7 +56,10 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <h1>Journal d&apos;audit</h1>
-      <p className="muted">Les 50 dernières actions enregistrées ({data.count} au total avec ce filtre). Ce journal ne peut pas être modifié.</p>
+      <p className="muted">
+        Les 50 dernières actions enregistrées ({data.count} au total avec ce filtre). Ce journal ne peut pas être
+        modifié.
+      </p>
       <form className="search">
         <select name="action" defaultValue={known ? action : ""} aria-label="Filtrer par action">
           <option value="">Toutes les actions</option>
@@ -61,47 +71,49 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         </select>
         <button type="submit">Filtrer</button>
       </form>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Utilisateur</th>
-            <th>Action</th>
-            <th>Élément</th>
-            <th>Adresse IP</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.results.map((e) => (
-            <tr key={e.id}>
-              <td>{new Date(e.timestamp).toLocaleString("fr-FR")}</td>
-              <td>
-                {e.username ||
-                  (typeof e.details?.username === "string" && e.details.username ? (
-                    <span className="muted">tentative : {e.details.username}</span>
-                  ) : e.details?.origine === "commande" ? (
-                    <span className="muted">serveur (commande)</span>
-                  ) : (
-                    "—"
-                  ))}
-              </td>
-              <td>
-                {e.action_label}
-                {typeof e.details?.etape === "string" && <span className="muted"> ({e.details.etape})</span>}
-                {typeof e.details?.motif === "string" && e.action !== "LOGIN_FAILED" && (
-                  <span className="muted"> ({e.details.motif})</span>
-                )}
-              </td>
-              <td>
-                {e.target_repr ||
-                  [e.details?.fichier, e.details?.sauvegarde].find((v): v is string => typeof v === "string") ||
-                  "—"}
-              </td>
-              <td>{e.ip_address ?? "—"}</td>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Utilisateur</th>
+              <th>Action</th>
+              <th>Élément</th>
+              <th>Adresse IP</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.results.map((e) => (
+              <tr key={e.id}>
+                <td>{new Date(e.timestamp).toLocaleString("fr-FR")}</td>
+                <td>
+                  {e.username ||
+                    (typeof e.details?.username === "string" && e.details.username ? (
+                      <span className="muted">tentative : {e.details.username}</span>
+                    ) : e.details?.origine === "commande" ? (
+                      <span className="muted">serveur (commande)</span>
+                    ) : (
+                      "—"
+                    ))}
+                </td>
+                <td>
+                  {e.action_label}
+                  {typeof e.details?.etape === "string" && <span className="muted"> ({e.details.etape})</span>}
+                  {typeof e.details?.motif === "string" && e.action !== "LOGIN_FAILED" && (
+                    <span className="muted"> ({e.details.motif})</span>
+                  )}
+                </td>
+                <td>
+                  {e.target_repr ||
+                    [e.details?.fichier, e.details?.sauvegarde].find((v): v is string => typeof v === "string") ||
+                    "—"}
+                </td>
+                <td>{e.ip_address ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

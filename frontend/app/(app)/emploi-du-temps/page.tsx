@@ -53,10 +53,10 @@ export default async function TimetablePage({
       <div className="search">
         {me.role === "TEACHER" && (
           <>
-            <Link href="?vue=moi" className={mine ? "button" : undefined}>
+            <Link href="?vue=moi" className={mine ? "button" : undefined} aria-current={mine ? "page" : undefined}>
               Mon emploi du temps
             </Link>
-            <Link href="?vue=classe" className={!mine ? "button" : undefined}>
+            <Link href="?vue=classe" className={!mine ? "button" : undefined} aria-current={!mine ? "page" : undefined}>
               Par classe
             </Link>
           </>
@@ -79,7 +79,7 @@ export default async function TimetablePage({
       {!slots ? (
         <p className="muted">Aucune classe à afficher.</p>
       ) : (
-        <div className="week" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
+        <div className="week" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(7.5rem, 1fr))` }}>
           {days.map((day, i) => (
             <div key={day} className="day">
               <h3>{day}</h3>
@@ -92,10 +92,20 @@ export default async function TimetablePage({
                   <div>{s.subject_name}</div>
                   <div className="muted">
                     {mine ? s.class_name : (s.teacher_name ?? "Enseignant à définir")}
-                    {s.room ? ` · ${s.room}` : ""}
+                    {s.room && (
+                      <>
+                        {" · "}
+                        <span className="nowrap">{s.room}</span>
+                      </>
+                    )}
                   </div>
                   {staff && (
-                    <ActionForm action={deleteSlot} submitLabel="Retirer" confirmLabel="Confirmer" className="inline-form">
+                    <ActionForm
+                      action={deleteSlot}
+                      submitLabel="Retirer"
+                      confirmLabel="Confirmer"
+                      className="inline-form"
+                    >
                       <input type="hidden" name="id" value={s.id} />
                     </ActionForm>
                   )}

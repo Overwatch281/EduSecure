@@ -6,9 +6,27 @@ import { isStaff } from "@/lib/session";
 
 import { assignTeacher, createTeacherProfile } from "../actions";
 
-type Teacher = { id: number; user: number; full_name: string; staff_number: string; subjects: string };
-type User = { id: number; username: string; first_name: string; last_name: string; is_active: boolean };
-type SchoolClass = { id: number; name: string; school_year_label: string; teachers: number[]; main_teacher: number | null };
+type Teacher = {
+  id: number;
+  user: number;
+  full_name: string;
+  staff_number: string;
+  subjects: string;
+};
+type User = {
+  id: number;
+  username: string;
+  first_name: string;
+  last_name: string;
+  is_active: boolean;
+};
+type SchoolClass = {
+  id: number;
+  name: string;
+  school_year_label: string;
+  teachers: number[];
+  main_teacher: number | null;
+};
 
 export default async function TeachersPage() {
   const me = await getMe();
@@ -90,26 +108,28 @@ export default async function TeachersPage() {
         </label>
       </ActionForm>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Nom</th>
-            <th>Matricule</th>
-            <th>Matières</th>
-            <th>Classes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {teachers.results.map((t) => (
-            <tr key={t.id}>
-              <td>{t.full_name || "—"}</td>
-              <td>{t.staff_number}</td>
-              <td>{t.subjects || "—"}</td>
-              <td>{classesOf(t.id).join(", ") || "—"}</td>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Matricule</th>
+              <th>Matières</th>
+              <th>Classes</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {teachers.results.map((t) => (
+              <tr key={t.id}>
+                <td>{t.full_name || "—"}</td>
+                <td>{t.staff_number}</td>
+                <td>{t.subjects || "—"}</td>
+                <td>{classesOf(t.id).join(", ") || "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

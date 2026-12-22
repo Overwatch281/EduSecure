@@ -44,14 +44,20 @@ export function LoginForm({ notice }: { notice?: string }) {
   return (
     <form className="card" onSubmit={onSubmit}>
       <div className="brand">EduSecure</div>
+      <div>
+        <h2>{otpStep ? "Vérification en deux étapes" : "Connexion"}</h2>
+        <p className="muted" style={{ margin: "0.25rem 0 0" }}>
+          {otpStep ? "Ouvrez votre application d'authentification." : "Accédez à votre espace EduSecure."}
+        </p>
+      </div>
       {notice && <p className="success">{notice}</p>}
       <label style={otpStep ? { display: "none" } : undefined}>
         Identifiant, e-mail ou matricule
-        <input name="username" autoComplete="username" required />
+        <input id="login-username" name="username" autoComplete="username" required />
       </label>
-      <label style={otpStep ? { display: "none" } : undefined}>
+      <label htmlFor="login-password" style={otpStep ? { display: "none" } : undefined}>
         Mot de passe
-        <input name="password" type="password" autoComplete="current-password" required />
+        <input id="login-password" name="password" type="password" autoComplete="current-password" required />
       </label>
       {otpStep && (
         <label>

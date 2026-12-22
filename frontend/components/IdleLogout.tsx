@@ -32,7 +32,10 @@ export function IdleLogout({ minutes }: { minutes: number }) {
       } catch {}
       if (Date.now() - shared < limit) return;
       window.clearInterval(timer);
-      await fetch("/api/auth/logout", { method: "POST", redirect: "manual" }).catch(() => null);
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        redirect: "manual",
+      }).catch(() => null);
       window.location.assign("/login?raison=inactivite");
     }, 30_000);
     return () => {

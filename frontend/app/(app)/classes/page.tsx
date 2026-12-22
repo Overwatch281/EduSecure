@@ -16,31 +16,33 @@ export default async function ClassesPage() {
   return (
     <>
       <h1>Classes</h1>
-      <table>
-        <thead>
-          <tr>
-            <th>Classe</th>
-            <th>Niveau</th>
-            <th>Année</th>
-            <th>Formation</th>
-            <th>Effectif</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.results.map((c) => (
-            <tr key={c.id}>
-              <td>{c.name}</td>
-              <td>{c.level}</td>
-              <td>{c.school_year_label}</td>
-              <td>{c.program_name ?? "—"}</td>
-              <td>
-                {c.student_count}
-                {c.capacity ? ` / ${c.capacity}` : ""}
-              </td>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Classe</th>
+              <th>Niveau</th>
+              <th>Année</th>
+              <th>Formation</th>
+              <th>Effectif</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.results.map((c) => (
+              <tr key={c.id}>
+                <td>{c.name}</td>
+                <td>{c.level}</td>
+                <td>{c.school_year_label}</td>
+                <td>{c.program_name ?? "—"}</td>
+                <td>
+                  {c.student_count}
+                  {c.capacity ? ` / ${c.capacity}` : ""}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AuthLayout } from "@/components/AuthLayout";
+
 import { ResetForm } from "./ResetForm";
 
 export default async function ResetPasswordPage({
@@ -10,7 +12,7 @@ export default async function ResetPasswordPage({
   const { uid = "", token = "" } = await searchParams;
   const valid = /^[\w-]{1,40}$/.test(uid) && /^[\w-]{1,100}$/.test(token);
   return (
-    <div className="login">
+    <AuthLayout>
       {valid ? (
         <ResetForm uid={uid} token={token} />
       ) : (
@@ -19,6 +21,6 @@ export default async function ResetPasswordPage({
           <Link href="/mot-de-passe-oublie">Mot de passe oublié</Link>
         </div>
       )}
-    </div>
+    </AuthLayout>
   );
 }
