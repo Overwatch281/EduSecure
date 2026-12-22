@@ -17,7 +17,7 @@ from audit.services import log_action
 from school.views import visible_students
 
 from .access import can_edit, is_staff, student_of, visible_courses
-from .badges import award, evaluate_all
+from .badges import award, evaluate_all, withdraw_notifications
 from .models import Badge, BadgeAward, Course
 
 
@@ -137,6 +137,7 @@ class BadgeViewSet(viewsets.ModelViewSet):
 
     def perform_destroy(self, instance):
         self._check(instance.course)
+        withdraw_notifications(instance)
         log_action(self.request, AuditAction.DELETE, target=instance)
         instance.delete()
 
@@ -174,6 +175,7 @@ class BadgeViewSet(viewsets.ModelViewSet):
         obj = badge.awards.filter(student_id=request.data.get("student")).first()
         if obj is None:
             raise ValidationError({"student": "Cet élève n'a pas ce badge."})
+        withdraw_notifications(badge, obj.student)
         log_action(request, AuditAction.DELETE, target=obj, details={"action": "retrait du badge"})
         obj.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

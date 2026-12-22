@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from academics.models import Absence, Evaluation, Grade, Subject
 from accounts.models import Role, User
+from courses.badges import evaluate_all
 from courses.models import Assignment, Badge, Course, Discussion, Post, Resource, Section
 from messaging.models import Conversation, Member, Message
 from school.models import Department, Enrollment, Program, SchoolClass, SchoolYear, Student, Teacher
@@ -222,13 +223,14 @@ class Command(BaseCommand):
                 criterion=Badge.Criterion.COMPLETION,
                 is_certificate=True,
             )
-            Badge.objects.create(
+            demo = Badge.objects.create(
                 course=course,
                 name="As des décimaux",
                 icon=Badge.Icon.STAR,
                 criterion=Badge.Criterion.AVERAGE,
                 threshold=16,
             )
+            evaluate_all(demo)
 
         if not Conversation.objects.filter(members__user=parent).exists():
             conversation = Conversation.objects.create(

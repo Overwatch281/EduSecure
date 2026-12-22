@@ -110,7 +110,7 @@ export default async function BadgesPage({ params }: { params: Promise<{ id: str
                       </ul>
                     )}
                     {edit && roster && (
-                      <ActionForm action={grantBadge} submitLabel="Attribuer" className="inline-form">
+                      <ActionForm key={list.length} action={grantBadge} submitLabel="Attribuer" className="inline-form">
                         <input type="hidden" name="id" value={b.id} />
                         <label>
                           Attribuer à

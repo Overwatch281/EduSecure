@@ -55,6 +55,8 @@ class BadgeTests(APITestCase):
         r = self.create(name="Excellence", criterion="AVERAGE", threshold="14")
         self.assertEqual(r.status_code, 201)
         self.assertEqual(list(BadgeAward.objects.values_list("student", flat=True)), [self.alice.id])
+        log = AuditLog.objects.get(target_type="courses.BadgeAward")
+        self.assertEqual((log.user, log.details["action"]), (None, "attribution automatique"))
 
     def test_manual_grant_and_revoke(self):
         badge_id = self.create(name="Entraide", criterion="MANUAL").data["id"]
@@ -78,8 +80,10 @@ class BadgeTests(APITestCase):
         award = BadgeAward.objects.get()
         self.assertEqual(self.as_(self.eleve).get(f"/api/badge-awards/{award.id}/certificate/").status_code, 400)
         self.assertEqual(self.as_(self.eleve_b).get(f"/api/badge-awards/{award.id}/").status_code, 404)
+        self.assertTrue(Notification.objects.filter(recipient=self.parent, title="Badge obtenu : Entraide").exists())
         r = self.as_(self.prof_user).post(f"/api/badges/{badge_id}/revoke/", {"student": self.alice.id})
         self.assertEqual(r.status_code, 204)
+        self.assertFalse(Notification.objects.filter(title="Badge obtenu : Entraide").exists())
         self.assertTrue(AuditLog.objects.filter(action=AuditAction.DELETE, target_type="courses.BadgeAward").exists())
 
     def test_hidden_section_not_required(self):

@@ -2,6 +2,9 @@
 
 from decimal import Decimal
 
+from audit.models import AuditAction
+from audit.services import log_action
+from notifications.models import Notification
 from notifications.services import family_of, notify
 
 from .models import Badge, BadgeAward
@@ -21,15 +24,27 @@ def meets(badge: Badge, student, book=None) -> bool:
     return False
 
 
+def notification_title(badge: Badge) -> str:
+    return f"{'Certificat' if badge.is_certificate else 'Badge'} obtenu : {badge.name}"[:150]
+
+
+def withdraw_notifications(badge: Badge, student=None) -> None:
+    """Un badge retiré ou supprimé ne doit plus apparaître dans les notifications de la famille."""
+    students = [student] if student else [a.student for a in badge.awards.select_related("student")]
+    users = [u for s in students for u in family_of(s)]
+    Notification.objects.filter(recipient__in=users, title=notification_title(badge), link="/mes-badges").delete()
+
+
 def award(badge: Badge, student, by=None) -> BadgeAward | None:
     """Crée l'attribution (si elle n'existe pas encore) et prévient l'élève et ses parents."""
     obj, created = BadgeAward.objects.get_or_create(badge=badge, student=student, defaults={"awarded_by": by})
     if not created:
         return None
-    kind = "Certificat" if badge.is_certificate else "Badge"
+    if by is None:
+        log_action(None, AuditAction.CREATE, target=obj, details={"action": "attribution automatique"}, user=None)
     notify(
         family_of(student),
-        f"{kind} obtenu : {badge.name}",
+        notification_title(badge),
         f"{badge.course.title} · {student.first_name} {student.last_name}",
         "/mes-badges",
     )

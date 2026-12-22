@@ -698,6 +698,8 @@ fieldset.question legend { float: left; width: 100%; padding: 0; margin-bottom: 
   .certificate { border-color: #c8a64b; box-shadow: none; }
   @page { size: A4 landscape; margin: 12mm; }
 }
+/* La règle générale « table { overflow: hidden } » empêcherait la colonne figée. */
+.table-wrap > table.gradebook { overflow: visible; }
 .gradebook tbody th, .gradebook thead th:first-child { position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 0 var(--border); }
 .gradebook thead th:first-child { background: var(--surface-2); }
 .month-events .missed a { border-left-color: var(--danger); }
