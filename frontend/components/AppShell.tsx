@@ -8,6 +8,7 @@ import {
   FileText,
   GraduationCap,
   LayoutDashboard,
+  Library,
   LogOut,
   Megaphone,
   Menu,
@@ -31,6 +32,7 @@ function sections(role: Role, unread: number): { title?: string; items: Item[] }
   const staff = role === "ADMIN" || role === "DIRECTION";
   const family = role === "PARENT" || role === "STUDENT";
   const schooling: Item[] = [
+    { href: "/cours", label: family ? "Mes cours" : "Cours en ligne", icon: Library },
     {
       href: "/eleves",
       label: role === "PARENT" ? "Mes enfants" : role === "STUDENT" ? "Mon dossier" : "Élèves",

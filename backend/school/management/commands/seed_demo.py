@@ -6,6 +6,7 @@ from django.db import transaction
 
 from academics.models import Absence, Evaluation, Grade, Subject
 from accounts.models import Role, User
+from courses.models import Course, Resource, Section
 from school.models import Department, Enrollment, Program, SchoolClass, SchoolYear, Student, Teacher
 from timetable.models import TimeSlot
 
@@ -138,6 +139,56 @@ class Command(BaseCommand):
                 start_time=start,
                 defaults={"end_time": end, "subject": subject, "teacher": teacher, "room": room},
             )
+
+        course, created = Course.objects.get_or_create(
+            school_class=class_a,
+            subject=maths,
+            defaults={
+                "teacher": teacher,
+                "title": "Mathématiques 6e",
+                "summary": "Nombres, géométrie et calcul mental. Chaque chapitre contient le cours, "
+                "des exercices et des liens utiles.",
+                "is_published": True,
+            },
+        )
+        if created:
+            chapters = [
+                (
+                    "Chapitre 1 : Nombres entiers et décimaux",
+                    [
+                        (
+                            "PAGE",
+                            "Le cours",
+                            "Un nombre décimal s'écrit avec une virgule.\n\n"
+                            "Exemple : 3,25 = 3 + 2/10 + 5/100.\n\n"
+                            "À retenir : on compare d'abord les parties entières.",
+                        ),
+                        ("LINK", "Exercices interactifs", "https://fr.khanacademy.org/math"),
+                    ],
+                ),
+                (
+                    "Chapitre 2 : Fractions",
+                    [
+                        (
+                            "PAGE",
+                            "Le cours",
+                            "Une fraction a/b représente a parts d'une unité partagée en b parts égales.",
+                        )
+                    ],
+                ),
+            ]
+            for position, (title, items) in enumerate(chapters, start=1):
+                section = Section.objects.create(course=course, title=title, position=position)
+                for rank, (kind, rtitle, content) in enumerate(items, start=1):
+                    Resource.objects.create(
+                        section=section,
+                        kind=kind,
+                        title=rtitle,
+                        body=content if kind == "PAGE" else "",
+                        url=content if kind == "LINK" else "",
+                        position=rank,
+                        created_by=prof,
+                    )
 
         self.stdout.write(
             self.style.SUCCESS(
