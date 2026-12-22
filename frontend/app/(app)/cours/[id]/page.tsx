@@ -1,4 +1,5 @@
 import {
+  Award,
   ClipboardCheck,
   ExternalLink,
   FileText,
@@ -134,6 +135,9 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           <Link className="button secondary" href={`/cours/${course.id}/forum`}>
             <MessagesSquare size={16} aria-hidden="true" /> Forum
             {course.discussion_count > 0 && ` (${course.discussion_count})`}
+          </Link>
+          <Link className="button secondary" href={`/cours/${course.id}/badges`}>
+            <Award size={16} aria-hidden="true" /> Badges
           </Link>
           {!team && course.teacher_user && (
             <Link

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Award,
   Bell,
   BookOpenCheck,
   CalendarClock,
@@ -47,6 +48,7 @@ function sections(role: Role, unread: number, unreadMessages: number): { title?:
     ...(!family ? [{ href: "/evaluations", label: "Évaluations", icon: ClipboardList }] : []),
     { href: "/absences", label: "Absences", icon: UserX },
     { href: "/documents", label: "Documents", icon: FileText },
+    ...(family ? [{ href: "/mes-badges", label: role === "PARENT" ? "Badges" : "Mes badges", icon: Award }] : []),
   ];
   return [
     {

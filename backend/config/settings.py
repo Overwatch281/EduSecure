@@ -167,6 +167,8 @@ BACKUP_KEEP = int(os.environ.get("BACKUP_KEEP", "14"))
 
 # Adresse de l'interface web, pour les liens envoyés par e-mail.
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+# Nom imprimé sur les certificats.
+SCHOOL_NAME = os.environ.get("SCHOOL_NAME", "EduSecure")
 PASSWORD_RESET_TIMEOUT = int(os.environ.get("PASSWORD_RESET_TIMEOUT", str(60 * 60)))  # 1 heure
 
 # E-mails : affichés dans la console en développement, envoyés en SMTP sinon.

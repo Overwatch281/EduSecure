@@ -307,3 +307,43 @@ export async function submitAttempt(_state: ActionState, form: FormData): Promis
   if (!result.ok) return { error: result.error };
   return { ok: true };
 }
+
+export async function createBadge(_state: ActionState, form: FormData): Promise<ActionState> {
+  const course = id(form, "course");
+  if (!course) return { error: "Cours inconnu." };
+  const criterion = field(form, "criterion") ?? "COMPLETION";
+  const result = await apiSend("POST", "badges/", {
+    course: Number(course),
+    name: field(form, "name") ?? "",
+    description: field(form, "description") ?? "",
+    icon: field(form, "icon") ?? "star",
+    criterion,
+    threshold: criterion === "AVERAGE" ? (field(form, "threshold") ?? "").replace(",", ".") || null : null,
+    is_certificate: form.get("is_certificate") === "on",
+  });
+  if (!result.ok) return { error: result.error };
+  return done("Badge créé. Les élèves qui le méritent déjà l'ont reçu.");
+}
+
+export async function deleteBadge(_state: ActionState, form: FormData): Promise<ActionState> {
+  const badge = id(form);
+  if (!badge) return { error: "Badge inconnu." };
+  const result = await apiSend("DELETE", `badges/${badge}/`);
+  return result.ok ? done() : { error: result.error };
+}
+
+export async function grantBadge(_state: ActionState, form: FormData): Promise<ActionState> {
+  const badge = id(form);
+  const student = id(form, "student");
+  if (!badge || !student) return { error: "Choisissez un élève." };
+  const result = await apiSend("POST", `badges/${badge}/grant/`, { student: Number(student) });
+  return result.ok ? done("Badge attribué.") : { error: result.error };
+}
+
+export async function revokeBadge(_state: ActionState, form: FormData): Promise<ActionState> {
+  const badge = id(form);
+  const student = id(form, "student");
+  if (!badge || !student) return { error: "Élève inconnu." };
+  const result = await apiSend("POST", `badges/${badge}/revoke/`, { student: Number(student) });
+  return result.ok ? done() : { error: result.error };
+}

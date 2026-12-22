@@ -13,6 +13,8 @@ type CalendarEvent = {
   class_name: string;
   link: string;
   done: boolean | null;
+  missed: boolean;
+  who: string;
 };
 
 const MONTHS = [
@@ -61,7 +63,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   }
   const today = iso(now);
   const monthEvents = data.events.filter((ev) => new Date(ev.at).getMonth() === month);
-  const pending = monthEvents.filter((ev) => ev.done === false && new Date(ev.at) >= now).length;
+  const pending = monthEvents.filter((ev) => ev.done === false && !ev.missed && new Date(ev.at) >= now).length;
 
   return (
     <>
@@ -129,7 +131,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               {events.length > 0 && (
                 <ul className="month-events">
                   {events.map((ev, i) => (
-                    <li key={i} className={`ev-${ev.kind}${ev.done ? " done" : ""}`}>
+                    <li key={i} className={`ev-${ev.kind}${ev.done ? " done" : ""}${ev.missed ? " missed" : ""}`}>
                       <Link href={ev.link}>
                         <span className="ev-time">
                           {ev.all_day
@@ -139,8 +141,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                         <span className="ev-title">{ev.title}</span>
                         <span className="ev-course">
                           {ev.course} · {ev.class_name}
+                          {ev.who && ` · ${ev.who}`}
                           {ev.done === true && " · fait"}
-                          {ev.done === false && " · à faire"}
+                          {ev.done === false && (ev.missed ? " · non rendu" : " · à faire")}
                         </span>
                       </Link>
                     </li>

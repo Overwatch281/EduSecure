@@ -25,9 +25,9 @@ TWO = Decimal("0.01")
 def _activities(course):
     """Devoirs puis quiz, dans l'ordre des chapitres."""
     items = []
-    for a in Assignment.objects.filter(section__course=course).select_related("section"):
+    for a in Assignment.objects.filter(section__course=course).select_related("section", "evaluation"):
         items.append((a.section.position, 0, a.position, a.id, "devoir", a))
-    for q in Quiz.objects.filter(section__course=course).select_related("section"):
+    for q in Quiz.objects.filter(section__course=course).select_related("section", "evaluation"):
         items.append((q.section.position, 1, q.position, q.id, "quiz", q))
     items.sort(key=lambda t: t[:4])
     return [(kind, obj) for *_, kind, obj in items]
@@ -62,6 +62,7 @@ def build_gradebook(course):
             "title": obj.title,
             "max_score": obj.max_score,
             "in_grades": obj.evaluation_id is not None,
+            "coefficient": obj.evaluation.coefficient if obj.evaluation_id else Decimal(1),
             "is_visible": obj.is_visible,
         }
         for kind, obj in activities
@@ -86,9 +87,13 @@ def build_gradebook(course):
                     started = (obj.id, student.id) in attempted
                     cell = {"score": None, "status": "en cours" if started else "non fait"}
             if cell["score"] is not None and obj.max_score:
-                normalized.append(Decimal(cell["score"]) / obj.max_score * 20)
+                weight = obj.evaluation.coefficient if obj.evaluation_id else Decimal(1)
+                normalized.append((Decimal(cell["score"]) / obj.max_score * 20, weight))
             cells.append(cell)
-        average = (sum(normalized) / len(normalized)).quantize(TWO, ROUND_HALF_UP) if normalized else None
+        total_weight = sum(w for _, w in normalized)
+        average = (
+            (sum(v * w for v, w in normalized) / total_weight).quantize(TWO, ROUND_HALF_UP) if total_weight else None
+        )
         rows.append(
             {
                 "student": student.id,
@@ -145,6 +150,13 @@ def _parse(value: str | None, default: date) -> date:
         raise ValidationError({"detail": "Date invalide (AAAA-MM-JJ attendu)."}) from exc
 
 
+def _who(user, students) -> str:
+    """Pour un parent : le ou les prénoms des enfants concernés."""
+    if user.role != Role.PARENT:
+        return ""
+    return ", ".join(s.first_name for s in students)
+
+
 class CalendarView(APIView):
     """Échéances visibles par l'utilisateur : devoirs, quiz, évaluations de ses classes."""
 
@@ -166,12 +178,14 @@ class CalendarView(APIView):
         students = list(visible_students(user)) if family else []
         events = []
 
+        now = timezone.now()
         for a in visible_assignments(user).filter(due_at__range=(lo, hi)):
             course = a.section.course
             done = None
-            if family and students:
-                ids = set(a.submissions.filter(student__in=students).values_list("student_id", flat=True))
-                done = all(s.id in ids for s in students if s.school_class_id == course.school_class_id)
+            concerned = [s for s in students if s.school_class_id == course.school_class_id]
+            if family and concerned:
+                ids = set(a.submissions.filter(student__in=concerned).values_list("student_id", flat=True))
+                done = all(s.id in ids for s in concerned)
             events.append(
                 {
                     "kind": "devoir",
@@ -183,19 +197,23 @@ class CalendarView(APIView):
                     "class_name": course.school_class.name,
                     "link": f"/cours/{course.id}/devoir/{a.id}",
                     "done": done,
+                    # Date passée sans retard accepté : le devoir ne peut plus être rendu.
+                    "missed": done is False and a.due_at < now and not a.allow_late,
+                    "who": _who(user, concerned),
                 }
             )
         quizzes = visible_quizzes(user).select_related("section__course__school_class")
         for q in quizzes.filter(closes_at__range=(lo, hi)):
             course = q.section.course
             done = None
-            if family and students:
+            concerned = [s for s in students if s.school_class_id == course.school_class_id]
+            if family and concerned:
                 ids = set(
-                    q.attempts.filter(student__in=students, submitted_at__isnull=False).values_list(
+                    q.attempts.filter(student__in=concerned, submitted_at__isnull=False).values_list(
                         "student_id", flat=True
                     )
                 )
-                done = all(s.id in ids for s in students if s.school_class_id == course.school_class_id)
+                done = all(s.id in ids for s in concerned)
             events.append(
                 {
                     "kind": "quiz",
@@ -207,6 +225,8 @@ class CalendarView(APIView):
                     "class_name": course.school_class.name,
                     "link": f"/cours/{course.id}/quiz/{q.id}",
                     "done": done,
+                    "missed": done is False and q.closes_at < now,
+                    "who": _who(user, concerned),
                 }
             )
         for q in quizzes.filter(opens_at__range=(lo, hi)):
@@ -218,6 +238,8 @@ class CalendarView(APIView):
                     "at": q.opens_at,
                     "all_day": False,
                     "label": "Ouverture du quiz",
+                    "missed": False,
+                    "who": _who(user, [s for s in students if s.school_class_id == course.school_class_id]),
                     "course": course.title,
                     "class_name": course.school_class.name,
                     "link": f"/cours/{course.id}/quiz/{q.id}",
@@ -237,6 +259,8 @@ class CalendarView(APIView):
                     "at": datetime.combine(e.date, time(8, 0), tz),
                     "all_day": True,
                     "label": "Évaluation",
+                    "missed": False,
+                    "who": _who(user, [s for s in students if s.school_class_id == e.school_class_id]),
                     "course": e.subject.name,
                     "class_name": e.school_class.name,
                     "link": "/notes" if family else "/evaluations",
