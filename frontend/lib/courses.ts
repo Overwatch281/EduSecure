@@ -222,6 +222,7 @@ export type VirtualSession = {
   starts_at: string;
   duration_minutes: number;
   ends_at: string;
+  starts_at_input: string;
   url: string | null;
   recording_url: string;
   is_visible: boolean;

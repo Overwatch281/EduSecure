@@ -42,11 +42,17 @@ export async function updateSession(_state: ActionState, form: FormData): Promis
   const session = id(form);
   if (!session) return { error: "Séance inconnue." };
   const body: Record<string, unknown> = {};
-  if (form.has("recording_url")) body.recording_url = field(form, "recording_url") ?? "";
-  if (form.has("is_visible")) body.is_visible = field(form, "is_visible") === "true";
+  for (const key of ["title", "description", "url", "recording_url"]) {
+    if (form.has(key)) body[key] = field(form, key) ?? "";
+  }
   if (form.has("starts_at")) body.starts_at = field(form, "starts_at");
+  if (form.has("duration_minutes")) body.duration_minutes = Number(field(form, "duration_minutes") ?? 60);
+  const toggle = form.has("is_visible");
+  if (toggle) body.is_visible = field(form, "is_visible") === "true";
   const result = await apiSend("PATCH", `virtual-sessions/${session}/`, body);
-  return result.ok ? done("Séance mise à jour.") : { error: result.error };
+  if (!result.ok) return { error: result.error };
+  // Le bouton masquer / montrer change de libellé : pas de message en plus.
+  return done(toggle ? undefined : "Séance mise à jour. Si la date a changé, les familles sont prévenues.");
 }
 
 export async function deleteSession(_state: ActionState, form: FormData): Promise<ActionState> {

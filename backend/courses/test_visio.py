@@ -38,6 +38,21 @@ class VisioTests(APITestCase):
         self.assertTrue(Notification.objects.filter(recipient=self.parent).exists())
         self.assertFalse(Notification.objects.filter(recipient=self.eleve_b).exists())
 
+    def test_notifications_follow_session(self):
+        sid = self.create().data["id"]
+        mine = Notification.objects.filter(recipient=self.eleve)
+        self.assertEqual(mine.count(), 1)
+        url = f"/api/virtual-sessions/{sid}/"
+        self.as_(self.prof_user).patch(url, {"is_visible": False}, format="json")
+        self.assertEqual(mine.count(), 0)
+        self.as_(self.prof_user).patch(url, {"is_visible": True}, format="json")
+        self.assertEqual(mine.count(), 1)
+        later = (timezone.now() + timedelta(days=1)).isoformat()
+        self.as_(self.prof_user).patch(url, {"starts_at": later, "title": "Nouveau titre"}, format="json")
+        self.assertEqual(list(mine.values_list("title", flat=True)), ["Classe virtuelle déplacée : Nouveau titre"])
+        self.as_(self.prof_user).delete(url)
+        self.assertEqual(mine.count(), 0)
+
     def test_link_rules(self):
         self.assertEqual(self.create(generate_jitsi=False).status_code, 400)  # pas de lien
         r = self.create(generate_jitsi=False, url="http://visio.example.org/salle")

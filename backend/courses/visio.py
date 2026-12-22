@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from accounts.models import Role
 from audit.models import AuditAction
 from audit.services import AuditedModelViewSetMixin, log_action
+from notifications.models import Notification
 from notifications.services import family_of, notify
 
 from .access import can_edit, is_staff, visible_courses
@@ -38,6 +39,7 @@ class VirtualSessionSerializer(serializers.ModelSerializer):
     generate_jitsi = serializers.BooleanField(write_only=True, required=False, default=False)
     url = serializers.URLField(max_length=500, required=False, allow_blank=True)
     ends_at = serializers.SerializerMethodField()
+    starts_at_input = serializers.SerializerMethodField()
     status = serializers.SerializerMethodField()
     joinable = serializers.SerializerMethodField()
     join_count = serializers.SerializerMethodField()
@@ -54,6 +56,7 @@ class VirtualSessionSerializer(serializers.ModelSerializer):
             "starts_at",
             "duration_minutes",
             "ends_at",
+            "starts_at_input",
             "url",
             "generate_jitsi",
             "recording_url",
@@ -87,6 +90,10 @@ class VirtualSessionSerializer(serializers.ModelSerializer):
         if not (is_staff(user) or user.role == Role.TEACHER):
             data["url"] = None
         return data
+
+    def get_starts_at_input(self, obj):
+        """Valeur pour un champ datetime-local, dans le fuseau du serveur (celui qui lit la saisie)."""
+        return timezone.localtime(obj.starts_at).strftime("%Y-%m-%dT%H:%M")
 
     def get_ends_at(self, obj):
         return obj.starts_at + timedelta(minutes=obj.duration_minutes)
@@ -126,6 +133,13 @@ def notify_session(session, title):
     notify(users, f"{title} : {session.title}", f"{session.course.title} · le {when}", link)
 
 
+def withdraw_notifications(session, title=None):
+    """Retire les notifications d'une séance supprimée, masquée ou déplacée (pas de doublons ni d'annonce périmée)."""
+    title = title or session.title
+    titles = [f"{prefix} : {title}" for prefix in ("Classe virtuelle", "Classe virtuelle déplacée")]
+    Notification.objects.filter(link=f"/cours/{session.course_id}/visio", title__in=titles).delete()
+
+
 class VirtualSessionViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
     serializer_class = VirtualSessionSerializer
     permission_classes = [IsAuthenticated]
@@ -155,16 +169,22 @@ class VirtualSessionViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
     def perform_update(self, serializer):
         self._check(serializer.instance.course)
         serializer.validated_data.pop("course", None)
-        before = (serializer.instance.starts_at, serializer.instance.is_visible)
+        old = serializer.instance
+        starts, visible, title = old.starts_at, old.is_visible, old.title
         super().perform_update(serializer)
         session = serializer.instance
-        if before[1] is False and session.is_visible:
+        moved = starts != session.starts_at or title != session.title
+        if not session.is_visible:
+            withdraw_notifications(session, title)
+        elif not visible:
             notify_session(session, "Classe virtuelle")
-        elif before[0] != session.starts_at:
-            notify_session(session, "Classe virtuelle déplacée")
+        elif moved:
+            withdraw_notifications(session, title)
+            notify_session(session, "Classe virtuelle déplacée" if starts != session.starts_at else "Classe virtuelle")
 
     def perform_destroy(self, instance):
         self._check(instance.course)
+        withdraw_notifications(instance)
         super().perform_destroy(instance)
 
     @action(detail=True, methods=["post"])

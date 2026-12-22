@@ -724,7 +724,7 @@ fieldset.question legend { float: left; width: 100%; padding: 0; margin-bottom: 
 .status-past { background: var(--surface-hover); color: var(--muted); }
 .attendance-list { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.2rem; font-size: 0.9rem; }
 .attendance-list .absent { color: var(--muted); }
-.form .visio-link-choice, .form .check.full { grid-column: 1 / -1; }
+.form .visio-link-choice, .form .check.full, .form label.wide { grid-column: 1 / -1; }
 .ev-visio { --ev: #7c3aed; }
 @media (prefers-color-scheme: dark) {
   .kind-visio { background: #1b2a4d; color: #a9c1ff; }

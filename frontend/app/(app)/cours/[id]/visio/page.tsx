@@ -110,9 +110,39 @@ export default async function VisioPage({
         {edit && (
           <details className="editor">
             <summary>Modifier</summary>
-            <ActionForm action={updateSession} submitLabel="Enregistrer le lien">
+            <ActionForm action={updateSession} submitLabel="Enregistrer" resetOnSuccess={false}>
               <input type="hidden" name="id" value={s.id} />
               <label>
+                Titre
+                <input name="title" required maxLength={150} defaultValue={s.title} />
+              </label>
+              <label>
+                Début
+                <input name="starts_at" type="datetime-local" required defaultValue={s.starts_at_input} />
+              </label>
+              <label>
+                Durée (minutes)
+                <input
+                  name="duration_minutes"
+                  type="number"
+                  min={5}
+                  max={480}
+                  step={5}
+                  required
+                  defaultValue={s.duration_minutes}
+                />
+              </label>
+              {s.url && (
+                <label className="wide">
+                  Lien de la visioconférence
+                  <input name="url" type="url" required pattern="https://.*" defaultValue={s.url} />
+                </label>
+              )}
+              <label>
+                Description
+                <textarea name="description" rows={3} maxLength={2000} defaultValue={s.description} />
+              </label>
+              <label className="wide">
                 Lien de l'enregistrement (facultatif)
                 <input name="recording_url" type="url" defaultValue={s.recording_url} placeholder="https://…" />
               </label>
