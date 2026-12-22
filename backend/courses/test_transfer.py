@@ -136,6 +136,13 @@ class TransferTests(APITestCase):
         }
         r = self.post(self._zip(renamed, {"files/1.pdf": b"MZ\x90\x00 programme"}))
         self.assertEqual(r.status_code, 400)
+        declared = {**renamed, "sections": [{**renamed["sections"][0]}]}
+        declared["sections"][0]["resources"] = [
+            {"kind": "FILE", "title": "x", "file": "files/1.exe", "original_name": "programme.exe"}
+        ]
+        r = self.post(self._zip(declared, {"files/1.exe": b"MZ\x90\x00 programme"}))
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("Type de fichier refusé", str(r.content, "utf-8"))
         traversal = {
             **base,
             "sections": [{"title": "S", "resources": [{"kind": "FILE", "title": "x", "file": "../manifest.json"}]}],

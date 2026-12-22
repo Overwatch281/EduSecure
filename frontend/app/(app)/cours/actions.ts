@@ -372,6 +372,9 @@ export async function copyCourse(_state: ActionState, form: FormData): Promise<A
 
 function importSummary(data: Record<string, unknown>): string {
   const n = (key: string) => Number(data[key] ?? 0);
+  if (["sections", "resources", "assignments", "quizzes", "badges"].every((k) => n(k) === 0)) {
+    return "Rien à ajouter : le cours source est vide.";
+  }
   return (
     `Ajouté : ${n("sections")} chapitre(s), ${n("resources")} ressource(s), ${n("assignments")} devoir(s), ` +
     `${n("quizzes")} quiz (${n("questions")} questions), ${n("badges")} badge(s). ` +

@@ -155,7 +155,7 @@ class CourseViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
         if not can_edit(request.user, course):
             raise PermissionDenied("Seul l'enseignant responsable ou la direction exporte un cours.")
         data = export_course(course)
-        log_action(request, AuditAction.DOWNLOAD, target=course, details={"export": "cours (archive)"})
+        log_action(request, AuditAction.DOWNLOAD, target=course, details={"action": "export du cours (archive .zip)"})
         response = HttpResponse(data, content_type="application/zip")
         response["Content-Disposition"] = attachment(f"cours-{course.title}", "zip")
         response["Cache-Control"] = "private, no-store"
