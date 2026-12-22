@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from urllib.parse import urlparse
 
 from django.conf import settings
@@ -707,7 +707,9 @@ class AttemptSerializer(serializers.ModelSerializer):
                 item["correct"] = [
                     c.text if q.kind == Question.Kind.SHORT else c.id for c in q.choices.all() if c.is_correct
                 ]
-                item["earned"] = quiz_rules.question_points(q, obj.answers.get(str(q.id)))
+                item["earned"] = quiz_rules.question_points(q, obj.answers.get(str(q.id))).quantize(
+                    Decimal("0.01"), ROUND_HALF_UP
+                )
                 item["explanation"] = q.explanation
             items.append(item)
         return items

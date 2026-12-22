@@ -180,3 +180,8 @@ export type GradesInfo = { term: string; coefficient: string };
 export function gradesLabel(info: GradesInfo | null): string {
   return info ? ` · compte dans les notes (${info.term}, coef. ${info.coefficient.replace(".", ",")})` : "";
 }
+
+/** « 1 pt », « 2 pts », « 1,5 pt » : pluriel français (à partir de 2). */
+export function plural(value: number, unit: string): string {
+  return `${value.toLocaleString("fr-FR")} ${unit}${value >= 2 ? "s" : ""}`;
+}

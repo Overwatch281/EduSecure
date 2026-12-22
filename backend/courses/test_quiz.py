@@ -10,7 +10,7 @@ from accounts.models import Role, User
 from notifications.models import Notification
 from school.models import SchoolClass, SchoolYear, Student, Teacher
 
-from .models import Attempt, Course, Question, Quiz, Section
+from .models import Attempt, Choice, Course, Question, Quiz, Section
 from .quiz import normalize
 
 
@@ -163,6 +163,20 @@ class QuizTests(APITestCase):
         # 0 + 1 (moitié de 2) + 0 + 0 = 1 point sur 6 -> 3,33/20
         self.assertEqual(Decimal(r.data["points"]), Decimal("1"))
         self.assertEqual(Decimal(r.data["score"]), Decimal("3.33"))
+
+    def test_partial_points_not_rounded_before_scaling(self):
+        # 1/3 de 1 pt + 1 pt sur 2 pts au total : 1,333… / 2 × 20 = 13,33 (et non 13,30 avec 0,33 arrondi).
+        quiz = Quiz.objects.create(section=self.section, title="Arrondi", is_visible=True)
+        multi = Question.objects.create(quiz=quiz, kind=Question.Kind.MULTIPLE, text="m", points=1, position=1)
+        goods = [Choice.objects.create(question=multi, text=t, is_correct=True) for t in "abc"]
+        single = Question.objects.create(quiz=quiz, kind=Question.Kind.SINGLE, text="s", points=1, position=2)
+        ok = Choice.objects.create(question=single, text="ok", is_correct=True)
+        Choice.objects.create(question=single, text="non")
+        attempt_id = self.start(quiz).data["id"]
+        answers = {str(multi.id): [goods[0].id], str(single.id): ok.id}
+        r = self.as_(self.eleve).post(f"/api/quiz-attempts/{attempt_id}/submit/", {"answers": answers}, format="json")
+        self.assertEqual(Decimal(r.data["score"]), Decimal("13.33"))
+        self.assertEqual(Decimal(r.data["points"]), Decimal("1.33"))
 
     def test_attempt_limit_and_resume(self):
         quiz = self.make_quiz(max_attempts=1)

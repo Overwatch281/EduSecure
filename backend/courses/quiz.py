@@ -37,7 +37,8 @@ def question_points(question: Question, answer) -> Decimal:
         good = len(selected & correct)
         bad = len(selected - correct)
         ratio = Decimal(max(0, good - bad)) / Decimal(len(correct))
-        return (question.points * ratio).quantize(Decimal("0.01"))
+        # Pas d'arrondi ici : la note finale est calculée sur la valeur exacte (4,333… pts sur 5 = 17,33/20).
+        return question.points * ratio
     return question.points if len(selected) == 1 and selected <= correct else Decimal(0)
 
 
@@ -55,7 +56,7 @@ def grade_attempt(attempt: Attempt, answers: dict) -> Attempt:
         total += question.points
         earned += question_points(question, answer)
     attempt.answers = clean
-    attempt.points = earned
+    attempt.points = earned.quantize(Decimal("0.01"), ROUND_HALF_UP)
     attempt.max_points = total
     scale = attempt.quiz.max_score
     attempt.score = (earned / total * scale).quantize(Decimal("0.01"), ROUND_HALF_UP) if total else Decimal(0)

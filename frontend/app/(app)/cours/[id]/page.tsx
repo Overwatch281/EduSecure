@@ -298,7 +298,8 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
                       </span>
                       {a.stats && (
                         <span className="muted resource-info">
-                          {a.stats.submitted}/{a.stats.students} rendus · {a.stats.graded} corrigés
+                          {a.stats.submitted}/{a.stats.students} rendus · {a.stats.graded} corrigé
+                          {a.stats.graded > 1 ? "s" : ""}
                         </span>
                       )}
                     </div>

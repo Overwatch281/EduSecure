@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { AttemptRunner } from "@/components/AttemptRunner";
 import { ApiError, apiGet, getMe } from "@/lib/api";
-import { fmtDateTime, fmtScore, type Attempt, type AttemptQuestion } from "@/lib/courses";
+import { fmtDateTime, fmtScore, plural, type Attempt, type AttemptQuestion } from "@/lib/courses";
 
 import { autosaveAttempt, submitAttempt } from "../../../../../actions";
 
@@ -19,7 +19,7 @@ function Review({ q, answer }: { q: AttemptQuestion; answer: number[] | string |
         <strong>Question {q.number}</strong>
         {earned !== null && (
           <span className={`status status-${full ? "success" : earned > 0 ? "warning" : "danger"}`}>
-            {earned.toLocaleString("fr-FR")}/{Number(q.points).toLocaleString("fr-FR")} pt
+            {earned.toLocaleString("fr-FR")}/{plural(Number(q.points), "pt")}
           </span>
         )}
       </p>
@@ -84,7 +84,7 @@ export default async function AttemptPage({ params }: { params: Promise<{ id: st
               <span>/{fmtScore(attempt.max_score)}</span>
             </p>
             <p className="muted">
-              {fmtScore(attempt.points)} point(s) sur {fmtScore(attempt.max_points)}
+              {fmtScore(attempt.points)} sur {plural(Number(attempt.max_points), "point")}
             </p>
           </div>
           {attempt.questions.some((q) => q.correct) ? (

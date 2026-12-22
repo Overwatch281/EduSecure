@@ -4,7 +4,16 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/ActionForm";
 import { QuestionForm } from "@/components/QuestionForm";
 import { ApiError, apiGet, getMe, type Page } from "@/lib/api";
-import { fmtDateTime, fmtScore, quizStatus, type Attempt, type Course, type Quiz, gradesLabel } from "@/lib/courses";
+import {
+  fmtDateTime,
+  fmtScore,
+  gradesLabel,
+  plural,
+  quizStatus,
+  type Attempt,
+  type Course,
+  type Quiz,
+} from "@/lib/courses";
 
 import { createQuestion, deleteQuestion, deleteQuiz, setQuizVisible, startQuiz } from "../../../actions";
 
@@ -153,6 +162,7 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
                 <tr>
                   {me.role === "PARENT" && <th>Élève</th>}
                   <th>Commencée</th>
+                  <th>Terminée</th>
                   <th>Note</th>
                   <th></th>
                 </tr>
@@ -162,6 +172,7 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
                   <tr key={a.id}>
                     {me.role === "PARENT" && <td>{a.student_name}</td>}
                     <td>{fmtDateTime(a.started_at)}</td>
+                    <td>{a.submitted_at ? fmtDateTime(a.submitted_at) : "—"}</td>
                     <td>
                       {a.submitted_at ? `${fmtScore(a.score)}/${fmtScore(a.max_score)}` : "En cours"}
                       {a.expired && <span className="status status-danger">temps écoulé</span>}
@@ -189,6 +200,7 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
                   <th>Élève</th>
                   <th>Tentatives</th>
                   <th>Meilleure note</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -198,11 +210,16 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
                     <td>{r.attempts}</td>
                     <td>
                       {r.best_attempt ? (
-                        <Link href={`/cours/${course.id}/quiz/${quiz.id}/tentative/${r.best_attempt}`}>
-                          {fmtScore(r.best_score)}/{fmtScore(quiz.max_score)}
-                        </Link>
+                        `${fmtScore(r.best_score)}/${fmtScore(quiz.max_score)}`
                       ) : (
                         <span className="muted">—</span>
+                      )}
+                    </td>
+                    <td>
+                      {r.best_attempt && (
+                        <Link href={`/cours/${course.id}/quiz/${quiz.id}/tentative/${r.best_attempt}`}>
+                          Voir la copie de {r.name}
+                        </Link>
                       )}
                     </td>
                   </tr>
@@ -216,7 +233,7 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
       {editor && (
         <section className="admin-section">
           <h2>
-            Questions ({editor.questions.length} · {totalPoints.toLocaleString("fr-FR")} points)
+            Questions ({editor.questions.length} · {plural(totalPoints, "point")})
           </h2>
           {editor.locked && (
             <p className="notice">Des élèves ont commencé ce quiz : les questions ne peuvent plus être modifiées.</p>
@@ -226,7 +243,7 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
               <li key={q.id} className="card">
                 <div className="question-head">
                   <span className="muted">
-                    {q.kind_label} · {Number(q.points).toLocaleString("fr-FR")} pt
+                    {q.kind_label} · {plural(Number(q.points), "pt")}
                   </span>
                   {editable && !editor.locked && (
                     <ActionForm
