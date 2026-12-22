@@ -273,7 +273,7 @@ def import_course(course, uploaded, user) -> dict:
                     content = ContentFile(archive.read(info), name=original)
                     try:
                         mime, digest = validate_upload(
-                            content, COURSE_TYPES, settings.COURSE_FILE_MAX_SIZE, kind="cours"
+                            content, COURSE_TYPES, settings.COURSE_FILE_MAX_SIZE, kind="course"
                         )
                     except Exception as exc:
                         detail = exc.detail[0] if hasattr(exc, "detail") and isinstance(exc.detail, list) else exc
