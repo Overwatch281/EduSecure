@@ -40,6 +40,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {(isStaff(me.role) || me.role === "TEACHER") && <Link href="/evaluations">Évaluations</Link>}
         <Link href="/absences">Absences</Link>
         <Link href="/documents">Documents</Link>
+        <Link href="/securite">Sécurité du compte</Link>
         {isStaff(me.role) && <Link href="/administration">Administration</Link>}
         {isStaff(me.role) && <Link href="/journal">Journal d&apos;audit</Link>}
         <div className="spacer" />
@@ -48,7 +49,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <br />
           {ROLE_LABELS[me.role]}
         </div>
-        <Link href="/securite">Sécurité du compte</Link>
         <form action="/api/auth/logout" method="post">
           <button className="link" type="submit">
             Se déconnecter

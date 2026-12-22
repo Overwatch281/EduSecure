@@ -11,6 +11,7 @@ class AuditAction(models.TextChoices):
     UPDATE = "UPDATE", "Modification"
     DELETE = "DELETE", "Suppression"
     DEACTIVATE = "DEACTIVATE", "Désactivation"
+    REACTIVATE = "REACTIVATE", "Réactivation"
     DOWNLOAD = "DOWNLOAD", "Téléchargement"
     ACCESS_DENIED = "ACCESS_DENIED", "Accès refusé"
     ACCOUNT_LOCKED = "ACCOUNT_LOCKED", "Compte verrouillé"

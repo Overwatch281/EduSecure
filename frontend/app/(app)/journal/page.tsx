@@ -6,9 +6,10 @@ type AuditEntry = {
   id: number;
   timestamp: string;
   username: string;
+  action: string;
   action_label: string;
   target_repr: string;
-  details: { username?: unknown };
+  details: { username?: unknown; origine?: unknown; fichier?: unknown; sauvegarde?: unknown; etape?: unknown; motif?: unknown };
   ip_address: string | null;
 };
 
@@ -21,6 +22,7 @@ const ACTIONS = [
   ["UPDATE", "Modification"],
   ["DELETE", "Suppression"],
   ["DEACTIVATE", "Désactivation"],
+  ["REACTIVATE", "Réactivation"],
   ["DOWNLOAD", "Téléchargement"],
   ["ACCESS_DENIED", "Accès refusé"],
   ["ACCOUNT_LOCKED", "Compte verrouillé"],
@@ -77,12 +79,24 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                 {e.username ||
                   (typeof e.details?.username === "string" && e.details.username ? (
                     <span className="muted">tentative : {e.details.username}</span>
+                  ) : e.details?.origine === "commande" ? (
+                    <span className="muted">serveur (commande)</span>
                   ) : (
                     "—"
                   ))}
               </td>
-              <td>{e.action_label}</td>
-              <td>{e.target_repr || "—"}</td>
+              <td>
+                {e.action_label}
+                {typeof e.details?.etape === "string" && <span className="muted"> ({e.details.etape})</span>}
+                {typeof e.details?.motif === "string" && e.action !== "LOGIN_FAILED" && (
+                  <span className="muted"> ({e.details.motif})</span>
+                )}
+              </td>
+              <td>
+                {e.target_repr ||
+                  [e.details?.fichier, e.details?.sauvegarde].find((v): v is string => typeof v === "string") ||
+                  "—"}
+              </td>
               <td>{e.ip_address ?? "—"}</td>
             </tr>
           ))}

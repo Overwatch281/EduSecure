@@ -210,9 +210,11 @@ def restore_backup(path: Path) -> dict:
         fixture = workdir / "database.json"
         fixture.write_bytes(db_json)
         with transaction.atomic():
+            later_entries = _audit_entries_after(manifest.get("created_at"))
             call_command("flush", interactive=False, verbosity=0)
             call_command("loaddata", str(fixture), verbosity=0)
-        _reset_sequences()
+            _reset_sequences()
+            _reinsert_audit_entries(later_entries)
 
         media = Path(settings.MEDIA_ROOT)
         restored_media = workdir / "content" / "media"
@@ -223,6 +225,34 @@ def restore_backup(path: Path) -> dict:
         else:
             media.mkdir(parents=True, exist_ok=True)
     return manifest
+
+
+def _audit_entries_after(created_at: str | None) -> list[dict]:
+    """Entrées du journal postérieures à la sauvegarde : le journal ne doit jamais perdre de trace."""
+    from audit.models import AuditLog
+
+    if not created_at:
+        return []
+    since = datetime.fromisoformat(created_at)
+    fields = [f.attname for f in AuditLog._meta.concrete_fields if f.attname != "id"]
+    return list(AuditLog.objects.filter(timestamp__gt=since).order_by("id").values(*fields))
+
+
+def _reinsert_audit_entries(entries: list[dict]) -> None:
+    from django.contrib.auth import get_user_model
+
+    from audit.models import AuditLog
+
+    if not entries:
+        return
+    existing_users = set(get_user_model().objects.values_list("pk", flat=True))
+    for data in entries:
+        if data.get("user_id") not in existing_users:
+            data["user_id"] = None  # compte absent de la sauvegarde ; le nom reste dans « username »
+        timestamp = data.pop("timestamp")
+        entry = AuditLog.objects.bulk_create([AuditLog(**data)])[0]
+        # auto_now_add a posé l'heure actuelle : on remet l'heure d'origine.
+        AuditLog.objects.filter(pk=entry.pk).update(timestamp=timestamp)
 
 
 def _reset_sequences() -> None:
