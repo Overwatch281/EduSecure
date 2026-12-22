@@ -99,3 +99,74 @@ class Completion(models.Model):
     class Meta:
         verbose_name = "activité terminée"
         constraints = [models.UniqueConstraint(fields=["resource", "student"], name="une_completion_par_eleve")]
+
+
+def submission_file_path(instance, filename):
+    return f"devoirs/{uuid.uuid4().hex}{Path(filename).suffix.lower()}"
+
+
+class Assignment(models.Model):
+    """Devoir à rendre en ligne : consigne, date limite, dépôt par l'élève, correction par l'enseignant.
+
+    S'il compte dans les notes, une évaluation est créée dans le carnet de notes et chaque correction y est reportée.
+    """
+
+    section = models.ForeignKey(Section, on_delete=models.CASCADE, related_name="assignments", verbose_name="section")
+    title = models.CharField("titre", max_length=150)
+    instructions = models.TextField("consigne", max_length=20000)
+    due_at = models.DateTimeField("date limite")
+    allow_late = models.BooleanField("accepter les rendus en retard", default=True)
+    max_score = models.DecimalField("barème", max_digits=5, decimal_places=2, default=20)
+    evaluation = models.OneToOneField(
+        "academics.Evaluation",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="assignment",
+        verbose_name="évaluation liée",
+    )
+    position = models.PositiveIntegerField(default=0)
+    is_visible = models.BooleanField("visible par les élèves", default=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "devoir"
+        ordering = ["due_at", "id"]
+
+    @property
+    def course(self):
+        return self.section.course
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class Submission(models.Model):
+    """Travail rendu par un élève pour un devoir (un seul rendu par élève, modifiable avant correction)."""
+
+    assignment = models.ForeignKey(Assignment, on_delete=models.CASCADE, related_name="submissions")
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="submissions", verbose_name="élève")
+    text = models.TextField("réponse", max_length=20000, blank=True)
+    file = models.FileField("fichier", upload_to=submission_file_path, blank=True)
+    original_name = models.CharField("nom d'origine", max_length=255, blank=True)
+    content_type = models.CharField(max_length=100, blank=True)
+    size = models.PositiveIntegerField("taille (octets)", default=0)
+    sha256 = models.CharField(max_length=64, blank=True)
+    submitted_at = models.DateTimeField("rendu le")
+    score = models.DecimalField("note", max_digits=5, decimal_places=2, null=True, blank=True)
+    feedback = models.TextField("commentaire", max_length=5000, blank=True)
+    graded_at = models.DateTimeField("corrigé le", null=True, blank=True)
+    graded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        verbose_name = "rendu"
+        ordering = ["assignment", "student__last_name"]
+        constraints = [models.UniqueConstraint(fields=["assignment", "student"], name="un_rendu_par_eleve")]
+
+    @property
+    def is_late(self) -> bool:
+        return self.submitted_at > self.assignment.due_at
+
+    def __str__(self) -> str:
+        return f"{self.assignment} – {self.student}"

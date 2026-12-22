@@ -134,3 +134,67 @@ export async function completeResource(_state: ActionState, form: FormData): Pro
   });
   return result.ok ? done() : { error: result.error };
 }
+
+export async function createAssignment(_state: ActionState, form: FormData): Promise<ActionState> {
+  const section = id(form, "section");
+  if (!section) return { error: "Chapitre inconnu." };
+  const due = field(form, "due_at");
+  if (!due) return { error: "Indiquez la date limite." };
+  const counts = form.get("counts_in_grades") === "on";
+  const result = await apiSend("POST", "assignments/", {
+    section: Number(section),
+    title: field(form, "title") ?? "",
+    instructions: field(form, "instructions") ?? "",
+    due_at: due,
+    max_score: field(form, "max_score") ?? "20",
+    allow_late: form.get("allow_late") === "on",
+    counts_in_grades: counts,
+    ...(counts ? { term: Number(field(form, "term") ?? 1), coefficient: field(form, "coefficient") ?? "1" } : {}),
+  });
+  if (!result.ok) return { error: result.error };
+  return done("Devoir créé. Les élèves sont prévenus.");
+}
+
+export async function setAssignmentVisible(_state: ActionState, form: FormData): Promise<ActionState> {
+  const assignment = id(form);
+  if (!assignment) return { error: "Devoir inconnu." };
+  const result = await apiSend("PATCH", `assignments/${assignment}/`, {
+    is_visible: field(form, "visible") === "true",
+  });
+  return result.ok ? done() : { error: result.error };
+}
+
+export async function deleteAssignment(_state: ActionState, form: FormData): Promise<ActionState> {
+  const assignment = id(form);
+  if (!assignment) return { error: "Devoir inconnu." };
+  const result = await apiSend("DELETE", `assignments/${assignment}/`);
+  return result.ok ? done() : { error: result.error };
+}
+
+export async function submitAssignment(_state: ActionState, form: FormData): Promise<ActionState> {
+  const assignment = id(form, "assignment");
+  if (!assignment) return { error: "Devoir inconnu." };
+  const body = new FormData();
+  body.set("assignment", assignment);
+  body.set("text", field(form, "text") ?? "");
+  if (form.get("remove_file") === "on") body.set("remove_file", "true");
+  const file = form.get("file");
+  if (file instanceof File && file.size > 0) {
+    if (file.size > MAX_BYTES) return { error: "Fichier trop volumineux (maximum 50 Mo)." };
+    body.set("file", file, file.name);
+  }
+  const result = await apiUpload("submissions/", body);
+  if (!result.ok) return { error: result.error };
+  return done("Devoir rendu. Vous pouvez le modifier jusqu'à sa correction.");
+}
+
+export async function gradeSubmission(_state: ActionState, form: FormData): Promise<ActionState> {
+  const submission = id(form);
+  if (!submission) return { error: "Copie inconnue." };
+  const result = await apiSend("POST", `submissions/${submission}/grade/`, {
+    score: field(form, "score") ?? "",
+    feedback: field(form, "feedback") ?? "",
+  });
+  if (!result.ok) return { error: result.error };
+  return done("Correction enregistrée.");
+}

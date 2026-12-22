@@ -84,6 +84,12 @@ const FIELD_LABELS: Record<string, string> = {
   file: "Fichier",
   category: "Catégorie",
   term: "Trimestre",
+  instructions: "Consigne",
+  due_at: "Date limite",
+  text: "Réponse",
+  url: "Adresse",
+  section: "Chapitre",
+  kind: "Type",
 };
 
 /** Transforme une erreur de validation DRF en une phrase lisible. */

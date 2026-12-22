@@ -1,20 +1,27 @@
+from decimal import Decimal
 from urllib.parse import urlparse
 
 from django.conf import settings
+from django.utils import timezone
 from rest_framework import serializers
 
+from academics.models import Evaluation
 from accounts.models import Role
 from documents.validation import COURSE_TYPES, validate_upload
 
 from .access import can_edit, sees_hidden, student_of
-from .models import Completion, Course, Resource, Section
+from .models import Assignment, Completion, Course, Resource, Section, Submission
 
 
 def course_progress(course, student) -> dict:
-    """Ressources visibles terminées par un élève dans un cours."""
+    """Activités visibles terminées par un élève : ressources cochées et devoirs rendus."""
     visible = Resource.objects.filter(section__course=course, section__is_visible=True, is_visible=True)
-    total = visible.count()
-    done = Completion.objects.filter(resource__in=visible, student=student).count() if student else 0
+    assignments = Assignment.objects.filter(section__course=course, section__is_visible=True, is_visible=True)
+    total = visible.count() + assignments.count()
+    done = 0
+    if student:
+        done = Completion.objects.filter(resource__in=visible, student=student).count()
+        done += Submission.objects.filter(assignment__in=assignments, student=student).count()
     return {"done": done, "total": total, "percent": round(100 * done / total) if total else 0}
 
 
@@ -158,13 +165,204 @@ class ResourceSerializer(serializers.ModelSerializer):
         return super().create(validated_data)
 
 
+class SubmissionSerializer(serializers.ModelSerializer):
+    file = serializers.FileField(write_only=True, required=False)
+    student_name = serializers.SerializerMethodField()
+    is_late = serializers.BooleanField(read_only=True)
+    has_file = serializers.SerializerMethodField()
+    max_score = serializers.DecimalField(source="assignment.max_score", max_digits=5, decimal_places=2, read_only=True)
+
+    class Meta:
+        model = Submission
+        fields = [
+            "id",
+            "assignment",
+            "student",
+            "student_name",
+            "text",
+            "file",
+            "has_file",
+            "original_name",
+            "size",
+            "submitted_at",
+            "is_late",
+            "score",
+            "max_score",
+            "feedback",
+            "graded_at",
+        ]
+        read_only_fields = [
+            "student",
+            "original_name",
+            "size",
+            "submitted_at",
+            "score",
+            "feedback",
+            "graded_at",
+        ]
+
+    def get_student_name(self, obj):
+        return f"{obj.student.last_name} {obj.student.first_name}"
+
+    def get_has_file(self, obj):
+        return bool(obj.file)
+
+    def validate_file(self, uploaded):
+        self._mime, self._sha256 = validate_upload(
+            uploaded, allowed=COURSE_TYPES, max_size=settings.COURSE_FILE_MAX_SIZE, kind="course"
+        )
+        return uploaded
+
+    def validate(self, attrs):
+        request = self.context["request"]
+        keeps_file = Submission.objects.filter(assignment=attrs.get("assignment"), student__user=request.user).exclude(
+            file=""
+        ).exists() and str(request.data.get("remove_file", "")).lower() not in ("true", "1", "on")
+        if not attrs.get("text", "").strip() and not attrs.get("file") and not keeps_file:
+            raise serializers.ValidationError({"text": "Écrivez une réponse ou joignez un fichier."})
+        return attrs
+
+    def file_fields(self):
+        uploaded = self.validated_data.get("file")
+        if not uploaded:
+            return {}
+        return {
+            "original_name": uploaded.name[:255],
+            "content_type": self._mime,
+            "size": uploaded.size,
+            "sha256": self._sha256,
+        }
+
+
+class AssignmentSerializer(serializers.ModelSerializer):
+    counts_in_grades = serializers.BooleanField(write_only=True, required=False, default=False)
+    term = serializers.IntegerField(write_only=True, required=False, min_value=1, max_value=3)
+    coefficient = serializers.DecimalField(
+        write_only=True, required=False, max_digits=4, decimal_places=2, min_value=Decimal("0.01")
+    )
+    in_grades = serializers.SerializerMethodField()
+    is_visible = serializers.BooleanField(default=True)
+    is_open = serializers.SerializerMethodField()
+    course = serializers.IntegerField(source="section.course_id", read_only=True)
+    my_submission = serializers.SerializerMethodField()
+    stats = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Assignment
+        fields = [
+            "id",
+            "section",
+            "course",
+            "title",
+            "instructions",
+            "due_at",
+            "allow_late",
+            "max_score",
+            "counts_in_grades",
+            "term",
+            "coefficient",
+            "in_grades",
+            "is_visible",
+            "is_open",
+            "my_submission",
+            "stats",
+            "created_at",
+        ]
+        read_only_fields = ["created_at"]
+
+    def get_in_grades(self, obj):
+        return obj.evaluation_id is not None
+
+    def get_is_open(self, obj):
+        return obj.allow_late or timezone.now() <= obj.due_at
+
+    def get_my_submission(self, obj):
+        student = student_of(self.context["request"].user)
+        if student is None:
+            return None
+        sub = next((s for s in obj.submissions.all() if s.student_id == student.id), None)
+        return SubmissionSerializer(sub, context=self.context).data if sub else None
+
+    def get_stats(self, obj):
+        if not sees_hidden(self.context["request"].user, obj.section.course):
+            return None
+        subs = list(obj.submissions.all())
+        total = obj.section.course.school_class.students.filter(is_active=True).count()
+        return {"submitted": len(subs), "graded": sum(1 for s in subs if s.graded_at), "students": total}
+
+    def validate_max_score(self, value):
+        if value < 1:
+            raise serializers.ValidationError("Le barème doit être d'au moins 1.")
+        if self.instance is not None:
+            best = (
+                self.instance.submissions.exclude(score=None).order_by("-score").values_list("score", flat=True).first()
+            )
+            if best is not None and value < best:
+                raise serializers.ValidationError("Des copies ont déjà une note supérieure à ce barème.")
+        return value
+
+    def validate(self, attrs):
+        if (
+            self.instance is not None
+            and "section" in attrs
+            and attrs["section"].course_id != self.instance.section.course_id
+        ):
+            raise serializers.ValidationError({"section": "Un devoir ne change pas de cours."})
+        if attrs.get("counts_in_grades") and not attrs.get("term"):
+            raise serializers.ValidationError({"term": "Choisissez le trimestre de la note."})
+        return attrs
+
+    def _sync_evaluation(self, assignment, term=None, coefficient=None):
+        ev = assignment.evaluation
+        if ev is None:
+            return
+        ev.title = assignment.title[:150]
+        ev.date = timezone.localtime(assignment.due_at).date()
+        ev.max_score = assignment.max_score
+        if term:
+            ev.term = term
+        if coefficient:
+            ev.coefficient = coefficient
+        ev.save()
+
+    def create(self, validated_data):
+        counts = validated_data.pop("counts_in_grades", False)
+        term = validated_data.pop("term", None)
+        coefficient = validated_data.pop("coefficient", None) or 1
+        section = validated_data["section"]
+        last = section.assignments.order_by("-position").values_list("position", flat=True).first()
+        validated_data["position"] = (last or 0) + 1
+        if counts:
+            course = section.course
+            validated_data["evaluation"] = Evaluation.objects.create(
+                school_class=course.school_class,
+                subject=course.subject,
+                teacher=course.teacher,
+                title=validated_data["title"][:150],
+                date=timezone.localtime(validated_data["due_at"]).date(),
+                term=term,
+                coefficient=coefficient,
+                max_score=validated_data.get("max_score", 20),
+            )
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        validated_data.pop("counts_in_grades", None)
+        term = validated_data.pop("term", None)
+        coefficient = validated_data.pop("coefficient", None)
+        instance = super().update(instance, validated_data)
+        self._sync_evaluation(instance, term, coefficient)
+        return instance
+
+
 class SectionSerializer(serializers.ModelSerializer):
     resources = serializers.SerializerMethodField()
+    assignments = serializers.SerializerMethodField()
     is_visible = serializers.BooleanField(default=True)
 
     class Meta:
         model = Section
-        fields = ["id", "course", "title", "summary", "position", "is_visible", "resources"]
+        fields = ["id", "course", "title", "summary", "position", "is_visible", "resources", "assignments"]
         read_only_fields = ["position"]
 
     def get_resources(self, obj):
@@ -172,6 +370,12 @@ class SectionSerializer(serializers.ModelSerializer):
         if not self.context.get("show_hidden"):
             items = [r for r in items if r.is_visible]
         return ResourceSerializer(items, many=True, context=self.context).data
+
+    def get_assignments(self, obj):
+        items = obj.assignments.all()
+        if not self.context.get("show_hidden"):
+            items = [a for a in items if a.is_visible]
+        return AssignmentSerializer(items, many=True, context=self.context).data
 
     def validate(self, attrs):
         if self.instance is not None and "course" in attrs and attrs["course"] != self.instance.course:
@@ -194,7 +398,7 @@ class CourseDetailSerializer(CourseSerializer):
     def get_sections(self, obj):
         user = self.context["request"].user
         show_hidden = sees_hidden(user, obj)
-        sections = obj.sections.prefetch_related("resources")
+        sections = obj.sections.prefetch_related("resources", "assignments__submissions__student")
         if not show_hidden:
             sections = sections.filter(is_visible=True)
         student = student_of(user)

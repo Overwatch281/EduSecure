@@ -1,26 +1,32 @@
+from decimal import Decimal, InvalidOperation
+
 from django.db import transaction
 from django.http import FileResponse, Http404
+from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import SAFE_METHODS, BasePermission, IsAuthenticated
 from rest_framework.response import Response
 
+from academics.models import Grade
 from accounts.models import Role
 from audit.models import AuditAction
 from audit.services import AuditedModelViewSetMixin, log_action
-from documents.validation import RejectedUploadLogMixin
+from documents.validation import RejectedUploadLogMixin, log_rejected_upload
 from notifications.models import Notification
-from notifications.services import notify
+from notifications.services import family_of, notify
 from school.views import visible_classes
 
 from .access import can_edit, is_staff, sees_hidden, student_of, visible_courses
-from .models import Completion, Course, Resource, Section
+from .models import Assignment, Completion, Course, Resource, Section, Submission
 from .serializers import (
+    AssignmentSerializer,
     CourseDetailSerializer,
     CourseSerializer,
     ResourceSerializer,
     SectionSerializer,
+    SubmissionSerializer,
     course_progress,
 )
 
@@ -264,3 +270,210 @@ class ResourceViewSet(RejectedUploadLogMixin, AuditedModelViewSetMixin, viewsets
         response["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; media-src 'self'; object-src 'self'"
         response["Cache-Control"] = "private, no-store"
         return response
+
+
+def _file_response(obj):
+    inline = obj.content_type.startswith(("image/", "audio/", "video/")) or obj.content_type == "application/pdf"
+    response = FileResponse(
+        obj.file.open("rb"), as_attachment=not inline, filename=obj.original_name, content_type=obj.content_type
+    )
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; media-src 'self'; object-src 'self'"
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+def visible_assignments(user):
+    qs = Assignment.objects.filter(section__course__in=visible_courses(user)).select_related(
+        "section__course__school_class", "section__course__teacher"
+    )
+    if not (is_staff(user) or user.role == Role.TEACHER):
+        qs = qs.filter(is_visible=True, section__is_visible=True)
+    return qs
+
+
+class AssignmentViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
+    """Devoirs d'un cours. Création et correction : l'enseignant responsable ou la direction."""
+
+    serializer_class = AssignmentSerializer
+    permission_classes = [CourseWritePermission]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        qs = visible_assignments(self.request.user).prefetch_related("submissions__student")
+        if (course := self.request.query_params.get("course")) and course.isdigit():
+            qs = qs.filter(section__course_id=course)
+        return qs
+
+    def _check(self, course):
+        if not can_edit(self.request.user, course):
+            raise PermissionDenied("Seul l'enseignant responsable ou la direction peut modifier ce cours.")
+
+    def perform_create(self, serializer):
+        section = serializer.validated_data["section"]
+        if not visible_courses(self.request.user).filter(pk=section.course_id).exists():
+            raise PermissionDenied("Cours introuvable.")
+        self._check(section.course)
+        instance = serializer.save(created_by=self.request.user)
+        log_action(self.request, AuditAction.CREATE, target=instance)
+        if instance.is_visible and section.is_visible:
+            due = timezone.localtime(instance.due_at).strftime("%d/%m/%Y %H:%M")
+            notify_students(
+                section.course, f"Nouveau devoir : {instance.title} (à rendre le {due})", self._link(instance)
+            )
+
+    @staticmethod
+    def _link(assignment):
+        return f"/cours/{assignment.section.course_id}/devoir/{assignment.pk}"
+
+    def perform_update(self, serializer):
+        self._check(serializer.instance.section.course)
+        super().perform_update(serializer)
+        if not serializer.instance.is_visible:
+            Notification.objects.filter(
+                link=self._link(serializer.instance), title__startswith="Nouveau devoir"
+            ).delete()
+
+    def perform_destroy(self, instance):
+        # La note éventuelle reste dans le carnet de notes (l'évaluation liée n'est pas supprimée).
+        self._check(instance.section.course)
+        Notification.objects.filter(link=self._link(instance), title__startswith="Nouveau devoir").delete()
+        super().perform_destroy(instance)
+
+    @action(detail=True, methods=["get"])
+    def submissions(self, request, pk=None):
+        """Tous les élèves de la classe, avec leur rendu éventuel (équipe pédagogique)."""
+        assignment = self.get_object()
+        course = assignment.section.course
+        if not sees_hidden(request.user, course):
+            raise PermissionDenied("Réservé à l'équipe pédagogique.")
+        by_student = {s.student_id: s for s in assignment.submissions.all()}
+        rows = []
+        for student in course.school_class.students.filter(is_active=True).order_by("last_name", "first_name"):
+            sub = by_student.get(student.id)
+            rows.append(
+                {
+                    "student": student.id,
+                    "name": f"{student.last_name} {student.first_name}",
+                    "submission": SubmissionSerializer(sub, context={"request": request}).data if sub else None,
+                }
+            )
+        return Response({"assignment": assignment.id, "can_grade": can_edit(request.user, course), "students": rows})
+
+
+class SubmissionViewSet(viewsets.ReadOnlyModelViewSet):
+    """Rendus de devoirs. L'élève rend (et peut remplacer son rendu avant correction) ; l'enseignant corrige."""
+
+    serializer_class = SubmissionSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        qs = Submission.objects.select_related("assignment__section__course__teacher", "student")
+        courses = visible_courses(user)
+        qs = qs.filter(assignment__section__course__in=courses)
+        if user.role == Role.STUDENT:
+            qs = qs.filter(student__user=user)
+        elif user.role == Role.PARENT:
+            qs = qs.filter(student__parents=user)
+        elif not (is_staff(user) or user.role == Role.TEACHER):
+            qs = qs.none()
+        if (assignment := self.request.query_params.get("assignment")) and assignment.isdigit():
+            qs = qs.filter(assignment_id=assignment)
+        return qs
+
+    def create(self, request, *args, **kwargs):
+        student = student_of(request.user)
+        if student is None:
+            raise PermissionDenied("Seuls les élèves rendent des devoirs.")
+        serializer = self.get_serializer(data=request.data)
+        if not serializer.is_valid():
+            log_rejected_upload(request, serializer)
+            raise ValidationError(serializer.errors)
+        assignment = serializer.validated_data["assignment"]
+        if not visible_assignments(request.user).filter(pk=assignment.pk).exists():
+            raise PermissionDenied("Devoir introuvable.")
+        now = timezone.now()
+        if now > assignment.due_at and not assignment.allow_late:
+            raise ValidationError({"detail": "La date limite est passée : ce devoir n'accepte plus de rendu."})
+        existing = Submission.objects.filter(assignment=assignment, student=student).first()
+        if existing and existing.graded_at:
+            raise ValidationError({"detail": "Votre devoir a déjà été corrigé : il ne peut plus être modifié."})
+        fields = {"text": serializer.validated_data.get("text", ""), "submitted_at": now, **serializer.file_fields()}
+        if existing:
+            old_file = existing.file.name
+            remove = str(request.data.get("remove_file", "")).lower() in ("true", "1", "on")
+            if "file" not in serializer.validated_data and remove:
+                fields.update(file="", original_name="", content_type="", size=0, sha256="")
+            for key, value in fields.items():
+                setattr(existing, key, value)
+            if serializer.validated_data.get("file"):
+                existing.file = serializer.validated_data["file"]
+            existing.save()
+            if old_file and old_file != existing.file.name:
+                existing.file.storage.delete(old_file)
+            submission, action_name = existing, AuditAction.UPDATE
+        else:
+            submission = Submission.objects.create(
+                assignment=assignment, student=student, file=serializer.validated_data.get("file") or "", **fields
+            )
+            action_name = AuditAction.CREATE
+        log_action(
+            request,
+            action_name,
+            target=submission,
+            details={"fichier": submission.original_name} if submission.file else {},
+        )
+        return Response(self.get_serializer(submission).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"])
+    def grade(self, request, pk=None):
+        submission = self.get_object()
+        assignment = submission.assignment
+        if not can_edit(request.user, assignment.section.course):
+            raise PermissionDenied("Seul l'enseignant responsable ou la direction corrige ce devoir.")
+        raw = request.data.get("score")
+        feedback = str(request.data.get("feedback", ""))[:5000]
+        score = None
+        if raw not in (None, ""):
+            try:
+                score = Decimal(str(raw).replace(",", "."))
+            except InvalidOperation:
+                raise ValidationError({"score": "Note invalide."}) from None
+            if score < 0 or score > assignment.max_score:
+                raise ValidationError({"score": f"La note doit être entre 0 et {assignment.max_score:g}."})
+        submission.score = score
+        submission.feedback = feedback
+        submission.graded_at = timezone.now()
+        submission.graded_by = request.user
+        submission.save()
+        log_action(request, AuditAction.UPDATE, target=submission, details={"note": str(score), "action": "correction"})
+        if assignment.evaluation_id and score is not None:
+            # Report dans le carnet de notes : la notification « nouvelle note » part avec.
+            Grade.objects.update_or_create(
+                evaluation=assignment.evaluation,
+                student=submission.student,
+                defaults={"score": score, "is_absent": False, "comment": feedback[:255]},
+            )
+        else:
+            notify(
+                family_of(submission.student),
+                f"Devoir corrigé : {assignment.title}",
+                f"{submission.student}" + (f" : {score:g}/{assignment.max_score:g}" if score is not None else ""),
+                f"/cours/{assignment.section.course_id}/devoir/{assignment.pk}",
+            )
+        return Response(self.get_serializer(submission).data)
+
+    @action(detail=True, methods=["get"])
+    def download(self, request, pk=None):
+        try:
+            submission = self.get_object()
+        except Http404:
+            existing = Submission.objects.filter(pk=pk).first() if str(pk).isdigit() else None
+            if existing is not None:
+                log_action(request, AuditAction.ACCESS_DENIED, target=existing, details={"action": "téléchargement"})
+            raise
+        if not submission.file:
+            raise Http404
+        log_action(request, AuditAction.DOWNLOAD, target=submission)
+        return _file_response(submission)
