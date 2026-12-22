@@ -11,6 +11,7 @@ import {
   type Assignment,
   type Course,
   type Submission,
+  gradesLabel,
 } from "@/lib/courses";
 
 import { gradeSubmission, submitAssignment } from "../../../actions";
@@ -86,7 +87,7 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
           <h1>{a.title}</h1>
           <p className="muted">
             À rendre le {fmtDateTime(a.due_at)} · noté sur {fmtScore(a.max_score)}
-            {a.in_grades && " · compte dans les notes"}
+            {gradesLabel(a.in_grades)}
             {!a.allow_late && " · aucun rendu après la date limite"}
           </p>
         </div>

@@ -1,17 +1,27 @@
-import { ClipboardCheck, ExternalLink, FileText, FolderOpen, Link2, NotebookText } from "lucide-react";
+import { ClipboardCheck, ExternalLink, FileText, FolderOpen, Link2, ListChecks, NotebookText } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/ActionForm";
 import { ProgressBar } from "@/components/ProgressBar";
 import { AssignmentForm } from "@/components/AssignmentForm";
+import { QuizForm } from "@/components/QuizForm";
 import { ResourceForm } from "@/components/ResourceForm";
 import { ApiError, apiGet, getMe } from "@/lib/api";
-import { fileSize, fmtDateTime, submissionStatus, type CourseDetail, type Resource } from "@/lib/courses";
+import {
+  fileSize,
+  fmtDateTime,
+  submissionStatus,
+  quizStatus,
+  type CourseDetail,
+  type Resource,
+  gradesLabel,
+} from "@/lib/courses";
 
 import {
   completeResource,
   createAssignment,
+  createQuiz,
   createResource,
   deleteAssignment,
   createSection,
@@ -207,7 +217,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           </header>
           {s.summary && <p className="muted">{s.summary}</p>}
 
-          {s.resources.length === 0 && s.assignments.length === 0 ? (
+          {s.resources.length === 0 && s.assignments.length === 0 && s.quizzes.length === 0 ? (
             <p className="muted">Aucune ressource dans ce chapitre.</p>
           ) : (
             <ul className="resources">
@@ -283,7 +293,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
                       <Link href={`/cours/${course.id}/devoir/${a.id}`}>{a.title}</Link>
                       <span className="muted resource-info">
                         Devoir · à rendre le {fmtDateTime(a.due_at)}
-                        {a.in_grades && " · compte dans les notes"}
+                        {gradesLabel(a.in_grades)}
                         {!a.is_visible && " · masqué"}
                       </span>
                       {a.stats && (
@@ -319,6 +329,37 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             </ul>
           )}
 
+          {s.quizzes.length > 0 && (
+            <ul className="resources">
+              {s.quizzes.map((q) => {
+                const status = student ? quizStatus(q) : null;
+                return (
+                  <li key={q.id} className={q.is_visible ? undefined : "is-hidden"}>
+                    <span className="resource-icon kind-quiz" aria-hidden="true">
+                      <ListChecks size={18} />
+                    </span>
+                    <div className="resource-body">
+                      <Link href={`/cours/${course.id}/quiz/${q.id}`}>{q.title}</Link>
+                      <span className="muted resource-info">
+                        Quiz · {q.question_count} question{q.question_count > 1 ? "s" : ""}
+                        {q.time_limit_minutes ? ` · ${q.time_limit_minutes} min` : ""}
+                        {q.closes_at && ` · jusqu'au ${fmtDateTime(q.closes_at)}`}
+                        {gradesLabel(q.in_grades)}
+                        {!q.is_visible && " · masqué"}
+                      </span>
+                      {q.stats && (
+                        <span className="muted resource-info">
+                          {q.stats.students_done} élève{q.stats.students_done > 1 ? "s ont" : " a"} terminé
+                        </span>
+                      )}
+                    </div>
+                    {status && <span className={`status status-${status.tone}`}>{status.label}</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
           {edit && (
             <div className="editor-row">
               <details className="editor">
@@ -328,6 +369,10 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
               <details className="editor">
                 <summary>Ajouter un devoir</summary>
                 <AssignmentForm section={s.id} action={createAssignment} />
+              </details>
+              <details className="editor">
+                <summary>Ajouter un quiz</summary>
+                <QuizForm course={course.id} section={s.id} action={createQuiz} />
               </details>
             </div>
           )}

@@ -87,6 +87,8 @@ class AssignmentTests(APITestCase):
         )
         self.assertTrue(Notification.objects.filter(recipient=self.eleve, title__startswith="Nouveau devoir").exists())
         self.assertFalse(Notification.objects.filter(recipient=self.eleve_b).exists())
+        info = self.as_(self.prof_user).get(f"/api/assignments/{a.pk}/").data["in_grades"]
+        self.assertEqual(info, {"term": "1er trimestre", "coefficient": "2"})
 
     def test_counts_in_grades_requires_term(self):
         r = self.as_(self.prof_user).post(
@@ -128,7 +130,8 @@ class AssignmentTests(APITestCase):
         self.assertFalse(sub.file)
         self.assertFalse(sub.file.storage.exists(first_file))
         self.assertEqual(Submission.objects.count(), 1)
-        self.assertTrue(AuditLog.objects.filter(action=AuditAction.UPDATE, target_type="courses.Submission").exists())
+        updates = AuditLog.objects.filter(action=AuditAction.UPDATE, target_type="courses.Submission").order_by("id")
+        self.assertEqual([u.details.get("action") for u in updates], ["texte modifié", "fichier retiré, texte modifié"])
 
     def test_empty_submission_refused(self):
         a = self.create_assignment()
