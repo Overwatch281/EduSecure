@@ -10,6 +10,7 @@ from school.models import SchoolClass, Student, Teacher
 class Subject(models.Model):
     name = models.CharField("nom", max_length=100, unique=True)
     code = models.CharField(max_length=20, unique=True)
+    credits = models.PositiveSmallIntegerField("crédits", null=True, blank=True)
 
     class Meta:
         verbose_name = "matière"

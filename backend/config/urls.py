@@ -7,12 +7,22 @@ from academics.views import AbsenceViewSet, EvaluationViewSet, GradeViewSet, Rep
 from accounts.views import UserViewSet
 from audit.views import AuditLogViewSet
 from documents.views import DocumentViewSet
-from school.views import EnrollmentViewSet, SchoolClassViewSet, SchoolYearViewSet, StudentViewSet, TeacherViewSet
+from school.views import (
+    DepartmentViewSet,
+    EnrollmentViewSet,
+    ProgramViewSet,
+    SchoolClassViewSet,
+    SchoolYearViewSet,
+    StudentViewSet,
+    TeacherViewSet,
+)
 from timetable.views import TimeSlotViewSet
 
 router = DefaultRouter()
 router.register("users", UserViewSet, basename="user")
 router.register("school-years", SchoolYearViewSet, basename="school-year")
+router.register("departments", DepartmentViewSet, basename="department")
+router.register("programs", ProgramViewSet, basename="program")
 router.register("teachers", TeacherViewSet, basename="teacher")
 router.register("classes", SchoolClassViewSet, basename="school-class")
 router.register("students", StudentViewSet, basename="student")

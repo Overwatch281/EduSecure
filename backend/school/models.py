@@ -30,6 +30,51 @@ class SchoolYear(models.Model):
         return self.label
 
 
+class Department(models.Model):
+    """Département ou faculté."""
+
+    name = models.CharField("nom", max_length=150, unique=True)
+    code = models.CharField(max_length=20, unique=True)
+
+    class Meta:
+        verbose_name = "département"
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class Program(models.Model):
+    """Formation (filière) : rattachée à un département, elle regroupe des classes."""
+
+    class Cycle(models.TextChoices):
+        PRIMARY = "PRIMARY", "Primaire"
+        MIDDLE = "MIDDLE", "Collège"
+        HIGH = "HIGH", "Lycée"
+        BACHELOR = "BACHELOR", "Licence"
+        MASTER = "MASTER", "Master"
+        VOCATIONAL = "VOCATIONAL", "Formation professionnelle"
+        OTHER = "OTHER", "Autre"
+
+    name = models.CharField("nom", max_length=150)
+    code = models.CharField(max_length=20, unique=True)
+    cycle = models.CharField(max_length=20, choices=Cycle.choices, default=Cycle.OTHER)
+    department = models.ForeignKey(
+        Department, null=True, blank=True, on_delete=models.PROTECT, related_name="programs", verbose_name="département"
+    )
+    duration_years = models.PositiveSmallIntegerField("durée (années)", null=True, blank=True)
+    responsible = models.ForeignKey(
+        "Teacher", null=True, blank=True, on_delete=models.SET_NULL, related_name="programs", verbose_name="responsable"
+    )
+
+    class Meta:
+        verbose_name = "formation"
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class Teacher(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -66,6 +111,9 @@ class SchoolClass(models.Model):
     )
     teachers = models.ManyToManyField(Teacher, blank=True, related_name="classes", verbose_name="enseignants")
     capacity = models.PositiveIntegerField("effectif maximal", null=True, blank=True)
+    program = models.ForeignKey(
+        Program, null=True, blank=True, on_delete=models.PROTECT, related_name="classes", verbose_name="formation"
+    )
 
     class Meta:
         verbose_name = "classe"

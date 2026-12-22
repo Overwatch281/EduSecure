@@ -7,9 +7,11 @@ from accounts.permissions import StaffWriteOthersRead, has_role
 from audit.models import AuditAction
 from audit.services import AuditedModelViewSetMixin, log_action
 
-from .models import Enrollment, SchoolClass, SchoolYear, Student, Teacher
+from .models import Department, Enrollment, Program, SchoolClass, SchoolYear, Student, Teacher
 from .serializers import (
+    DepartmentSerializer,
     EnrollmentSerializer,
+    ProgramSerializer,
     SchoolClassSerializer,
     SchoolYearSerializer,
     StudentSerializer,
@@ -50,6 +52,18 @@ class SchoolYearViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
     permission_classes = [StaffWriteOthersRead]
 
 
+class DepartmentViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
+    queryset = Department.objects.all()
+    serializer_class = DepartmentSerializer
+    permission_classes = [StaffWriteOthersRead]
+
+
+class ProgramViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
+    queryset = Program.objects.select_related("department")
+    serializer_class = ProgramSerializer
+    permission_classes = [StaffWriteOthersRead]
+
+
 class TeacherViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
     serializer_class = TeacherSerializer
     permission_classes = [StaffWriteOthersRead]
@@ -71,6 +85,8 @@ class SchoolClassViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
         qs = visible_classes(self.request.user).select_related("school_year").prefetch_related("teachers")
         if year := self.request.query_params.get("school_year"):
             qs = qs.filter(school_year_id=year) if year.isdigit() else qs.none()
+        if program := self.request.query_params.get("program"):
+            qs = qs.filter(program_id=program) if program.isdigit() else qs.none()
         return qs
 
 

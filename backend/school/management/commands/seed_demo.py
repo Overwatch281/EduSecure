@@ -6,7 +6,7 @@ from django.db import transaction
 
 from academics.models import Absence, Evaluation, Grade, Subject
 from accounts.models import Role, User
-from school.models import Enrollment, SchoolClass, SchoolYear, Student, Teacher
+from school.models import Department, Enrollment, Program, SchoolClass, SchoolYear, Student, Teacher
 from timetable.models import TimeSlot
 
 DEMO_PASSWORD = "Demo-EduSecure-2026"
@@ -43,11 +43,19 @@ class Command(BaseCommand):
             defaults={"start_date": date(2026, 9, 1), "end_date": date(2027, 7, 1), "is_current": True},
         )
         teacher, _ = Teacher.objects.get_or_create(user=prof, defaults={"staff_number": "ENS-001", "subjects": "Maths"})
+        department, _ = Department.objects.get_or_create(code="SEC", defaults={"name": "Enseignement secondaire"})
+        program, _ = Program.objects.get_or_create(
+            code="COL",
+            defaults={"name": "Collège", "cycle": Program.Cycle.MIDDLE, "department": department, "duration_years": 4},
+        )
         class_a, _ = SchoolClass.objects.get_or_create(
             name="6e A", school_year=year, defaults={"level": "6e", "capacity": 40, "main_teacher": teacher}
         )
         class_a.teachers.add(teacher)
-        SchoolClass.objects.get_or_create(name="6e B", school_year=year, defaults={"level": "6e", "capacity": 40})
+        SchoolClass.objects.filter(school_year=year, program__isnull=True).update(program=program)
+        SchoolClass.objects.get_or_create(
+            name="6e B", school_year=year, defaults={"level": "6e", "capacity": 40, "program": program}
+        )
 
         alice, _ = Student.objects.get_or_create(
             registration_number="ELV-0001",

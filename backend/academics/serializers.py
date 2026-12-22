@@ -17,7 +17,7 @@ def teaches(user, school_class) -> bool:
 class SubjectSerializer(serializers.ModelSerializer):
     class Meta:
         model = Subject
-        fields = ["id", "name", "code"]
+        fields = ["id", "name", "code", "credits"]
 
 
 class EvaluationSerializer(serializers.ModelSerializer):

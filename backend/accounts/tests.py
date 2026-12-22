@@ -130,6 +130,14 @@ class UserManagementTests(APITestCase):
         self.assertFalse(self.teacher.is_active)
         self.assertTrue(AuditLog.objects.filter(action=AuditAction.DEACTIVATE).exists())
 
+    def test_reactivate_user(self):
+        self.client.force_authenticate(self.admin)
+        self.client.delete(f"/api/users/{self.teacher.pk}/")
+        response = self.client.patch(f"/api/users/{self.teacher.pk}/", {"is_active": True})
+        self.assertEqual(response.status_code, 200)
+        self.teacher.refresh_from_db()
+        self.assertTrue(self.teacher.is_active)
+
     def test_password_change_is_audited_without_value(self):
         self.client.force_authenticate(self.admin)
         self.client.patch(f"/api/users/{self.teacher.pk}/", {"password": "Autre-mot-de-passe-99"})

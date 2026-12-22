@@ -140,3 +140,34 @@ class SchoolAccessTests(APITestCase):
         response = self.client.get("/api/students/?page_size=100000")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data["results"]), 2)
+
+
+class StructureTests(APITestCase):
+    def setUp(self):
+        self.direction = User.objects.create_user("dir2", password="x", role=Role.DIRECTION)
+        self.prof = User.objects.create_user("prof3", password="x", role=Role.TEACHER)
+        self.year = SchoolYear.objects.create(label="2030-2031", start_date=date(2030, 9, 1), end_date=date(2031, 7, 1))
+
+    def test_direction_builds_structure(self):
+        self.client.force_authenticate(self.direction)
+        dep = self.client.post("/api/departments/", {"name": "Sciences", "code": "SCI"})
+        self.assertEqual(dep.status_code, 201, dep.data)
+        prog = self.client.post(
+            "/api/programs/",
+            {"name": "Licence Informatique", "code": "L-INFO", "cycle": "BACHELOR", "department": dep.data["id"]},
+        )
+        self.assertEqual(prog.status_code, 201, prog.data)
+        cls = self.client.post(
+            "/api/classes/",
+            {"name": "L1 Info", "level": "L1", "school_year": self.year.id, "program": prog.data["id"]},
+        )
+        self.assertEqual(cls.status_code, 201, cls.data)
+        self.assertEqual(cls.data["program_name"], "Licence Informatique")
+        listed = self.client.get(f"/api/classes/?program={prog.data['id']}").data
+        self.assertEqual(listed["count"], 1)
+        self.assertEqual(self.client.get("/api/programs/").data["results"][0]["class_count"], 1)
+
+    def test_teacher_reads_but_cannot_write(self):
+        self.client.force_authenticate(self.prof)
+        self.assertEqual(self.client.get("/api/programs/").status_code, 200)
+        self.assertEqual(self.client.post("/api/departments/", {"name": "X", "code": "X"}).status_code, 403)
