@@ -56,7 +56,11 @@ export default async function GradesPage({ searchParams }: { searchParams: Promi
                 <td>{g.student_name}</td>
                 <td>{g.subject_name}</td>
                 <td>{g.evaluation_title}</td>
-                <td>{g.is_absent ? "Absent" : `${Number(g.score)}\u00a0/\u00a0${Number(g.max_score)}`}</td>
+                <td>
+                  {g.is_absent
+                    ? "Absent"
+                    : `${Number(g.score).toLocaleString("fr-FR")}\u00a0/\u00a0${Number(g.max_score).toLocaleString("fr-FR")}`}
+                </td>
                 <td>{g.comment || "—"}</td>
               </tr>
             ))}

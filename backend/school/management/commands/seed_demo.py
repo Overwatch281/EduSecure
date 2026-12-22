@@ -1,12 +1,13 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils import timezone
 
 from academics.models import Absence, Evaluation, Grade, Subject
 from accounts.models import Role, User
-from courses.models import Course, Resource, Section
+from courses.models import Assignment, Course, Resource, Section
 from school.models import Department, Enrollment, Program, SchoolClass, SchoolYear, Student, Teacher
 from timetable.models import TimeSlot
 
@@ -189,6 +190,17 @@ class Command(BaseCommand):
                         position=rank,
                         created_by=prof,
                     )
+
+        first_section = course.sections.order_by("position").first()
+        if first_section and not Assignment.objects.filter(section__course=course).exists():
+            Assignment.objects.create(
+                section=first_section,
+                title="Exercices sur les nombres décimaux",
+                instructions="Faites les exercices 1 à 5 de la page 12.\n"
+                "Écrivez vos réponses ci-dessous ou joignez une photo de votre cahier.",
+                due_at=timezone.now() + timedelta(days=7),
+                created_by=prof,
+            )
 
         self.stdout.write(
             self.style.SUCCESS(

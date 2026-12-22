@@ -1,22 +1,26 @@
-import { ExternalLink, FileText, Link2, NotebookText } from "lucide-react";
+import { ClipboardCheck, ExternalLink, FileText, Link2, NotebookText } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/ActionForm";
 import { ProgressBar } from "@/components/ProgressBar";
+import { AssignmentForm } from "@/components/AssignmentForm";
 import { ResourceForm } from "@/components/ResourceForm";
 import { ApiError, apiGet, getMe } from "@/lib/api";
-import { fileSize, type CourseDetail, type Resource } from "@/lib/courses";
+import { fileSize, fmtDateTime, submissionStatus, type CourseDetail, type Resource } from "@/lib/courses";
 
 import {
   completeResource,
+  createAssignment,
   createResource,
+  deleteAssignment,
   createSection,
   deleteResource,
   deleteSection,
   moveResource,
   moveSection,
   setCoursePublished,
+  setAssignmentVisible,
   setResourceVisible,
   setSectionVisible,
   updateCourse,
@@ -175,7 +179,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           </header>
           {s.summary && <p className="muted">{s.summary}</p>}
 
-          {s.resources.length === 0 ? (
+          {s.resources.length === 0 && s.assignments.length === 0 ? (
             <p className="muted">Aucune ressource dans ce chapitre.</p>
           ) : (
             <ul className="resources">
@@ -232,11 +236,66 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             </ul>
           )}
 
+          {s.assignments.length > 0 && (
+            <ul className="resources">
+              {s.assignments.map((a) => {
+                const status = student ? submissionStatus(a) : null;
+                return (
+                  <li key={a.id} className={a.is_visible ? undefined : "is-hidden"}>
+                    <span className="resource-icon kind-assignment" aria-hidden="true">
+                      <ClipboardCheck size={18} />
+                    </span>
+                    <div className="resource-body">
+                      <Link href={`/cours/${course.id}/devoir/${a.id}`}>{a.title}</Link>
+                      <span className="muted resource-info">
+                        Devoir · à rendre le {fmtDateTime(a.due_at)}
+                        {a.in_grades && " · compte dans les notes"}
+                        {!a.is_visible && " · masqué"}
+                      </span>
+                      {a.stats && (
+                        <span className="muted resource-info">
+                          {a.stats.submitted}/{a.stats.students} rendus · {a.stats.graded} corrigés
+                        </span>
+                      )}
+                    </div>
+                    {status && <span className={`status status-${status.tone}`}>{status.label}</span>}
+                    {edit && (
+                      <div className="row-actions">
+                        <ActionForm
+                          action={setAssignmentVisible}
+                          submitLabel={a.is_visible ? "Masquer" : "Afficher"}
+                          className="inline-form discreet-plain"
+                        >
+                          <input type="hidden" name="id" value={a.id} />
+                          <input type="hidden" name="visible" value={a.is_visible ? "false" : "true"} />
+                        </ActionForm>
+                        <ActionForm
+                          action={deleteAssignment}
+                          submitLabel="Supprimer"
+                          confirmLabel="Supprimer le devoir et les rendus"
+                          className="inline-form discreet"
+                        >
+                          <input type="hidden" name="id" value={a.id} />
+                        </ActionForm>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
           {edit && (
-            <details className="editor">
-              <summary>Ajouter une ressource</summary>
-              <ResourceForm section={s.id} action={createResource} />
-            </details>
+            <div className="editor-row">
+              <details className="editor">
+                <summary>Ajouter une ressource</summary>
+                <ResourceForm section={s.id} action={createResource} />
+              </details>
+              <details className="editor">
+                <summary>Ajouter un devoir</summary>
+                <AssignmentForm section={s.id} action={createAssignment} />
+              </details>
+            </div>
           )}
         </section>
       ))}
