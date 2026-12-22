@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useEffect, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, type FormEvent, type ReactNode } from "react";
 
 import type { ActionState } from "@/lib/api";
 
@@ -21,8 +21,16 @@ export function ActionForm({ action, submitLabel, children, className, resetOnSu
     if (state.ok && resetOnSuccess) ref.current?.reset();
   }, [state, resetOnSuccess]);
 
+  // React vide les champs après chaque action de formulaire, même en cas d'erreur.
+  // On soumet nous-mêmes pour garder la saisie quand le serveur refuse.
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => formAction(data));
+  }
+
   return (
-    <form ref={ref} action={formAction} className={className ?? "form"}>
+    <form ref={ref} action={formAction} onSubmit={onSubmit} className={className ?? "form"}>
       {children}
       <div className="form-actions">
         <button type="submit" disabled={pending}>

@@ -25,5 +25,5 @@ export async function justifyAbsence(_state: ActionState, form: FormData): Promi
   const result = await apiSend("PATCH", `absences/${id}/`, { is_justified: true, reason });
   if (!result.ok) return { error: result.error };
   revalidatePath("/absences");
-  return { ok: true };
+  return { ok: true, message: "Absence justifiée." };
 }
