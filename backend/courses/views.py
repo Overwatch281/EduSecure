@@ -186,12 +186,13 @@ class CourseViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
             raise ValidationError({"source": "Choisissez un autre de vos cours."})
         archive = ContentFile(export_course(source), name="copie.zip")
         counts = import_course(course, archive, request.user)
-        log_action(
-            request,
-            AuditAction.CREATE,
-            target=course,
-            details={"action": f"copie du cours n° {source.pk}", **counts},
-        )
+        if any(counts.values()):
+            log_action(
+                request,
+                AuditAction.CREATE,
+                target=course,
+                details={"action": f"copie du cours n° {source.pk}", **counts},
+            )
         return Response(counts, status=status.HTTP_201_CREATED)
 
 
