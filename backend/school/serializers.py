@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from accounts.models import Role
 
-from .models import SchoolClass, SchoolYear, Student, Teacher
+from .models import Enrollment, SchoolClass, SchoolYear, Student, Teacher
 
 
 def _check_role(user, role, label):
@@ -91,5 +91,41 @@ class StudentSerializer(serializers.ModelSerializer):
             if self.instance:
                 current = current.exclude(pk=self.instance.pk)
             if current.count() >= school_class.capacity:
+                raise serializers.ValidationError({"school_class": "Cette classe est complète."})
+        return attrs
+
+
+class EnrollmentSerializer(serializers.ModelSerializer):
+    student_name = serializers.CharField(source="student.__str__", read_only=True)
+    class_name = serializers.CharField(source="school_class.name", read_only=True)
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+
+    class Meta:
+        model = Enrollment
+        fields = [
+            "id",
+            "student",
+            "student_name",
+            "school_year",
+            "school_class",
+            "class_name",
+            "status",
+            "status_label",
+            "enrolled_on",
+            "notes",
+        ]
+        read_only_fields = ["enrolled_on"]
+
+    def validate(self, attrs):
+        year = attrs.get("school_year", getattr(self.instance, "school_year", None))
+        school_class = attrs.get("school_class", getattr(self.instance, "school_class", None))
+        status = attrs.get("status", getattr(self.instance, "status", Enrollment.Status.PENDING))
+        if school_class.school_year_id != year.id:
+            raise serializers.ValidationError({"school_class": "Cette classe n'appartient pas à l'année choisie."})
+        if status == Enrollment.Status.VALIDATED and school_class.capacity:
+            taken = school_class.enrollments.filter(status=Enrollment.Status.VALIDATED)
+            if self.instance:
+                taken = taken.exclude(pk=self.instance.pk)
+            if taken.count() >= school_class.capacity:
                 raise serializers.ValidationError({"school_class": "Cette classe est complète."})
         return attrs

@@ -4,8 +4,9 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from academics.models import Absence, Evaluation, Grade, Subject
 from accounts.models import Role, User
-from school.models import SchoolClass, SchoolYear, Student, Teacher
+from school.models import Enrollment, SchoolClass, SchoolYear, Student, Teacher
 
 DEMO_PASSWORD = "Demo-EduSecure-2026"
 
@@ -59,7 +60,7 @@ class Command(BaseCommand):
             },
         )
         alice.parents.add(parent)
-        Student.objects.get_or_create(
+        moussa, _ = Student.objects.get_or_create(
             registration_number="ELV-0002",
             defaults={
                 "first_name": "Moussa",
@@ -67,6 +68,47 @@ class Command(BaseCommand):
                 "birth_date": date(2014, 6, 11),
                 "sex": "M",
                 "school_class": class_a,
+            },
+        )
+
+        for student in (alice, moussa):
+            Enrollment.objects.get_or_create(
+                student=student,
+                school_year=year,
+                defaults={"school_class": class_a, "status": Enrollment.Status.VALIDATED},
+            )
+
+        maths, _ = Subject.objects.get_or_create(code="MATH", defaults={"name": "Mathématiques"})
+        french, _ = Subject.objects.get_or_create(code="FR", defaults={"name": "Français"})
+        scores = {
+            ("Devoir 1", maths): {alice: 14, moussa: 11},
+            ("Interrogation", maths): {alice: 17, moussa: 9},
+            ("Dictée", french): {alice: 12, moussa: 15},
+        }
+        for (title, subject), by_student in scores.items():
+            evaluation, _ = Evaluation.objects.get_or_create(
+                school_class=class_a,
+                subject=subject,
+                title=title,
+                defaults={"teacher": teacher, "date": date(2026, 10, 15), "term": 1},
+            )
+            for student, score in by_student.items():
+                Grade.objects.get_or_create(evaluation=evaluation, student=student, defaults={"score": score})
+
+        Absence.objects.get_or_create(
+            student=moussa,
+            date=date(2026, 10, 20),
+            defaults={"period": "8h-10h", "subject": maths, "recorded_by": prof},
+        )
+        Absence.objects.get_or_create(
+            student=alice,
+            date=date(2026, 11, 3),
+            defaults={
+                "kind": Absence.Kind.LATE,
+                "period": "8h",
+                "is_justified": True,
+                "reason": "Transport",
+                "recorded_by": prof,
             },
         )
 

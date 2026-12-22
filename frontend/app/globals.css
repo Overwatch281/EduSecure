@@ -47,3 +47,6 @@ label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; }
 input { padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; }
 .error { color: var(--danger); font-size: 0.9rem; }
 .search { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+select { padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; }
+nav.search a { padding: 0.5rem 0.8rem; border-radius: 6px; text-decoration: none; }
+a.button { color: #fff; }

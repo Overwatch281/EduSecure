@@ -1,9 +1,10 @@
 from django.contrib import admin
 
-from .models import SchoolClass, SchoolYear, Student, Teacher
+from .models import Enrollment, SchoolClass, SchoolYear, Student, Teacher
 
 admin.site.register(SchoolYear)
 admin.site.register(Teacher)
+admin.site.register(Enrollment)
 
 
 @admin.register(SchoolClass)

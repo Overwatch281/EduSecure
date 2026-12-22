@@ -15,6 +15,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <Link href="/">Tableau de bord</Link>
         <Link href="/eleves">Élèves</Link>
         <Link href="/classes">Classes</Link>
+        <Link href="/notes">Notes</Link>
+        <Link href="/absences">Absences</Link>
         {isStaff(me.role) && <Link href="/journal">Journal d&apos;audit</Link>}
         <div className="spacer" />
         <div className="user">

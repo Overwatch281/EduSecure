@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { apiGet, type Page } from "@/lib/api";
 
 type Student = {
@@ -32,6 +34,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
             <th>Date de naissance</th>
             <th>Classe</th>
             <th>Statut</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
@@ -43,6 +46,9 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
               <td>{new Date(s.birth_date).toLocaleDateString("fr-FR")}</td>
               <td>{s.class_name ?? "—"}</td>
               <td>{s.is_active ? "Actif" : "Inactif"}</td>
+              <td>
+                <Link href={`/eleves/${s.id}`}>Bulletin</Link>
+              </td>
             </tr>
           ))}
         </tbody>
