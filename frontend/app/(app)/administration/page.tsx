@@ -35,6 +35,13 @@ export default async function AdministrationPage() {
           <div>Formations et classes</div>
           <div className="muted">Années, départements, formations, classes, matières</div>
         </Link>
+        {me.role === "ADMIN" && (
+          <Link className="card" href="/administration/sauvegardes">
+            <div className="stat">🔒</div>
+            <div>Sauvegardes</div>
+            <div className="muted">Sauvegardes chiffrées de la base et des documents</div>
+          </Link>
+        )}
       </div>
     </>
   );

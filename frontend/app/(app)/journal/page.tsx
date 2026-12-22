@@ -29,6 +29,8 @@ const ACTIONS = [
   ["TWO_FACTOR_ENABLED", "Double authentification activée"],
   ["TWO_FACTOR_DISABLED", "Double authentification désactivée"],
   ["SESSIONS_REVOKED", "Déconnexion de tous les appareils"],
+  ["BACKUP_CREATED", "Sauvegarde créée"],
+  ["BACKUP_RESTORED", "Sauvegarde restaurée"],
 ];
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ action?: string }> }) {

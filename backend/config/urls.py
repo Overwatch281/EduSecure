@@ -6,6 +6,7 @@ from rest_framework.routers import DefaultRouter
 from academics.views import AbsenceViewSet, EvaluationViewSet, GradeViewSet, ReportCardView, SubjectViewSet
 from accounts.views import UserViewSet
 from audit.views import AuditLogViewSet
+from backups.views import BackupDownloadView, BackupListView
 from config.dashboard import DashboardView
 from documents.views import DocumentViewSet
 from notifications.views import AnnouncementViewSet, NotificationViewSet
@@ -48,6 +49,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health, name="health"),
     path("api/auth/", include("accounts.urls")),
+    path("api/backups/", BackupListView.as_view(), name="backups"),
+    path("api/backups/<str:name>/download/", BackupDownloadView.as_view(), name="backup-download"),
     path("api/dashboard/", DashboardView.as_view(), name="dashboard"),
     path("api/students/<int:student_id>/report-card/", ReportCardView.as_view(), name="report-card"),
     path("api/", include(router.urls)),

@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "timetable",
     "documents",
     "notifications",
+    "backups",
 ]
 
 MIDDLEWARE = [
@@ -153,6 +154,11 @@ LOCKOUT_MINUTES = int(os.environ.get("LOCKOUT_MINUTES", "15"))
 
 # Clé Fernet (base64, 32 octets) pour les secrets 2FA ; à défaut, dérivée de SECRET_KEY.
 FIELD_ENCRYPTION_KEY = os.environ.get("FIELD_ENCRYPTION_KEY", "")
+
+# Sauvegardes chiffrées (Fernet). La clé doit être conservée ailleurs que les sauvegardes.
+BACKUP_DIR = os.environ.get("BACKUP_DIR", str(BASE_DIR / "var" / "backups"))
+BACKUP_ENCRYPTION_KEY = os.environ.get("BACKUP_ENCRYPTION_KEY", "")
+BACKUP_KEEP = int(os.environ.get("BACKUP_KEEP", "14"))
 
 # Adresse de l'interface web, pour les liens envoyés par e-mail.
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")

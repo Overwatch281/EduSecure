@@ -19,6 +19,8 @@ class AuditAction(models.TextChoices):
     TWO_FACTOR_ENABLED = "TWO_FACTOR_ENABLED", "Double authentification activée"
     TWO_FACTOR_DISABLED = "TWO_FACTOR_DISABLED", "Double authentification désactivée"
     SESSIONS_REVOKED = "SESSIONS_REVOKED", "Déconnexion de tous les appareils"
+    BACKUP_CREATED = "BACKUP_CREATED", "Sauvegarde créée"
+    BACKUP_RESTORED = "BACKUP_RESTORED", "Sauvegarde restaurée"
 
 
 class ImmutableAuditError(Exception):

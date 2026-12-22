@@ -1,5 +1,18 @@
 # Environnement local complet : PostgreSQL, API Django et interface Next.js.
 # Lancer avec : docker compose up --build   puis ouvrir http://localhost:3000
+x-backend-env: &backend-env
+  DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-a-changer}
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+  DATABASE_URL: postgres://edusecure:${POSTGRES_PASSWORD:-edusecure}@db:5432/edusecure
+  AUDIT_TRUST_X_REAL_IP: "true"
+  MEDIA_ROOT: /data/media
+  FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:-}
+  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+  BACKUP_DIR: /data/backups
+  BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:-}
+  BACKUP_KEEP: ${BACKUP_KEEP:-14}
+
 services:
   db:
     image: postgres:16-alpine
@@ -16,22 +29,26 @@ services:
 
   backend:
     build: ./backend
-    environment:
-      DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-a-changer}
-      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
-      DATABASE_URL: postgres://edusecure:${POSTGRES_PASSWORD:-edusecure}@db:5432/edusecure
-      AUDIT_TRUST_X_REAL_IP: "true"
-      MEDIA_ROOT: /data/media
-      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:-}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+    environment: *backend-env
     volumes:
       - media:/data/media
+      - backups:/data/backups
     depends_on:
       db:
         condition: service_healthy
     ports:
       - "8000:8000"
+
+  # Sauvegarde chiffrée quotidienne (la première une heure après le démarrage).
+  backup:
+    build: ./backend
+    environment: *backend-env
+    command: ["sh", "-c", "while true; do sleep 3600; python manage.py backup_create; sleep 82800; done"]
+    volumes:
+      - media:/data/media
+      - backups:/data/backups
+    depends_on:
+      - backend
 
   frontend:
     build: ./frontend
@@ -46,3 +63,4 @@ services:
 volumes:
   db-data:
   media:
+  backups:
