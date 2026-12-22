@@ -3,6 +3,7 @@
 import {
   Bell,
   BookOpenCheck,
+  CalendarClock,
   CalendarDays,
   ClipboardList,
   FileText,
@@ -41,6 +42,7 @@ function sections(role: Role, unread: number, unreadMessages: number): { title?:
     },
     { href: "/classes", label: "Classes", icon: Users },
     { href: "/emploi-du-temps", label: "Emploi du temps", icon: CalendarDays },
+    { href: "/calendrier", label: "Calendrier", icon: CalendarClock },
     { href: "/notes", label: "Notes", icon: BookOpenCheck },
     ...(!family ? [{ href: "/evaluations", label: "Évaluations", icon: ClipboardList }] : []),
     { href: "/absences", label: "Absences", icon: UserX },

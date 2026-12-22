@@ -79,6 +79,10 @@ avec une attention particulière à la sécurité et à la protection des donné
   d'échanges entre élèves). Personne, direction comprise, ne lit une conversation dont il ne fait pas partie, et
   le journal ne garde jamais le contenu des messages. Envoi limité à 30 messages par minute
   (`MESSAGE_THROTTLE_RATE`).
+- Carnet de notes du cours (enseignants et direction) : tous les devoirs et quiz par élève, moyenne sur 20,
+  progression, export CSV pour Excel (séparateur « ; », export inscrit au journal, formules neutralisées).
+- Calendrier : devoirs à rendre, ouvertures et fins de quiz, évaluations des classes, avec « fait » / « à faire »
+  pour l'élève et ses parents ; vue mois sur ordinateur, liste des jours chargés sur mobile.
 
 ## Lancer le projet en local
 
