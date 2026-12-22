@@ -54,12 +54,12 @@ class AuthTests(APITestCase):
         from rest_framework.settings import api_settings
         from rest_framework.throttling import ScopedRateThrottle
 
+        original = ScopedRateThrottle.THROTTLE_RATES
         ScopedRateThrottle.THROTTLE_RATES = api_settings.DEFAULT_THROTTLE_RATES
         try:
             codes = [self.login(password="faux").status_code for _ in range(4)]
         finally:
-            api_settings.reload()
-            ScopedRateThrottle.THROTTLE_RATES = api_settings.DEFAULT_THROTTLE_RATES
+            ScopedRateThrottle.THROTTLE_RATES = original
         self.assertEqual(codes[-1], 429)
 
     def test_me_requires_authentication(self):

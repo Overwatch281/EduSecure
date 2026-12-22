@@ -126,6 +126,8 @@ export type Course = {
   subject_name: string;
   teacher: number | null;
   teacher_name: string | null;
+  teacher_user: number | null;
+  discussion_count: number;
   title: string;
   summary: string;
   is_published: boolean;
@@ -180,3 +182,29 @@ export type GradesInfo = { term: string; coefficient: string };
 export function gradesLabel(info: GradesInfo | null): string {
   return info ? ` · compte dans les notes (${info.term}, coef. ${info.coefficient.replace(".", ",")})` : "";
 }
+
+export type Post = {
+  id: number;
+  discussion: number;
+  author_name: string;
+  author_role: string;
+  body: string;
+  created_at: string;
+  edited_at: string | null;
+  can_edit: boolean;
+  can_delete: boolean;
+};
+
+export type Discussion = {
+  id: number;
+  course: number;
+  title: string;
+  author_name: string;
+  is_pinned: boolean;
+  is_locked: boolean;
+  created_at: string;
+  last_post_at: string;
+  reply_count: number;
+};
+
+export type DiscussionDetail = Discussion & { posts: Post[]; can_moderate: boolean; can_reply: boolean };

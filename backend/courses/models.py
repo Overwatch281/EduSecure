@@ -6,6 +6,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from academics.models import Subject
 from school.models import SchoolClass, Student, Teacher
@@ -256,3 +257,41 @@ class Attempt(models.Model):
 
     def __str__(self) -> str:
         return f"{self.quiz} – {self.student}"
+
+
+class Discussion(models.Model):
+    """Sujet du forum d'un cours."""
+
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="discussions", verbose_name="cours")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+", verbose_name="auteur"
+    )
+    title = models.CharField("sujet", max_length=150)
+    is_pinned = models.BooleanField("épinglé", default=False)
+    is_locked = models.BooleanField("fermé", default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_post_at = models.DateTimeField("dernier message", default=timezone.now)
+
+    class Meta:
+        verbose_name = "discussion"
+        ordering = ["-is_pinned", "-last_post_at"]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class Post(models.Model):
+    discussion = models.ForeignKey(Discussion, on_delete=models.CASCADE, related_name="posts")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+", verbose_name="auteur"
+    )
+    body = models.TextField("message", max_length=10000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    edited_at = models.DateTimeField("modifié le", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "message du forum"
+        ordering = ["created_at", "id"]
+
+    def __str__(self) -> str:
+        return f"{self.discussion} – {self.created_at:%d/%m/%Y %H:%M}"

@@ -1,4 +1,14 @@
-import { ClipboardCheck, ExternalLink, FileText, FolderOpen, Link2, ListChecks, NotebookText } from "lucide-react";
+import {
+  ClipboardCheck,
+  ExternalLink,
+  FileText,
+  FolderOpen,
+  Link2,
+  ListChecks,
+  Mail,
+  MessagesSquare,
+  NotebookText,
+} from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -121,6 +131,18 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           </p>
         </div>
         <div className="course-actions">
+          <Link className="button secondary" href={`/cours/${course.id}/forum`}>
+            <MessagesSquare size={16} aria-hidden="true" /> Forum
+            {course.discussion_count > 0 && ` (${course.discussion_count})`}
+          </Link>
+          {!team && course.teacher_user && (
+            <Link
+              className="button secondary"
+              href={`/messages/nouveau?to=${course.teacher_user}&sujet=${encodeURIComponent(course.title)}`}
+            >
+              <Mail size={16} aria-hidden="true" /> Écrire à l'enseignant
+            </Link>
+          )}
           {team && (
             <Link className="button secondary" href={`/cours/${course.id}/suivi`}>
               Suivi des élèves

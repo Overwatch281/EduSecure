@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "notifications",
     "backups",
     "courses",
+    "messaging",
 ]
 
 MIDDLEWARE = [
@@ -140,6 +141,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "login": os.environ.get("LOGIN_THROTTLE_RATE", "10/min"),
         "password_reset": os.environ.get("PASSWORD_RESET_THROTTLE_RATE", "10/hour"),
+        "messages": os.environ.get("MESSAGE_THROTTLE_RATE", "30/min"),
     },
 }
 
