@@ -20,6 +20,7 @@ from school.views import visible_classes
 
 from . import quiz as quiz_rules
 from .access import can_edit, is_staff, sees_hidden, student_of, visible_courses
+from .gradebook import build_gradebook, gradebook_csv
 from .models import Assignment, Attempt, Completion, Course, Question, Quiz, Resource, Section, Submission
 from .serializers import (
     AssignmentSerializer,
@@ -132,6 +133,18 @@ class CourseViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
             {"student": s.id, "name": f"{s.last_name} {s.first_name}", **course_progress(course, s)} for s in students
         ]
         return Response({"course": course.id, "students": rows})
+
+    @action(detail=True, methods=["get"])
+    def gradebook(self, request, pk=None):
+        """Carnet de notes du cours ; `?export=csv` pour le télécharger (journalisé)."""
+        course = self.get_object()
+        if not sees_hidden(request.user, course):
+            raise PermissionDenied("Réservé à l'équipe pédagogique.")
+        data = build_gradebook(course)
+        if request.query_params.get("export") == "csv":
+            log_action(request, AuditAction.DOWNLOAD, target=course, details={"export": "carnet de notes (CSV)"})
+            return gradebook_csv(course, data)
+        return Response(data)
 
 
 class SectionViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):

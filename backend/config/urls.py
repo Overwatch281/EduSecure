@@ -9,6 +9,7 @@ from audit.views import AuditLogViewSet
 from backups.views import BackupDownloadView, BackupListView
 from config.dashboard import DashboardView
 from courses.forum import DiscussionViewSet, PostViewSet
+from courses.gradebook import CalendarView
 from courses.views import (
     AssignmentViewSet,
     AttemptViewSet,
@@ -75,6 +76,7 @@ urlpatterns = [
     path("api/backups/", BackupListView.as_view(), name="backups"),
     path("api/backups/<str:name>/download/", BackupDownloadView.as_view(), name="backup-download"),
     path("api/dashboard/", DashboardView.as_view(), name="dashboard"),
+    path("api/calendar/", CalendarView.as_view(), name="calendar"),
     path("api/students/<int:student_id>/report-card/", ReportCardView.as_view(), name="report-card"),
     path("api/", include(router.urls)),
 ]

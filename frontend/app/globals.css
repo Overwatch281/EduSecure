@@ -613,3 +613,49 @@ fieldset.question legend { float: left; width: 100%; padding: 0; margin-bottom: 
 @media (prefers-color-scheme: dark) {
   .kind-forum { background: #3a2410; color: #fdba74; }
 }
+
+/* Carnet de notes */
+.gradebook th a { font-weight: 600; text-decoration: none; }
+.gradebook thead th { vertical-align: bottom; min-width: 8rem; }
+.gradebook-sub { display: block; font-size: 0.78rem; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.gradebook tbody th { font-weight: 600; text-align: left; white-space: nowrap; text-transform: none; letter-spacing: 0; font-size: 0.92rem; color: var(--text); background: var(--surface); }
+.gradebook thead th a { text-transform: none; letter-spacing: 0; font-size: 0.86rem; }
+.gradebook-avg { font-weight: 700; }
+.to-grade { color: var(--warning); font-weight: 600; }
+
+/* Calendrier */
+.month-nav { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.month-nav h2 { margin: 0 0.4rem; font-size: 1.15rem; min-width: 9.5rem; text-align: center; text-transform: capitalize; }
+.month-nav .button { min-height: 38px; padding: 0.35rem 0.7rem; display: inline-flex; align-items: center; }
+.legend { list-style: none; display: flex; gap: 1rem; padding: 0; margin: 0.75rem 0; font-size: 0.85rem; }
+.legend li::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.35rem; background: var(--ev); }
+.ev-devoir { --ev: #2453c7; }
+.ev-quiz { --ev: #0f9d8a; }
+.ev-evaluation { --ev: #b45309; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--border); gap: 1px; }
+.month-weekday { background: var(--surface); padding: 0.4rem; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; color: var(--muted); text-align: center; }
+.month-day { background: var(--surface); min-height: 6.5rem; padding: 0.35rem; min-width: 0; }
+.month-day.outside { background: var(--bg, #f4f6fa); }
+.month-day.outside .month-date { color: var(--muted); }
+.month-date { font-size: 0.85rem; font-weight: 600; }
+.month-day.today .month-date > span[aria-hidden] { background: var(--primary); color: #fff; border-radius: 999px; padding: 0.05rem 0.45rem; }
+.month-weekday-inline { display: none; }
+.month-events { list-style: none; padding: 0; margin: 0.3rem 0 0; display: grid; gap: 0.25rem; }
+.month-events a { display: grid; text-decoration: none; color: var(--text); border-left: 3px solid var(--ev); background: var(--surface-hover); border-radius: 4px; padding: 0.2rem 0.35rem; font-size: 0.78rem; line-height: 1.3; }
+.month-events .done .ev-title { text-decoration: line-through; }
+.ev-time { color: var(--muted); }
+.ev-title { font-weight: 600; overflow-wrap: anywhere; }
+.ev-course { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) {
+  .month { display: block; background: none; border: 0; }
+  .month-weekday, .month-day.no-events, .month-day.outside { display: none; }
+  .month-day { min-height: 0; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 0.5rem; padding: 0.6rem; }
+  .month-weekday-inline { display: inline; text-transform: capitalize; }
+  .month-events a { font-size: 0.88rem; }
+}
+@media (prefers-color-scheme: dark) {
+  .ev-devoir { --ev: #7aa2ff; }
+  .ev-quiz { --ev: #34d3bd; }
+  .ev-evaluation { --ev: #f59e0b; }
+  .month-day.today .month-date > span[aria-hidden] { color: #0d1424; }
+}
