@@ -16,6 +16,8 @@ type AuditEntry = {
     sauvegarde?: unknown;
     etape?: unknown;
     motif?: unknown;
+    action?: unknown;
+    changements?: unknown;
   };
   ip_address: string | null;
 };
@@ -41,6 +43,37 @@ const ACTIONS = [
   ["BACKUP_CREATED", "Sauvegarde créée"],
   ["BACKUP_RESTORED", "Sauvegarde restaurée"],
 ];
+
+const CHANGED_FIELDS: Record<string, string> = {
+  is_visible: "visibilité",
+  is_published: "publication",
+  is_active: "compte actif",
+  title: "titre",
+  summary: "présentation",
+  body: "contenu",
+  description: "description",
+  due_at: "date limite",
+  max_score: "barème",
+  allow_late: "rendu en retard",
+  score: "note",
+  teachers: "enseignants",
+  school_class: "classe",
+};
+
+/** « visibilité : oui → non, titre » à partir des changements enregistrés au journal. */
+function describeChanges(changes: unknown): string | null {
+  if (!changes || typeof changes !== "object") return null;
+  const yesNo = (v: unknown) => (v === "True" ? "oui" : v === "False" ? "non" : null);
+  const parts = Object.entries(changes as Record<string, { avant?: unknown; après?: unknown }>)
+    .filter(([key]) => key !== "updated_at")
+    .map(([key, change]) => {
+      const name = CHANGED_FIELDS[key] ?? key;
+      const before = yesNo(change?.avant);
+      const after = yesNo(change?.après);
+      return before && after ? `${name} : ${before} → ${after}` : name;
+    });
+  return parts.length ? parts.join(", ") : null;
+}
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ action?: string }> }) {
   const { action = "" } = await searchParams;
@@ -101,6 +134,10 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                   {typeof e.details?.etape === "string" && <span className="muted"> ({e.details.etape})</span>}
                   {typeof e.details?.motif === "string" && e.action !== "LOGIN_FAILED" && (
                     <span className="muted"> ({e.details.motif})</span>
+                  )}
+                  {typeof e.details?.action === "string" && <span className="muted"> ({e.details.action})</span>}
+                  {describeChanges(e.details?.changements) && (
+                    <span className="muted"> ({describeChanges(e.details?.changements)})</span>
                   )}
                 </td>
                 <td>

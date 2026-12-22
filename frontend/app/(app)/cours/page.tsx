@@ -48,6 +48,14 @@ export default async function CoursesPage() {
               <span className="muted">{c.teacher_name ?? "Enseignant à définir"}</span>
               {!c.is_published && <span className="pill pill-warning">Brouillon, invisible pour les élèves</span>}
               {c.progress && <ProgressBar progress={c.progress} label={`Progression dans ${c.title}`} />}
+              {c.children_progress?.map((child) => (
+                <ProgressBar
+                  key={child.name}
+                  progress={child}
+                  caption={child.name}
+                  label={`Progression de ${child.name} dans ${c.title}`}
+                />
+              ))}
             </Link>
           ))}
         </div>

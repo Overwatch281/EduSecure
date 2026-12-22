@@ -65,6 +65,9 @@ avec une attention particulière à la sécurité et à la protection des donné
   vérifié), des liens et des pages de texte. L'enseignant publie, masque et réordonne ; les élèves sont prévenus
   des nouveaux contenus, cochent ce qu'ils ont terminé et voient leur progression ; l'enseignant suit
   l'avancement de chaque élève.
+- Devoirs à rendre : consigne, date limite (rendus en retard acceptés ou non), barème. L'élève rend un texte et/ou
+  un fichier et peut le remplacer jusqu'à la correction ; l'enseignant voit toutes les copies, note et commente.
+  Si le devoir compte dans les notes, la note est reportée automatiquement dans le carnet de notes et le bulletin.
 
 ## Lancer le projet en local
 

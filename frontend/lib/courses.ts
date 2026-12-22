@@ -71,6 +71,7 @@ export type Course = {
   is_published: boolean;
   can_edit: boolean;
   progress: Progress | null;
+  children_progress: (Progress & { name: string })[] | null;
   updated_at: string;
 };
 

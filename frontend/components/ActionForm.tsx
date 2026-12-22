@@ -14,6 +14,8 @@ type Props = {
   confirmLabel?: string;
   /** Nom accessible du bouton quand son libellé visible est un symbole (↑, ↓). */
   submitAriaLabel?: string;
+  /** Bouton inactif (par exemple « monter » sur le premier élément). */
+  disabled?: boolean;
 };
 
 /** Formulaire relié à une Server Action, qui affiche l'erreur ou la confirmation renvoyée. */
@@ -25,6 +27,7 @@ export function ActionForm({
   resetOnSuccess = true,
   confirmLabel,
   submitAriaLabel,
+  disabled,
 }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   const ref = useRef<HTMLFormElement>(null);
@@ -53,7 +56,7 @@ export function ActionForm({
       <div className="form-actions">
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || disabled}
           className={armed ? "danger" : undefined}
           aria-label={armed ? undefined : submitAriaLabel}
         >

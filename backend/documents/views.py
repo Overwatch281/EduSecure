@@ -13,6 +13,7 @@ from school.views import visible_students
 
 from .models import Document
 from .serializers import DocumentSerializer, can_upload_for
+from .validation import RejectedUploadLogMixin
 
 
 class DocumentPermission(BasePermission):
@@ -30,7 +31,7 @@ class DocumentPermission(BasePermission):
         return has_role(user, Role.ADMIN, Role.DIRECTION)
 
 
-class DocumentViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
+class DocumentViewSet(RejectedUploadLogMixin, AuditedModelViewSetMixin, viewsets.ModelViewSet):
     """Documents d'élèves. Les fichiers ne sont jamais servis publiquement : seulement via /download/."""
 
     serializer_class = DocumentSerializer

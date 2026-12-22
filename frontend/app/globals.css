@@ -108,7 +108,7 @@ li { margin-bottom: 0.25rem; }
 .sidebar a.nav-link[aria-current="page"] { background: rgba(91, 134, 240, 0.18); color: var(--sidebar-active); box-shadow: inset 3px 0 0 #6f97ff; }
 .sidebar a.nav-link[aria-current="page"] svg { opacity: 1; }
 .sidebar .spacer { flex: 1; min-height: 1rem; }
-.badge { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; margin-left: auto; padding: 0 0.4rem; border-radius: 999px; background: #e5484d; color: #fff; font-size: 0.72rem; font-weight: 700; }
+.badge { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; margin-left: auto; padding: 0 0.4rem; border-radius: 999px; background: #c62a2f; color: #fff; font-size: 0.72rem; font-weight: 700; }
 .user-card { display: flex; align-items: center; gap: 0.65rem; padding: 0.75rem 0.6rem; border-top: 1px solid rgba(255, 255, 255, 0.08); margin-top: 0.5rem; }
 .avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #2a3a66; color: #fff; font-weight: 700; font-size: 0.85rem; flex: none; }
 .user { font-size: 0.85rem; color: var(--sidebar-text); line-height: 1.3; min-width: 0; }
@@ -119,7 +119,7 @@ li { margin-bottom: 0.25rem; }
 .topbar { display: none; }
 main { padding: 2rem 2.5rem 3rem; max-width: 1400px; width: 100%; }
 main > h1:first-child { margin-bottom: 1.25rem; }
-main > h1 + p.muted { margin-top: -0.9rem; margin-bottom: 1.5rem; }
+main > h1:first-child + p.muted { margin-top: -0.9rem; margin-bottom: 1.5rem; }
 
 /* ---------- Cartes et indicateurs ---------- */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem 1.25rem; box-shadow: var(--shadow); }
@@ -522,3 +522,7 @@ details.editor .form { margin-bottom: 0.5rem; box-shadow: none; background: var(
   .kind-assignment { background: #3a2b14; color: #f5b25b; }
 }
 .work-cell details summary { white-space: nowrap; }
+.child-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; font-size: 0.9rem; color: var(--muted); }
+.child-progress .progress { flex: 1; min-width: 14rem; }
+.icon-form button:disabled { opacity: 0.35; cursor: default; }
+.progress-empty { font-size: 0.85rem; margin: 0.4rem 0 0; }

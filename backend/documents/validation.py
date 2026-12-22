@@ -79,6 +79,12 @@ def validate_upload(uploaded, allowed=None, max_size=None, kind="documents"):
     uploaded.seek(0)
     mime = detect_type(uploaded.read(16), name, allowed)
     if mime is None:
+        extension = name.rsplit(".", 1)[-1] if "." in name else ""
+        if any(f".{extension}" in exts for exts, _sigs in allowed.values()):
+            raise serializers.ValidationError(
+                f"Le contenu de ce fichier ne correspond pas à un vrai fichier .{extension} "
+                "(il a peut-être été renommé)."
+            )
         raise serializers.ValidationError(f"Type de fichier refusé : seuls les {TYPE_NAMES[kind]} sont acceptés.")
     if not any(name.endswith(ext) for ext in allowed[mime][0]):
         raise serializers.ValidationError("L'extension du fichier ne correspond pas à son contenu.")
@@ -91,3 +97,38 @@ def validate_upload(uploaded, allowed=None, max_size=None, kind="documents"):
         digest.update(chunk)
     uploaded.seek(0)
     return mime, digest.hexdigest()
+
+
+def log_rejected_upload(request, serializer):
+    """Trace dans le journal un fichier refusé (type, taille, contenu), sans le conserver."""
+    from audit.models import AuditAction
+    from audit.services import log_action
+
+    if "file" not in serializer.errors:
+        return
+    uploaded = request.FILES.get("file")
+    log_action(
+        request,
+        AuditAction.UPLOAD_REJECTED,
+        details={
+            "fichier": getattr(uploaded, "name", "")[:255],
+            "taille": getattr(uploaded, "size", 0),
+            "motif": " ".join(str(e) for e in serializer.errors["file"])[:255],
+        },
+    )
+
+
+class RejectedUploadLogMixin:
+    """À placer avant ModelViewSet : journalise les dépôts de fichiers refusés."""
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        if not serializer.is_valid():
+            log_rejected_upload(request, serializer)
+            raise serializers.ValidationError(serializer.errors)
+        self.perform_create(serializer)
+        headers = self.get_success_headers(serializer.data)
+        from rest_framework import status
+        from rest_framework.response import Response
+
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)

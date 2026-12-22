@@ -13,6 +13,8 @@ from academics.models import Grade
 from accounts.models import Role
 from audit.models import AuditAction
 from audit.services import AuditedModelViewSetMixin, log_action
+from documents.validation import RejectedUploadLogMixin, log_rejected_upload
+from notifications.models import Notification
 from notifications.services import family_of, notify
 from school.views import visible_classes
 
@@ -48,6 +50,13 @@ def notify_students(course, title, link):
         return
     users = [s.user for s in course.school_class.students.filter(is_active=True).select_related("user") if s.user_id]
     notify(users, title, f"{course.title} · {course.school_class.name}", link)
+
+
+def withdraw_notifications(resource):
+    """Une ressource masquée ou supprimée ne doit plus apparaître dans les notifications des élèves."""
+    Notification.objects.filter(
+        link=f"/cours/{resource.section.course_id}", title=f"Nouveau contenu : {resource.title}"[:150]
+    ).delete()
 
 
 def _move(queryset, obj, direction):
@@ -155,11 +164,15 @@ class SectionViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
     def move(self, request, pk=None):
         section = self.get_object()
         self._check(section.course)
-        _move(section.course.sections.order_by("position", "id"), section, request.data.get("direction"))
+        direction = request.data.get("direction")
+        _move(section.course.sections.order_by("position", "id"), section, direction)
+        log_action(
+            request, AuditAction.UPDATE, target=section, details={"action": "déplacement", "sens": str(direction)}
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class ResourceViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
+class ResourceViewSet(RejectedUploadLogMixin, AuditedModelViewSetMixin, viewsets.ModelViewSet):
     serializer_class = ResourceSerializer
     permission_classes = [CourseWritePermission]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
@@ -197,16 +210,23 @@ class ResourceViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
     def perform_update(self, serializer):
         self._check(serializer.instance.section.course)
         super().perform_update(serializer)
+        if not serializer.instance.is_visible:
+            withdraw_notifications(serializer.instance)
 
     def perform_destroy(self, instance):
         self._check(instance.section.course)
+        withdraw_notifications(instance)
         super().perform_destroy(instance)
 
     @action(detail=True, methods=["post"])
     def move(self, request, pk=None):
         resource = self.get_object()
         self._check(resource.section.course)
-        _move(resource.section.resources.order_by("position", "id"), resource, request.data.get("direction"))
+        direction = request.data.get("direction")
+        _move(resource.section.resources.order_by("position", "id"), resource, direction)
+        log_action(
+            request, AuditAction.UPDATE, target=resource, details={"action": "déplacement", "sens": str(direction)}
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["post"])
@@ -309,10 +329,15 @@ class AssignmentViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
     def perform_update(self, serializer):
         self._check(serializer.instance.section.course)
         super().perform_update(serializer)
+        if not serializer.instance.is_visible:
+            Notification.objects.filter(
+                link=self._link(serializer.instance), title__startswith="Nouveau devoir"
+            ).delete()
 
     def perform_destroy(self, instance):
         # La note éventuelle reste dans le carnet de notes (l'évaluation liée n'est pas supprimée).
         self._check(instance.section.course)
+        Notification.objects.filter(link=self._link(instance), title__startswith="Nouveau devoir").delete()
         super().perform_destroy(instance)
 
     @action(detail=True, methods=["get"])
@@ -362,7 +387,9 @@ class SubmissionViewSet(viewsets.ReadOnlyModelViewSet):
         if student is None:
             raise PermissionDenied("Seuls les élèves rendent des devoirs.")
         serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        if not serializer.is_valid():
+            log_rejected_upload(request, serializer)
+            raise ValidationError(serializer.errors)
         assignment = serializer.validated_data["assignment"]
         if not visible_assignments(request.user).filter(pk=assignment.pk).exists():
             raise PermissionDenied("Devoir introuvable.")
