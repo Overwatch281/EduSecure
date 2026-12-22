@@ -37,10 +37,11 @@ class AuditApiTests(APITestCase):
         teacher = User.objects.create_user("prof", password="x", role=Role.TEACHER)
         self.client.force_authenticate(teacher)
         self.assertEqual(self.client.get("/api/audit-logs/").status_code, 403)
+        self.assertTrue(AuditLog.objects.filter(action=AuditAction.ACCESS_DENIED, username="prof").exists())
 
         direction = User.objects.create_user("dir", password="x", role=Role.DIRECTION)
         self.client.force_authenticate(direction)
-        response = self.client.get("/api/audit-logs/")
+        response = self.client.get("/api/audit-logs/?action=LOGIN")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["count"], 1)
 

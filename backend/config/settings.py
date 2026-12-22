@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "audit",
     "academics",
     "timetable",
+    "documents",
 ]
 
 MIDDLEWARE = [
@@ -112,6 +113,14 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# Fichiers déposés : jamais servis directement (pas de MEDIA_URL public), seulement via l'API qui
+# vérifie les droits. En production, MEDIA_ROOT doit être hors de la racine web, ou remplacé par S3.
+MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
+DOCUMENT_MAX_SIZE = int(os.environ.get("DOCUMENT_MAX_SIZE_MB", "5")) * 1024 * 1024
+DATA_UPLOAD_MAX_MEMORY_SIZE = DOCUMENT_MAX_SIZE + 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+FILE_UPLOAD_PERMISSIONS = 0o640
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
@@ -121,6 +130,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    "EXCEPTION_HANDLER": "config.exceptions.audited_exception_handler",
     "DEFAULT_PAGINATION_CLASS": "config.pagination.DefaultPagination",
     "DEFAULT_THROTTLE_RATES": {
         "login": os.environ.get("LOGIN_THROTTLE_RATE", "10/min"),

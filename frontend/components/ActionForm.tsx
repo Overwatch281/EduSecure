@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, type FormEvent, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import type { ActionState } from "@/lib/api";
 
@@ -10,12 +10,15 @@ type Props = {
   children: ReactNode;
   className?: string;
   resetOnSuccess?: boolean;
+  /** Pour une action irréversible : le premier clic affiche ce libellé, le second exécute l'action. */
+  confirmLabel?: string;
 };
 
 /** Formulaire relié à une Server Action, qui affiche l'erreur ou la confirmation renvoyée. */
-export function ActionForm({ action, submitLabel, children, className, resetOnSuccess = true }: Props) {
+export function ActionForm({ action, submitLabel, children, className, resetOnSuccess = true, confirmLabel }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   const ref = useRef<HTMLFormElement>(null);
+  const [armed, setArmed] = useState(false);
 
   useEffect(() => {
     if (state.ok && resetOnSuccess) ref.current?.reset();
@@ -25,6 +28,11 @@ export function ActionForm({ action, submitLabel, children, className, resetOnSu
   // On soumet nous-mêmes pour garder la saisie quand le serveur refuse.
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (confirmLabel && !armed) {
+      setArmed(true);
+      return;
+    }
+    setArmed(false);
     const data = new FormData(event.currentTarget);
     startTransition(() => formAction(data));
   }
@@ -34,8 +42,13 @@ export function ActionForm({ action, submitLabel, children, className, resetOnSu
       {children}
       <div className="form-actions">
         <button type="submit" disabled={pending}>
-          {pending ? "Enregistrement…" : submitLabel}
+          {pending ? "Enregistrement…" : armed ? confirmLabel : submitLabel}
         </button>
+        {armed && (
+          <button type="button" className="link" onClick={() => setArmed(false)}>
+            Annuler
+          </button>
+        )}
         {state.error && (
           <span className="error" role="alert">
             {state.error}

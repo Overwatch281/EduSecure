@@ -6,6 +6,7 @@ from rest_framework.routers import DefaultRouter
 from academics.views import AbsenceViewSet, EvaluationViewSet, GradeViewSet, ReportCardView, SubjectViewSet
 from accounts.views import UserViewSet
 from audit.views import AuditLogViewSet
+from documents.views import DocumentViewSet
 from school.views import EnrollmentViewSet, SchoolClassViewSet, SchoolYearViewSet, StudentViewSet, TeacherViewSet
 from timetable.views import TimeSlotViewSet
 
@@ -21,6 +22,7 @@ router.register("evaluations", EvaluationViewSet, basename="evaluation")
 router.register("grades", GradeViewSet, basename="grade")
 router.register("absences", AbsenceViewSet, basename="absence")
 router.register("timetable", TimeSlotViewSet, basename="timeslot")
+router.register("documents", DocumentViewSet, basename="document")
 router.register("audit-logs", AuditLogViewSet, basename="audit-log")
 
 

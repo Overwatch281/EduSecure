@@ -6,3 +6,4 @@ db.sqlite3
 .env
 backend/staticfiles/
 .ruff_cache/
+media/

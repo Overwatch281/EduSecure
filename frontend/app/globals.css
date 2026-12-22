@@ -70,3 +70,4 @@ h2 { font-size: 1.1rem; margin-top: 0; }
 .slot .inline-form { margin-top: 0.3rem; }
 .slot .inline-form button { background: none; color: var(--danger); padding: 0; font-size: 0.8rem; }
 @media (max-width: 1000px) { .week { grid-template-columns: 1fr !important; } .day { min-height: 0; } }
+.slot .inline-form button.link { color: var(--muted); }

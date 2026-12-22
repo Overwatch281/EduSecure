@@ -38,6 +38,9 @@ avec une attention particulière à la sécurité et à la protection des donné
 - Bulletin par trimestre : moyennes par matière ramenées sur 20 et pondérées, moyenne générale, absences.
 - Emploi du temps par classe et par enseignant, avec refus des conflits (classe, enseignant ou salle
   déjà occupés).
+- Documents des élèves (PDF, JPEG, PNG, 5 Mo au plus) : type réel vérifié, nom aléatoire sur le disque,
+  aucun accès public, téléchargement seulement via l'API avec contrôle des droits et journalisation.
+  Les parents peuvent déposer un justificatif pour leur enfant.
 - Interface web : connexion, tableau de bord, élèves et bulletins, classes, notes, absences, journal d'audit.
 - Saisie dans l'interface : la direction ajoute des élèves et justifie les absences ; un enseignant crée
   ses évaluations, remplit la feuille de notes de la classe et signale les absences et retards.
@@ -76,7 +79,7 @@ l'environnement Python peut y échouer et le serveur de développement peut s'ar
 ## Organisation du code
 
 - `backend/` : API Django REST (`accounts` pour les comptes et rôles, `school` pour la scolarité et les inscriptions,
-  `academics` pour les notes et absences, `timetable` pour l'emploi du temps, `audit` pour le journal).
+  `academics` pour les notes et absences, `timetable` pour l'emploi du temps, `documents` pour les fichiers, `audit` pour le journal).
 - `frontend/` : interface Next.js. Les jetons sont gardés dans des cookies `httpOnly`,
   jamais accessibles au JavaScript du navigateur.
 - Tests : `cd backend && python manage.py test`.

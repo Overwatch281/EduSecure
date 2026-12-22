@@ -95,7 +95,7 @@ export default async function TimetablePage({
                     {s.room ? ` · ${s.room}` : ""}
                   </div>
                   {staff && (
-                    <ActionForm action={deleteSlot} submitLabel="Retirer" className="inline-form">
+                    <ActionForm action={deleteSlot} submitLabel="Retirer" confirmLabel="Confirmer" className="inline-form">
                       <input type="hidden" name="id" value={s.id} />
                     </ActionForm>
                   )}
