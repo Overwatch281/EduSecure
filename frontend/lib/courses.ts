@@ -42,11 +42,70 @@ export type Assignment = {
   due_at: string;
   allow_late: boolean;
   max_score: string;
-  in_grades: boolean;
+  in_grades: GradesInfo | null;
   is_visible: boolean;
   is_open: boolean;
   my_submission: Submission | null;
   stats: { submitted: number; graded: number; students: number } | null;
+};
+
+export type QuizState = {
+  attempts_used: number;
+  attempts_left: number | null;
+  best_score: string | null;
+  in_progress: number | null;
+  last_attempt: number | null;
+};
+
+export type Quiz = {
+  id: number;
+  section: number;
+  course: number;
+  title: string;
+  description: string;
+  opens_at: string | null;
+  closes_at: string | null;
+  time_limit_minutes: number | null;
+  max_attempts: number;
+  shuffle_questions: boolean;
+  show_answers: boolean;
+  max_score: string;
+  in_grades: GradesInfo | null;
+  is_visible: boolean;
+  is_open: boolean;
+  question_count: number;
+  my_state: QuizState | null;
+  stats: { students_done: number; attempts: number } | null;
+};
+
+export type AttemptQuestion = {
+  id: number;
+  number: number;
+  kind: "SINGLE" | "MULTIPLE" | "TRUE_FALSE" | "SHORT";
+  text: string;
+  points: string;
+  choices: { id: number; text: string }[];
+  correct?: (number | string)[];
+  earned?: string;
+  explanation?: string;
+};
+
+export type Attempt = {
+  id: number;
+  quiz: number;
+  quiz_title: string;
+  course: number;
+  student_name: string;
+  started_at: string;
+  deadline: string | null;
+  submitted_at: string | null;
+  expired: boolean;
+  points: string | null;
+  max_points: string | null;
+  score: string | null;
+  max_score: string;
+  answers: Record<string, number[] | string>;
+  questions: AttemptQuestion[];
 };
 
 export type Section = {
@@ -56,6 +115,7 @@ export type Section = {
   is_visible: boolean;
   resources: Resource[];
   assignments: Assignment[];
+  quizzes: Quiz[];
 };
 
 export type Course = {
@@ -102,4 +162,26 @@ export function submissionStatus(a: Assignment): { label: string; tone: "success
   if (new Date(a.due_at) < new Date())
     return { label: a.allow_late ? "En retard, à rendre" : "Non rendu", tone: "danger" };
   return { label: "À rendre", tone: "warning" };
+}
+
+/** Statut d'un quiz vu par l'élève. */
+export function quizStatus(q: Quiz): { label: string; tone: "success" | "warning" | "danger" | "info" } {
+  const s = q.my_state;
+  if (s?.in_progress) return { label: "En cours", tone: "info" };
+  if (s?.best_score != null)
+    return { label: `Meilleure note ${fmtScore(s.best_score)}/${fmtScore(q.max_score)}`, tone: "success" };
+  if (!q.is_open) return { label: "Fermé", tone: "danger" };
+  return { label: "À faire", tone: "warning" };
+}
+
+export type GradesInfo = { term: string; coefficient: string };
+
+/** « · compte dans les notes (1er trimestre, coef. 2) », ou rien. */
+export function gradesLabel(info: GradesInfo | null): string {
+  return info ? ` · compte dans les notes (${info.term}, coef. ${info.coefficient.replace(".", ",")})` : "";
+}
+
+/** « 1 pt », « 2 pts », « 1,5 pt » : pluriel français (à partir de 2). */
+export function plural(value: number, unit: string): string {
+  return `${value.toLocaleString("fr-FR")} ${unit}${value >= 2 ? "s" : ""}`;
 }

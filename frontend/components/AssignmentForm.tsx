@@ -22,16 +22,16 @@ export function AssignmentForm({
         <input name="title" required maxLength={150} placeholder="Exercices page 12" />
       </label>
       <label>
+        Consigne (obligatoire)
+        <textarea name="instructions" required rows={5} maxLength={20000} />
+      </label>
+      <label>
         Date limite
         <input name="due_at" type="datetime-local" required />
       </label>
       <label>
         Barème
         <input name="max_score" type="number" min={1} max={100} step="0.5" defaultValue={20} required />
-      </label>
-      <label>
-        Consigne
-        <textarea name="instructions" required rows={5} maxLength={20000} />
       </label>
       <label className="check">
         <input type="checkbox" name="allow_late" defaultChecked />

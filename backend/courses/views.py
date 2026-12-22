@@ -18,12 +18,16 @@ from notifications.models import Notification
 from notifications.services import family_of, notify
 from school.views import visible_classes
 
+from . import quiz as quiz_rules
 from .access import can_edit, is_staff, sees_hidden, student_of, visible_courses
-from .models import Assignment, Completion, Course, Resource, Section, Submission
+from .models import Assignment, Attempt, Completion, Course, Question, Quiz, Resource, Section, Submission
 from .serializers import (
     AssignmentSerializer,
+    AttemptSerializer,
     CourseDetailSerializer,
     CourseSerializer,
+    QuestionSerializer,
+    QuizSerializer,
     ResourceSerializer,
     SectionSerializer,
     SubmissionSerializer,
@@ -400,8 +404,10 @@ class SubmissionViewSet(viewsets.ReadOnlyModelViewSet):
         if existing and existing.graded_at:
             raise ValidationError({"detail": "Votre devoir a déjà été corrigé : il ne peut plus être modifié."})
         fields = {"text": serializer.validated_data.get("text", ""), "submitted_at": now, **serializer.file_fields()}
+        changes = []
         if existing:
             old_file = existing.file.name
+            previous_text = existing.text
             remove = str(request.data.get("remove_file", "")).lower() in ("true", "1", "on")
             if "file" not in serializer.validated_data and remove:
                 fields.update(file="", original_name="", content_type="", size=0, sha256="")
@@ -412,6 +418,12 @@ class SubmissionViewSet(viewsets.ReadOnlyModelViewSet):
             existing.save()
             if old_file and old_file != existing.file.name:
                 existing.file.storage.delete(old_file)
+            if serializer.validated_data.get("file"):
+                changes.append("fichier remplacé" if old_file else "fichier ajouté")
+            elif old_file and not existing.file:
+                changes.append("fichier retiré")
+            if fields["text"] != previous_text:
+                changes.append("texte modifié")
             submission, action_name = existing, AuditAction.UPDATE
         else:
             submission = Submission.objects.create(
@@ -422,7 +434,10 @@ class SubmissionViewSet(viewsets.ReadOnlyModelViewSet):
             request,
             action_name,
             target=submission,
-            details={"fichier": submission.original_name} if submission.file else {},
+            details={
+                **({"fichier": submission.original_name} if submission.file else {}),
+                **({"action": ", ".join(changes)} if changes else {}),
+            },
         )
         return Response(self.get_serializer(submission).data, status=status.HTTP_201_CREATED)
 
@@ -477,3 +492,235 @@ class SubmissionViewSet(viewsets.ReadOnlyModelViewSet):
             raise Http404
         log_action(request, AuditAction.DOWNLOAD, target=submission)
         return _file_response(submission)
+
+
+def visible_quizzes(user):
+    qs = Quiz.objects.filter(section__course__in=visible_courses(user)).select_related(
+        "section__course__school_class", "section__course__teacher"
+    )
+    if not (is_staff(user) or user.role == Role.TEACHER):
+        qs = qs.filter(is_visible=True, section__is_visible=True)
+    return qs
+
+
+def _check_edit(user, course):
+    if not can_edit(user, course):
+        raise PermissionDenied("Seul l'enseignant responsable ou la direction peut modifier ce cours.")
+
+
+class QuizViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
+    serializer_class = QuizSerializer
+    permission_classes = [CourseWritePermission]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_permissions(self):
+        if self.action == "start":
+            return [IsAuthenticated()]
+        return super().get_permissions()
+
+    def get_queryset(self):
+        qs = visible_quizzes(self.request.user)
+        if (course := self.request.query_params.get("course")) and course.isdigit():
+            qs = qs.filter(section__course_id=course)
+        return qs
+
+    @staticmethod
+    def _link(quiz):
+        return f"/cours/{quiz.section.course_id}/quiz/{quiz.pk}"
+
+    def perform_create(self, serializer):
+        section = serializer.validated_data["section"]
+        if not visible_courses(self.request.user).filter(pk=section.course_id).exists():
+            raise PermissionDenied("Cours introuvable.")
+        _check_edit(self.request.user, section.course)
+        instance = serializer.save(created_by=self.request.user)
+        log_action(self.request, AuditAction.CREATE, target=instance)
+
+    def perform_update(self, serializer):
+        quiz = serializer.instance
+        _check_edit(self.request.user, quiz.section.course)
+        was_visible = quiz.is_visible
+        super().perform_update(serializer)
+        quiz.refresh_from_db()
+        # Les élèves sont prévenus quand le quiz devient visible (on le prépare masqué, puis on l'ouvre).
+        if not was_visible and quiz.is_visible and quiz.questions.exists():
+            notify_students(quiz.section.course, f"Nouveau quiz : {quiz.title}", self._link(quiz))
+        if not quiz.is_visible:
+            Notification.objects.filter(link=self._link(quiz), title__startswith="Nouveau quiz").delete()
+
+    def perform_destroy(self, instance):
+        _check_edit(self.request.user, instance.section.course)
+        Notification.objects.filter(link=self._link(instance), title__startswith="Nouveau quiz").delete()
+        super().perform_destroy(instance)
+
+    @action(detail=True, methods=["get"])
+    def questions(self, request, pk=None):
+        """Questions avec les bonnes réponses : équipe pédagogique seulement."""
+        quiz = self.get_object()
+        if not sees_hidden(request.user, quiz.section.course):
+            raise PermissionDenied("Réservé à l'équipe pédagogique.")
+        data = QuestionSerializer(quiz.questions.prefetch_related("choices"), many=True).data
+        return Response({"locked": quiz.attempts.exists(), "questions": data})
+
+    @action(detail=True, methods=["get"])
+    def results(self, request, pk=None):
+        quiz = self.get_object()
+        course = quiz.section.course
+        if not sees_hidden(request.user, course):
+            raise PermissionDenied("Réservé à l'équipe pédagogique.")
+        rows = []
+        for student in course.school_class.students.filter(is_active=True).order_by("last_name", "first_name"):
+            attempts = [a for a in quiz.attempts.all() if a.student_id == student.id and a.submitted_at]
+            best = max(attempts, key=lambda a: a.score or 0, default=None)
+            rows.append(
+                {
+                    "student": student.id,
+                    "name": f"{student.last_name} {student.first_name}",
+                    "attempts": len(attempts),
+                    "best_score": best.score if best else None,
+                    "best_attempt": best.id if best else None,
+                }
+            )
+        return Response({"quiz": quiz.id, "max_score": quiz.max_score, "students": rows})
+
+    @action(detail=True, methods=["post"])
+    def start(self, request, pk=None):
+        """Commence (ou reprend) une tentative."""
+        quiz = self.get_object()
+        student = student_of(request.user)
+        if student is None:
+            raise PermissionDenied("Seuls les élèves passent les quiz.")
+        current = quiz.attempts.filter(student=student, submitted_at__isnull=True).first()
+        if current and not quiz_rules.is_expired(current):
+            return Response(AttemptSerializer(current, context={"request": request}).data)
+        if current:
+            _expire(current)
+        if not quiz_rules.is_open(quiz):
+            raise ValidationError({"detail": "Ce quiz n'est pas ouvert en ce moment."})
+        if not quiz.questions.exists():
+            raise ValidationError({"detail": "Ce quiz ne contient encore aucune question."})
+        if quiz_rules.attempts_left(quiz, student) == 0:
+            raise ValidationError({"detail": "Vous avez utilisé toutes vos tentatives."})
+        attempt = quiz_rules.start_attempt(quiz, student)
+        log_action(request, AuditAction.CREATE, target=attempt, details={"action": "début du quiz"})
+        return Response(AttemptSerializer(attempt, context={"request": request}).data, status=status.HTTP_201_CREATED)
+
+
+def _expire(attempt):
+    """Temps dépassé sans envoi : la tentative est close avec les réponses déjà enregistrées."""
+    quiz_rules.grade_attempt(attempt, attempt.answers or {})
+    attempt.expired = True
+    attempt.save(update_fields=["expired"])
+    quiz_rules.sync_grade(attempt.quiz, attempt.student)
+
+
+class QuestionViewSet(viewsets.ModelViewSet):
+    """Questions d'un quiz (équipe pédagogique). Verrouillées dès qu'un élève a commencé le quiz."""
+
+    serializer_class = QuestionSerializer
+    permission_classes = [CourseWritePermission]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        user = self.request.user
+        if not (is_staff(user) or user.role == Role.TEACHER):
+            return Question.objects.none()
+        return Question.objects.filter(quiz__in=visible_quizzes(user)).prefetch_related("choices")
+
+    def _check(self, quiz):
+        _check_edit(self.request.user, quiz.section.course)
+        if quiz.attempts.exists():
+            raise ValidationError({"detail": "Des élèves ont déjà commencé ce quiz : ses questions ne changent plus."})
+
+    def perform_create(self, serializer):
+        quiz = serializer.validated_data["quiz"]
+        if not visible_quizzes(self.request.user).filter(pk=quiz.pk).exists():
+            raise PermissionDenied("Quiz introuvable.")
+        self._check(quiz)
+        instance = serializer.save()
+        log_action(self.request, AuditAction.CREATE, target=instance)
+
+    def perform_update(self, serializer):
+        self._check(serializer.instance.quiz)
+        instance = serializer.save()
+        log_action(self.request, AuditAction.UPDATE, target=instance)
+
+    def perform_destroy(self, instance):
+        self._check(instance.quiz)
+        log_action(self.request, AuditAction.DELETE, target=instance)
+        instance.delete()
+
+
+class AttemptViewSet(viewsets.ReadOnlyModelViewSet):
+    serializer_class = AttemptSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        qs = Attempt.objects.filter(quiz__in=visible_quizzes(user)).select_related("quiz__section__course", "student")
+        if user.role == Role.STUDENT:
+            qs = qs.filter(student__user=user)
+        elif user.role == Role.PARENT:
+            qs = qs.filter(student__parents=user, submitted_at__isnull=False)
+        elif not (is_staff(user) or user.role == Role.TEACHER):
+            qs = qs.none()
+        if (quiz := self.request.query_params.get("quiz")) and quiz.isdigit():
+            qs = qs.filter(quiz_id=quiz)
+        return qs
+
+    def retrieve(self, request, *args, **kwargs):
+        attempt = self.get_object()
+        if attempt.submitted_at is None and quiz_rules.is_expired(attempt):
+            _expire(attempt)
+        return Response(self.get_serializer(attempt).data)
+
+    @action(detail=True, methods=["post"])
+    def autosave(self, request, pk=None):
+        """Enregistre les réponses en cours (sauvegarde automatique), sans terminer."""
+        attempt = self._own_open_attempt()
+        answers = request.data.get("answers")
+        if not isinstance(answers, dict):
+            raise ValidationError({"answers": "Format de réponses invalide."})
+        attempt.answers = _clean_answers(attempt, answers)
+        attempt.save(update_fields=["answers"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=["post"])
+    def submit(self, request, pk=None):
+        attempt = self._own_open_attempt()
+        answers = request.data.get("answers")
+        if not isinstance(answers, dict):
+            raise ValidationError({"answers": "Format de réponses invalide."})
+        quiz_rules.grade_attempt(attempt, _clean_answers(attempt, answers))
+        quiz_rules.sync_grade(attempt.quiz, attempt.student)
+        log_action(
+            request, AuditAction.UPDATE, target=attempt, details={"action": "quiz terminé", "note": str(attempt.score)}
+        )
+        return Response(self.get_serializer(attempt).data)
+
+    def _own_open_attempt(self):
+        attempt = self.get_object()
+        if student_of(self.request.user) is None or attempt.student.user_id != self.request.user.id:
+            raise PermissionDenied("Ce n'est pas votre tentative.")
+        if attempt.submitted_at is not None:
+            raise ValidationError({"detail": "Cette tentative est déjà terminée."})
+        if quiz_rules.is_expired(attempt):
+            _expire(attempt)
+            raise ValidationError({"detail": "Le temps est écoulé : vos réponses enregistrées ont été corrigées."})
+        return attempt
+
+
+def _clean_answers(attempt, answers):
+    """Ne garde que les questions de la tentative, sous une forme simple (liste d'identifiants ou texte court)."""
+    allowed = {str(q) for q in attempt.question_order}
+    clean = {}
+    for key, value in answers.items():
+        if key not in allowed:
+            continue
+        if isinstance(value, list):
+            clean[key] = [int(v) for v in value if str(v).isdigit()][:50]
+        elif isinstance(value, int) or (isinstance(value, str) and value.isdigit() and len(value) < 12):
+            clean[key] = [int(value)]
+        elif isinstance(value, str):
+            clean[key] = value[:500]
+    return clean

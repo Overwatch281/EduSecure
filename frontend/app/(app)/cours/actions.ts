@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { apiSend, apiUpload, field, type ActionState } from "@/lib/api";
 
@@ -197,4 +198,112 @@ export async function gradeSubmission(_state: ActionState, form: FormData): Prom
   });
   if (!result.ok) return { error: result.error };
   return done("Correction enregistrée.");
+}
+
+export async function createQuiz(_state: ActionState, form: FormData): Promise<ActionState> {
+  const section = id(form, "section");
+  if (!section) return { error: "Chapitre inconnu." };
+  const counts = form.get("counts_in_grades") === "on";
+  const limit = field(form, "time_limit_minutes");
+  const result = await apiSend("POST", "quizzes/", {
+    section: Number(section),
+    title: field(form, "title") ?? "",
+    description: field(form, "description") ?? "",
+    opens_at: field(form, "opens_at"),
+    closes_at: field(form, "closes_at"),
+    time_limit_minutes: limit ? Number(limit) : null,
+    max_attempts: Number(field(form, "max_attempts") ?? 1),
+    shuffle_questions: form.get("shuffle_questions") === "on",
+    show_answers: form.get("show_answers") === "on",
+    max_score: field(form, "max_score") ?? "20",
+    is_visible: false,
+    counts_in_grades: counts,
+    ...(counts ? { term: Number(field(form, "term") ?? 1), coefficient: field(form, "coefficient") ?? "1" } : {}),
+  });
+  if (!result.ok) return { error: result.error };
+  redirect(`/cours/${id(form, "course") ?? ""}/quiz/${result.data.id}`);
+}
+
+export async function setQuizVisible(_state: ActionState, form: FormData): Promise<ActionState> {
+  const quiz = id(form);
+  if (!quiz) return { error: "Quiz inconnu." };
+  const result = await apiSend("PATCH", `quizzes/${quiz}/`, { is_visible: field(form, "visible") === "true" });
+  return result.ok ? done() : { error: result.error };
+}
+
+export async function deleteQuiz(_state: ActionState, form: FormData): Promise<ActionState> {
+  const quiz = id(form);
+  if (!quiz) return { error: "Quiz inconnu." };
+  const result = await apiSend("DELETE", `quizzes/${quiz}/`);
+  if (!result.ok) return { error: result.error };
+  redirect(`/cours/${id(form, "course") ?? ""}`);
+}
+
+export async function createQuestion(_state: ActionState, form: FormData): Promise<ActionState> {
+  const quiz = id(form, "quiz");
+  if (!quiz) return { error: "Quiz inconnu." };
+  const kind = field(form, "kind") ?? "SINGLE";
+  const body: Record<string, unknown> = {
+    quiz: Number(quiz),
+    kind,
+    text: field(form, "text") ?? "",
+    points: field(form, "points") ?? "1",
+    explanation: field(form, "explanation") ?? "",
+  };
+  if (kind === "TRUE_FALSE") body.answer = field(form, "answer") === "true";
+  else if (kind === "SHORT")
+    body.choices = (field(form, "accepted") ?? "")
+      .split("\n")
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .map((text) => ({ text, is_correct: true }));
+  else {
+    const correct = form.getAll("correct").map(String);
+    body.choices = [0, 1, 2, 3, 4, 5]
+      .map((i) => ({ text: field(form, `choice_${i}`) ?? "", is_correct: correct.includes(String(i)) }))
+      .filter((c) => c.text);
+  }
+  const result = await apiSend("POST", "quiz-questions/", body);
+  if (!result.ok) return { error: result.error };
+  return done("Question ajoutée.");
+}
+
+export async function deleteQuestion(_state: ActionState, form: FormData): Promise<ActionState> {
+  const question = id(form);
+  if (!question) return { error: "Question inconnue." };
+  const result = await apiSend("DELETE", `quiz-questions/${question}/`);
+  return result.ok ? done() : { error: result.error };
+}
+
+export async function startQuiz(_state: ActionState, form: FormData): Promise<ActionState> {
+  const quiz = id(form, "quiz");
+  if (!quiz) return { error: "Quiz inconnu." };
+  const result = await apiSend("POST", `quizzes/${quiz}/start/`);
+  if (!result.ok) return { error: result.error };
+  redirect(`/cours/${id(form, "course") ?? ""}/quiz/${quiz}/tentative/${result.data.id}`);
+}
+
+function parseAnswers(form: FormData) {
+  try {
+    const value = JSON.parse(String(form.get("answers") ?? "{}"));
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+export async function autosaveAttempt(_state: ActionState, form: FormData): Promise<ActionState> {
+  const attempt = id(form, "attempt");
+  if (!attempt) return { error: "Tentative inconnue." };
+  const result = await apiSend("POST", `quiz-attempts/${attempt}/autosave/`, { answers: parseAnswers(form) });
+  return result.ok ? { ok: true } : { error: result.error };
+}
+
+export async function submitAttempt(_state: ActionState, form: FormData): Promise<ActionState> {
+  const attempt = id(form, "attempt");
+  if (!attempt) return { error: "Tentative inconnue." };
+  const result = await apiSend("POST", `quiz-attempts/${attempt}/submit/`, { answers: parseAnswers(form) });
+  revalidatePath("/cours", "layout");
+  if (!result.ok) return { error: result.error };
+  return { ok: true };
 }

@@ -8,7 +8,16 @@ from accounts.views import UserViewSet
 from audit.views import AuditLogViewSet
 from backups.views import BackupDownloadView, BackupListView
 from config.dashboard import DashboardView
-from courses.views import AssignmentViewSet, CourseViewSet, ResourceViewSet, SectionViewSet, SubmissionViewSet
+from courses.views import (
+    AssignmentViewSet,
+    AttemptViewSet,
+    CourseViewSet,
+    QuestionViewSet,
+    QuizViewSet,
+    ResourceViewSet,
+    SectionViewSet,
+    SubmissionViewSet,
+)
 from documents.views import DocumentViewSet
 from notifications.views import AnnouncementViewSet, NotificationViewSet
 from school.views import (
@@ -44,6 +53,9 @@ router.register("course-sections", SectionViewSet, basename="course-section")
 router.register("course-resources", ResourceViewSet, basename="course-resource")
 router.register("assignments", AssignmentViewSet, basename="assignment")
 router.register("submissions", SubmissionViewSet, basename="submission")
+router.register("quizzes", QuizViewSet, basename="quiz")
+router.register("quiz-questions", QuestionViewSet, basename="quiz-question")
+router.register("quiz-attempts", AttemptViewSet, basename="quiz-attempt")
 router.register("audit-logs", AuditLogViewSet, basename="audit-log")
 
 

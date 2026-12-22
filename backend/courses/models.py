@@ -170,3 +170,89 @@ class Submission(models.Model):
 
     def __str__(self) -> str:
         return f"{self.assignment} – {self.student}"
+
+
+class Quiz(models.Model):
+    """Test en ligne corrigé automatiquement (QCM, vrai/faux, réponse courte)."""
+
+    section = models.ForeignKey(Section, on_delete=models.CASCADE, related_name="quizzes", verbose_name="section")
+    title = models.CharField("titre", max_length=150)
+    description = models.TextField("consignes", max_length=5000, blank=True)
+    opens_at = models.DateTimeField("ouverture", null=True, blank=True)
+    closes_at = models.DateTimeField("fermeture", null=True, blank=True)
+    time_limit_minutes = models.PositiveSmallIntegerField("durée (minutes)", null=True, blank=True)
+    max_attempts = models.PositiveSmallIntegerField("tentatives autorisées", default=1, help_text="0 = illimité")
+    shuffle_questions = models.BooleanField("mélanger les questions", default=False)
+    show_answers = models.BooleanField("montrer la correction après la tentative", default=True)
+    max_score = models.DecimalField("note sur", max_digits=5, decimal_places=2, default=20)
+    evaluation = models.OneToOneField(
+        "academics.Evaluation", null=True, blank=True, on_delete=models.SET_NULL, related_name="quiz"
+    )
+    position = models.PositiveIntegerField(default=0)
+    is_visible = models.BooleanField("visible par les élèves", default=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "quiz"
+        verbose_name_plural = "quiz"
+        ordering = ["position", "id"]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class Question(models.Model):
+    class Kind(models.TextChoices):
+        SINGLE = "SINGLE", "Choix unique"
+        MULTIPLE = "MULTIPLE", "Choix multiples"
+        TRUE_FALSE = "TRUE_FALSE", "Vrai ou faux"
+        SHORT = "SHORT", "Réponse courte"
+
+    quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name="questions")
+    kind = models.CharField("type", max_length=12, choices=Kind.choices)
+    text = models.TextField("énoncé", max_length=5000)
+    points = models.DecimalField(max_digits=5, decimal_places=2, default=1)
+    explanation = models.TextField("explication (après correction)", max_length=5000, blank=True)
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "question"
+        ordering = ["position", "id"]
+
+    def __str__(self) -> str:
+        return self.text[:60]
+
+
+class Choice(models.Model):
+    """Proposition d'une question à choix, ou réponse acceptée d'une question à réponse courte."""
+
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name="choices")
+    text = models.CharField("texte", max_length=500)
+    is_correct = models.BooleanField("bonne réponse", default=False)
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "proposition"
+        ordering = ["position", "id"]
+
+
+class Attempt(models.Model):
+    quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name="attempts")
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="quiz_attempts")
+    started_at = models.DateTimeField("commencée le")
+    deadline = models.DateTimeField("à rendre avant", null=True, blank=True)
+    submitted_at = models.DateTimeField("terminée le", null=True, blank=True)
+    question_order = models.JSONField(default=list)
+    answers = models.JSONField(default=dict)
+    points = models.DecimalField(max_digits=7, decimal_places=2, null=True, blank=True)
+    max_points = models.DecimalField(max_digits=7, decimal_places=2, null=True, blank=True)
+    score = models.DecimalField("note", max_digits=5, decimal_places=2, null=True, blank=True)
+    expired = models.BooleanField("temps dépassé", default=False)
+
+    class Meta:
+        verbose_name = "tentative"
+        ordering = ["-started_at"]
+
+    def __str__(self) -> str:
+        return f"{self.quiz} – {self.student}"

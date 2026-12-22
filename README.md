@@ -68,6 +68,10 @@ avec une attention particulière à la sécurité et à la protection des donné
 - Devoirs à rendre : consigne, date limite (rendus en retard acceptés ou non), barème. L'élève rend un texte et/ou
   un fichier et peut le remplacer jusqu'à la correction ; l'enseignant voit toutes les copies, note et commente.
   Si le devoir compte dans les notes, la note est reportée automatiquement dans le carnet de notes et le bulletin.
+- Quiz : questions à choix unique, à choix multiples (points partiels), vrai/faux et réponse courte (majuscules,
+  accents et espaces ignorés). Dates d'ouverture et de fermeture, durée limitée avec envoi automatique, nombre de
+  tentatives, ordre des questions mélangé, réponses enregistrées au fil de l'eau. Correction automatique ; la
+  meilleure tentative peut compter dans les notes. Les questions sont verrouillées dès la première tentative.
 
 ## Lancer le projet en local
 
