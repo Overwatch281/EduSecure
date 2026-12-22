@@ -72,6 +72,10 @@ class ForumTests(Fixtures):
         self.assertEqual(r.status_code, 200)
         r = self.as_(self.eleve2).post("/api/forum-posts/", {"discussion": d.id, "body": "Moi aussi"})
         self.assertEqual(r.status_code, 400)
+        # L'enseignant peut encore corriger sa réponse dans une discussion fermée.
+        post_id = Post.objects.filter(author=self.prof_user).latest("id").id
+        r = self.as_(self.prof_user).patch(f"/api/forum-posts/{post_id}/", {"body": "Relis la leçon 2."}, format="json")
+        self.assertEqual(r.status_code, 200)
         detail = self.as_(self.eleve2).get(f"/api/forum-discussions/{d.id}/").data
         self.assertFalse(detail["can_reply"])
         self.assertEqual(detail["reply_count"], 1)

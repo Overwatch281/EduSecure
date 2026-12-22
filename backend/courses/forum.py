@@ -76,7 +76,7 @@ class PostSerializer(serializers.ModelSerializer):
 
     def get_can_edit(self, obj):
         user = self.context["request"].user
-        return obj.author_id == user.id and not obj.discussion.is_locked
+        return obj.author_id == user.id and (not obj.discussion.is_locked or can_moderate(user, obj.discussion.course))
 
     def get_can_delete(self, obj):
         user = self.context["request"].user
@@ -235,7 +235,7 @@ class PostViewSet(mixins.CreateModelMixin, mixins.UpdateModelMixin, mixins.Destr
         post = serializer.instance
         if post.author_id != self.request.user.id:
             raise PermissionDenied("Vous ne pouvez modifier que vos propres messages.")
-        if post.discussion.is_locked:
+        if post.discussion.is_locked and not can_moderate(self.request.user, post.discussion.course):
             raise ValidationError({"detail": "Cette discussion est fermée."})
         serializer.validated_data.pop("discussion", None)
         serializer.save(edited_at=timezone.now())

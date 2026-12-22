@@ -294,4 +294,4 @@ class Post(models.Model):
         ordering = ["created_at", "id"]
 
     def __str__(self) -> str:
-        return f"{self.discussion} – {self.created_at:%d/%m/%Y %H:%M}"
+        return f"{self.discussion} – {timezone.localtime(self.created_at):%d/%m/%Y %H:%M}"

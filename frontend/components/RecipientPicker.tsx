@@ -9,8 +9,10 @@ import type { Contact } from "@/lib/messages";
 export function RecipientPicker({
   initial,
   search,
+  placeholder = "Nom, prénom, nom de l'élève ou classe",
 }: {
   initial: Contact[];
+  placeholder?: string;
   search: (query: string) => Promise<Contact[]>;
 }) {
   const [selected, setSelected] = useState<Contact[]>(initial);
@@ -70,7 +72,7 @@ export function RecipientPicker({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Nom, prénom, nom de l'élève ou classe"
+          placeholder={placeholder}
           aria-controls={listId}
           autoComplete="off"
         />
