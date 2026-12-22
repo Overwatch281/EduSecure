@@ -44,6 +44,8 @@ class CourseSerializer(serializers.ModelSerializer):
     class_name = serializers.CharField(source="school_class.name", read_only=True)
     subject_name = serializers.CharField(source="subject.name", read_only=True)
     teacher_name = serializers.SerializerMethodField()
+    teacher_user = serializers.SerializerMethodField()
+    discussion_count = serializers.SerializerMethodField()
     can_edit = serializers.SerializerMethodField()
     progress = serializers.SerializerMethodField()
     children_progress = serializers.SerializerMethodField()
@@ -58,6 +60,8 @@ class CourseSerializer(serializers.ModelSerializer):
             "subject_name",
             "teacher",
             "teacher_name",
+            "teacher_user",
+            "discussion_count",
             "title",
             "summary",
             "is_published",
@@ -66,6 +70,12 @@ class CourseSerializer(serializers.ModelSerializer):
             "children_progress",
             "updated_at",
         ]
+
+    def get_teacher_user(self, obj):
+        return obj.teacher.user_id if obj.teacher_id else None
+
+    def get_discussion_count(self, obj):
+        return obj.discussions.count()
 
     def get_teacher_name(self, obj):
         return obj.teacher.user.get_full_name() if obj.teacher_id else None

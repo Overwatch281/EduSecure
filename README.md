@@ -72,6 +72,13 @@ avec une attention particulière à la sécurité et à la protection des donné
   accents et espaces ignorés). Dates d'ouverture et de fermeture, durée limitée avec envoi automatique, nombre de
   tentatives, ordre des questions mélangé, réponses enregistrées au fil de l'eau. Correction automatique ; la
   meilleure tentative peut compter dans les notes. Les questions sont verrouillées dès la première tentative.
+- Forum de chaque cours : discussions et réponses, notifications aux participants ; l'enseignant épingle, ferme
+  ou supprime. Les parents lisent sans écrire.
+- Messagerie privée : conversations à plusieurs, non lus dans le menu, archivage. Les enseignants écrivent aux
+  élèves et parents de leurs classes ; élèves et parents écrivent à leurs enseignants et à la direction (pas
+  d'échanges entre élèves). Personne, direction comprise, ne lit une conversation dont il ne fait pas partie, et
+  le journal ne garde jamais le contenu des messages. Envoi limité à 30 messages par minute
+  (`MESSAGE_THROTTLE_RATE`).
 
 ## Lancer le projet en local
 

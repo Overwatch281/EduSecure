@@ -9,18 +9,27 @@ import { ROLE_LABELS } from "@/lib/session";
 const IDLE_MINUTES = Number(process.env.IDLE_LOGOUT_MINUTES ?? 15);
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const [me, unread] = await Promise.all([
-    getMe(),
-    apiGet<{ count: number }>("notifications/unread_count/").catch((error) => {
-      // Le compteur ne doit pas bloquer la page ; les redirections passent.
+  // Les compteurs ne doivent pas bloquer la page ; les redirections passent.
+  const counter = (path: string) =>
+    apiGet<{ count: number }>(path).catch((error) => {
       if (error instanceof ApiError) return { count: 0 };
       throw error;
-    }),
+    });
+  const [me, unread, unreadMessages] = await Promise.all([
+    getMe(),
+    counter("notifications/unread_count/"),
+    counter("conversations/unread_count/"),
   ]);
   const name = `${me.first_name} ${me.last_name}`.trim() || me.username;
 
   return (
-    <AppShell role={me.role} name={name} roleLabel={ROLE_LABELS[me.role]} unread={unread.count}>
+    <AppShell
+      role={me.role}
+      name={name}
+      roleLabel={ROLE_LABELS[me.role]}
+      unread={unread.count}
+      unreadMessages={unreadMessages.count}
+    >
       {children}
       <IdleLogout minutes={IDLE_MINUTES} />
     </AppShell>

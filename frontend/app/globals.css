@@ -568,3 +568,48 @@ fieldset.question legend { float: left; width: 100%; padding: 0; margin-bottom: 
 @media (prefers-color-scheme: dark) {
   .kind-quiz { background: #0c2f45; color: #7dd3fc; }
 }
+
+/* Forum */
+.kind-forum { background: #fdf0e1; color: #a14a06; }
+.discussion-list { list-style: none; padding: 0.25rem 1rem; margin: 1rem 0; }
+.discussion-list li { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--border); }
+.discussion-list li:first-child { border-top: 0; }
+.discussion-list a { font-weight: 600; text-decoration: none; }
+.discussion-list .inline-icon { margin-right: 0.3rem; }
+.post-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; }
+.post { padding: 1rem 1.25rem; }
+.post.first { border-left: 4px solid var(--primary); }
+.post header { margin-bottom: 0.4rem; }
+.post-body, .chat-bubble { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.post .row-actions { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-start; }
+.post .row-actions details.editor { flex: 1 1 100%; margin: 0; }
+
+/* Messagerie */
+.tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--border); margin: 1rem 0; }
+.tabs a { padding: 0.5rem 0.9rem; text-decoration: none; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; font-weight: 600; }
+.tabs a[aria-current="page"] { color: var(--primary); border-bottom-color: var(--primary); }
+.inbox { list-style: none; padding: 0; margin: 0; overflow: hidden; }
+.inbox li + li { border-top: 1px solid var(--border); }
+.inbox a { display: grid; gap: 0.15rem; padding: 0.85rem 1.1rem; text-decoration: none; color: var(--text); }
+.inbox a:hover { background: var(--surface-hover); }
+.inbox-top { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9rem; }
+.inbox-who { font-weight: 600; }
+.inbox-excerpt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem; }
+.inbox li.unread a { border-left: 4px solid var(--primary); padding-left: calc(1.1rem - 4px); }
+.inbox li.unread .inbox-subject { font-weight: 700; }
+.chat { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; }
+.chat li { display: grid; justify-items: start; max-width: min(42rem, 90%); }
+.chat li.mine { justify-self: end; justify-items: end; }
+.chat-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.2rem; }
+.chat-bubble { background: var(--surface); border: 1px solid var(--border); border-radius: 14px 14px 14px 4px; padding: 0.65rem 0.9rem; }
+.chat li.mine .chat-bubble { background: var(--primary-soft); border-color: transparent; border-radius: 14px 14px 4px 14px; }
+.recipient-picker { border: 0; padding: 0; margin: 0; display: grid; gap: 0.5rem; min-width: 0; }
+.recipient-picker legend { font-weight: 600; margin-bottom: 0.4rem; padding: 0; }
+.chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { display: inline-flex; align-items: center; gap: 0.3rem; background: var(--primary-soft); border-radius: 999px; padding: 0.25rem 0.4rem 0.25rem 0.75rem; font-size: 0.88rem; }
+.chip button { min-height: 28px; min-width: 28px; padding: 0; background: transparent; color: var(--text); display: grid; place-items: center; }
+.contact-results { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+.contact-results button { width: 100%; text-align: left; }
+@media (prefers-color-scheme: dark) {
+  .kind-forum { background: #3a2410; color: #fdba74; }
+}

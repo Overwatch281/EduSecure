@@ -7,7 +7,8 @@ from django.utils import timezone
 
 from academics.models import Absence, Evaluation, Grade, Subject
 from accounts.models import Role, User
-from courses.models import Assignment, Course, Resource, Section
+from courses.models import Assignment, Course, Discussion, Post, Resource, Section
+from messaging.models import Conversation, Member, Message
 from school.models import Department, Enrollment, Program, SchoolClass, SchoolYear, Student, Teacher
 from timetable.models import TimeSlot
 
@@ -200,6 +201,28 @@ class Command(BaseCommand):
                 "Écrivez vos réponses ci-dessous ou joignez une photo de votre cahier.",
                 due_at=timezone.now() + timedelta(days=7),
                 created_by=prof,
+            )
+
+        if not course.discussions.exists():
+            discussion = Discussion.objects.create(course=course, author=eleve, title="Comment comparer 2,5 et 2,45 ?")
+            Post.objects.create(discussion=discussion, author=eleve, body="Je ne sais pas lequel est le plus grand.")
+            Post.objects.create(
+                discussion=discussion,
+                author=prof,
+                body="Écris-les avec le même nombre de chiffres après la virgule : 2,50 et 2,45.\n"
+                "Lequel est le plus grand ?",
+            )
+
+        if not Conversation.objects.filter(members__user=parent).exists():
+            conversation = Conversation.objects.create(
+                subject="Rendez-vous parents-professeur", created_by=parent, last_message_at=timezone.now()
+            )
+            Member.objects.create(conversation=conversation, user=parent, last_read_at=timezone.now())
+            Member.objects.create(conversation=conversation, user=prof)
+            Message.objects.create(
+                conversation=conversation,
+                sender=parent,
+                body="Bonjour Madame Diallo,\nPourrions-nous nous rencontrer pour parler des progrès d'Alice ?",
             )
 
         self.stdout.write(

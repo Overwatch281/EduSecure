@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Library,
   LogOut,
+  Mail,
   Megaphone,
   Menu,
   ScrollText,
@@ -28,7 +29,7 @@ import type { Role } from "@/lib/session";
 
 type Item = { href: string; label: string; icon: LucideIcon; badge?: number };
 
-function sections(role: Role, unread: number): { title?: string; items: Item[] }[] {
+function sections(role: Role, unread: number, unreadMessages: number): { title?: string; items: Item[] }[] {
   const staff = role === "ADMIN" || role === "DIRECTION";
   const family = role === "PARENT" || role === "STUDENT";
   const schooling: Item[] = [
@@ -55,6 +56,7 @@ function sections(role: Role, unread: number): { title?: string; items: Item[] }
           icon: Bell,
           badge: unread,
         },
+        { href: "/messages", label: "Messages", icon: Mail, badge: unreadMessages },
         { href: "/annonces", label: "Annonces", icon: Megaphone },
       ],
     },
@@ -101,12 +103,14 @@ export function AppShell({
   name,
   roleLabel,
   unread,
+  unreadMessages = 0,
   children,
 }: {
   role: Role;
   name: string;
   roleLabel: string;
   unread: number;
+  unreadMessages?: number;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -145,7 +149,9 @@ export function AppShell({
         >
           {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           <span className="sr-only">{open ? "Fermer le menu" : "Ouvrir le menu"}</span>
-          {!open && unread > 0 && <span className="badge">{unread > 99 ? "99+" : unread}</span>}
+          {!open && unread + unreadMessages > 0 && (
+            <span className="badge">{unread + unreadMessages > 99 ? "99+" : unread + unreadMessages}</span>
+          )}
         </button>
       </header>
       {open && (
@@ -156,7 +162,7 @@ export function AppShell({
         <Link href="/" className="brand">
           <Brand />
         </Link>
-        {sections(role, unread).map((section, i) => (
+        {sections(role, unread, unreadMessages).map((section, i) => (
           <div key={section.title ?? i} role="group" aria-label={section.title}>
             {section.title && <div className="nav-section">{section.title}</div>}
             {section.items.map(({ href, label, icon: Icon, badge }) => (
