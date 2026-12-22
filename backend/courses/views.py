@@ -1,7 +1,8 @@
 from decimal import Decimal, InvalidOperation
 
+from django.core.files.base import ContentFile
 from django.db import transaction
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -34,6 +35,7 @@ from .serializers import (
     SubmissionSerializer,
     course_progress,
 )
+from .transfer import attachment, export_course, import_course
 
 
 class CourseWritePermission(BasePermission):
@@ -145,6 +147,52 @@ class CourseViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
             log_action(request, AuditAction.DOWNLOAD, target=course, details={"export": "carnet de notes (CSV)"})
             return gradebook_csv(course, data)
         return Response(data)
+
+    @action(detail=True, methods=["get"])
+    def export(self, request, pk=None):
+        """Archive ZIP du contenu du cours (sans aucune donnée d'élève)."""
+        course = self.get_object()
+        if not can_edit(request.user, course):
+            raise PermissionDenied("Seul l'enseignant responsable ou la direction exporte un cours.")
+        data = export_course(course)
+        log_action(request, AuditAction.DOWNLOAD, target=course, details={"export": "cours (archive)"})
+        response = HttpResponse(data, content_type="application/zip")
+        response["Content-Disposition"] = attachment(f"cours-{course.title}", "zip")
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+    @action(detail=True, methods=["post"], url_path="import")
+    def import_archive(self, request, pk=None):
+        """Ajoute à ce cours le contenu d'une archive exportée (devoirs et quiz importés masqués)."""
+        course = self.get_object()
+        if not can_edit(request.user, course):
+            raise PermissionDenied("Seul l'enseignant responsable ou la direction importe dans un cours.")
+        uploaded = request.FILES.get("archive")
+        if uploaded is None:
+            raise ValidationError({"archive": "Choisissez une archive de cours (.zip)."})
+        counts = import_course(course, uploaded, request.user)
+        log_action(request, AuditAction.CREATE, target=course, details={"action": "import de cours", **counts})
+        return Response(counts, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"], url_path="copy-from")
+    def copy_from(self, request, pk=None):
+        """Copie dans ce cours le contenu d'un autre cours (par exemple d'une autre classe du même niveau)."""
+        course = self.get_object()
+        if not can_edit(request.user, course):
+            raise PermissionDenied("Seul l'enseignant responsable ou la direction modifie ce cours.")
+        source_id = str(request.data.get("source", ""))
+        source = visible_courses(request.user).filter(pk=source_id).first() if source_id.isdigit() else None
+        if source is None or source.pk == course.pk or not can_edit(request.user, source):
+            raise ValidationError({"source": "Choisissez un autre de vos cours."})
+        archive = ContentFile(export_course(source), name="copie.zip")
+        counts = import_course(course, archive, request.user)
+        log_action(
+            request,
+            AuditAction.CREATE,
+            target=course,
+            details={"action": f"copie du cours n° {source.pk}", **counts},
+        )
+        return Response(counts, status=status.HTTP_201_CREATED)
 
 
 class SectionViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
