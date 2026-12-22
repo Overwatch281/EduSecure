@@ -251,6 +251,25 @@ class CalendarView(APIView):
                     "done": None,
                 }
             )
+        from .visio import visible_sessions
+
+        for v in visible_sessions(user).filter(starts_at__range=(lo, hi)):
+            course = v.course
+            events.append(
+                {
+                    "kind": "visio",
+                    "title": v.title,
+                    "at": v.starts_at,
+                    "all_day": False,
+                    "label": "Classe virtuelle",
+                    "course": course.title,
+                    "class_name": course.school_class.name,
+                    "link": f"/cours/{course.id}/visio",
+                    "done": None,
+                    "missed": False,
+                    "who": _who(user, [s for s in students if s.school_class_id == course.school_class_id]),
+                }
+            )
         evaluations = Evaluation.objects.filter(date__range=(start, end)).select_related("subject", "school_class")
         if not is_staff(user):
             evaluations = evaluations.filter(school_class__in=visible_classes(user))

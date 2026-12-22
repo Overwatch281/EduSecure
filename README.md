@@ -91,6 +91,10 @@ avec une attention particulière à la sécurité et à la protection des donné
   badges, sans aucune donnée d'élève. Import tout-ou-rien, fichiers revérifiés, liens http(s) seulement, taille
   plafonnée (`COURSE_IMPORT_MAX_SIZE_MB`, 50 par défaut) ; devoirs et quiz importés masqués. Copie directe d'un
   cours vers un autre (autre classe du même niveau).
+- Classes virtuelles : séances planifiées par cours avec un lien de visioconférence (salle Jitsi Meet créée
+  automatiquement, ou lien BigBlueButton, Teams, Zoom, Meet… en https). Élèves et parents prévenus, séances dans le
+  calendrier. Les élèves rejoignent de 15 minutes avant le début jusqu'à la fin ; chaque connexion est notée
+  (présences visibles par l'enseignant) et le lien n'est donné qu'à ce moment. Lien d'enregistrement facultatif.
 
 ## Lancer le projet en local
 
