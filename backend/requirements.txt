@@ -6,3 +6,6 @@ psycopg[binary]>=3.3
 dj-database-url>=3.2
 django-cors-headers>=4.9
 gunicorn>=23.0
+pyotp>=2.9
+segno>=1.6
+cryptography>=46

@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { apiGet, getMe, type Page } from "@/lib/api";
 import { ROLE_LABELS, isStaff, type Role } from "@/lib/session";
 
-import { createUser, resetPassword, setUserActive } from "../actions";
+import { createUser, resetPassword, resetTwoFactor, setUserActive, unlockUser } from "../actions";
 
 type User = {
   id: number;
@@ -14,6 +14,8 @@ type User = {
   email: string;
   role: Role;
   is_active: boolean;
+  is_locked: boolean;
+  totp_enabled: boolean;
   last_login: string | null;
 };
 
@@ -89,6 +91,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
             <th>Rôle</th>
             <th>Dernière connexion</th>
             <th>Statut</th>
+            <th>Sécurité</th>
             <th>Nouveau mot de passe</th>
           </tr>
         </thead>
@@ -117,6 +120,27 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
                     <span className={u.is_active ? "success" : "error"}>{u.is_active ? "Actif" : "Inactif"}</span>
                   </ActionForm>
                 )}
+              </td>
+              <td>
+                {u.is_locked && (
+                  <ActionForm action={unlockUser} submitLabel="Déverrouiller" className="inline-form">
+                    <input type="hidden" name="id" value={u.id} />
+                    <span className="error">Verrouillé</span>
+                  </ActionForm>
+                )}
+                {u.totp_enabled && u.id !== me.id && (
+                  <ActionForm
+                    action={resetTwoFactor}
+                    submitLabel="Retirer la 2FA"
+                    confirmLabel="Confirmer"
+                    className="inline-form"
+                  >
+                    <input type="hidden" name="id" value={u.id} />
+                    <span className="success">2FA</span>
+                  </ActionForm>
+                )}
+                {u.totp_enabled && u.id === me.id && <span className="success">2FA</span>}
+                {!u.is_locked && !u.totp_enabled && <span className="muted">—</span>}
               </td>
               <td>
                 <ActionForm action={resetPassword} submitLabel="Changer" className="inline-form">

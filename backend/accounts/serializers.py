@@ -19,9 +19,11 @@ class UserSerializer(serializers.ModelSerializer):
             "role",
             "is_active",
             "last_login",
+            "is_locked",
+            "totp_enabled",
             "password",
         ]
-        read_only_fields = ["id", "last_login"]
+        read_only_fields = ["id", "last_login", "is_locked", "totp_enabled"]
 
     def validate(self, attrs):
         password = attrs.get("password")
@@ -59,7 +61,7 @@ class UserSerializer(serializers.ModelSerializer):
 class MeSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "username", "first_name", "last_name", "email", "phone", "role"]
+        fields = ["id", "username", "first_name", "last_name", "email", "phone", "role", "totp_enabled"]
         read_only_fields = fields
 
 
@@ -74,4 +76,12 @@ class ChangePasswordSerializer(serializers.Serializer):
 
     def validate_new_password(self, value):
         validate_password(value, user=self.context["request"].user)
+        return value
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    new_password = serializers.CharField(write_only=True)
+
+    def validate_new_password(self, value):
+        validate_password(value, user=self.context["user"])
         return value

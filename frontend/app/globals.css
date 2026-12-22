@@ -84,3 +84,6 @@ textarea { padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px;
 .notifications li.unread { border-left: 4px solid var(--primary, #2563eb); }
 .notifications li.read { opacity: 0.75; }
 .cards + .admin-section { margin-top: 2rem; }
+.two-factor img { background: #fff; padding: 0.5rem; border: 1px solid var(--border); border-radius: 8px; }
+.two-factor code { font-size: 1.05rem; letter-spacing: 0.05em; }
+.login .card { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 0.9rem; }

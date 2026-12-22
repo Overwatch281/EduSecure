@@ -50,6 +50,11 @@ avec une attention particulière à la sécurité et à la protection des donné
   classe ; un enseignant écrit seulement à ses classes. Chaque annonce notifie ses destinataires.
 - Tableau de bord selon le rôle : indicateurs et alertes de sécurité pour la direction, cours du jour et
   notes à compléter pour l'enseignant, prochain cours, dernières notes et absences pour chaque enfant.
+- Sécurité des comptes : connexion par identifiant, e-mail ou matricule ; verrouillage 15 minutes après
+  5 échecs (déverrouillage possible par la direction) ; double authentification par application (TOTP,
+  secret chiffré en base, code à usage unique) ; mot de passe oublié par lien e-mail valable 1 heure ;
+  « déconnecter tous les appareils » avec révocation immédiate des jetons ; historique des connexions ;
+  alerte en cas de connexion depuis une nouvelle adresse ; déconnexion après 15 minutes d'inactivité.
 - Interface web : connexion, tableau de bord, élèves et bulletins, classes, notes, absences, journal d'audit.
 - Saisie dans l'interface : la direction ajoute des élèves et justifie les absences ; un enseignant crée
   ses évaluations, remplit la feuille de notes de la classe et signale les absences et retards.
@@ -84,6 +89,19 @@ npm run dev
 Sous Windows, évitez de placer le projet dans un dossier synchronisé par OneDrive : la création de
 l'environnement Python peut y échouer et le serveur de développement peut s'arrêter. Si besoin, lancez
 `python manage.py runserver --noreload`.
+
+## Réglages de sécurité (variables d'environnement)
+
+| Variable | Rôle | Par défaut |
+| --- | --- | --- |
+| `LOCKOUT_THRESHOLD` / `LOCKOUT_MINUTES` | Échecs avant verrouillage, durée du verrouillage | 5 / 15 |
+| `LOGIN_THROTTLE_RATE` | Tentatives de connexion par adresse IP | 10/min |
+| `FIELD_ENCRYPTION_KEY` | Clé Fernet des secrets 2FA. À définir en production : sans elle, la clé dérive de `DJANGO_SECRET_KEY`, et changer cette dernière oblige chacun à réactiver la 2FA. Générer avec `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` | dérivée |
+| `FRONTEND_URL` | Adresse du site dans les e-mails de réinitialisation | http://localhost:3000 |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Envoi des e-mails (SMTP). En développement, les e-mails s'affichent dans la console du backend. | console |
+| `IDLE_LOGOUT_MINUTES` (frontend) | Déconnexion après inactivité | 15 |
+
+Les comptes de démonstration ont une adresse fictive `<identifiant>@demo.edusecure.test` pour essayer « mot de passe oublié ».
 
 ## Organisation du code
 

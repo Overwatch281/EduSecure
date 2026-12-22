@@ -86,7 +86,7 @@ export default async function DashboardPage() {
           <>
             <Stat value={d.classes_count} label="classe(s)" href="/classes" />
             <Stat value={d.evaluations_count ?? 0} label="évaluation(s)" href="/evaluations" />
-            <Stat value={d.absences_today ?? 0} label="absence(s) saisie(s) aujourd'hui" href="/absences" />
+            <Stat value={d.absences_today ?? 0} label="absence(s) ou retard(s) saisi(s) aujourd'hui" href="/absences" />
           </>
         )}
       </div>
