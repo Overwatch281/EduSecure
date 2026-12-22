@@ -1,4 +1,4 @@
-import { ExternalLink, FileText, Link2, NotebookText } from "lucide-react";
+import { ExternalLink, FolderOpen, FileText, Link2, NotebookText } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -43,11 +43,24 @@ function ResourceLink({ courseId, r }: { courseId: number; r: Resource }) {
   return <Link href={`/cours/${courseId}/page/${r.id}`}>{r.title}</Link>;
 }
 
-function Move({ id, action, label }: { id: number; action: typeof moveSection; label: string }) {
+function Move({
+  id,
+  action,
+  label,
+  first,
+  last,
+}: {
+  id: number;
+  action: typeof moveSection;
+  label: string;
+  first: boolean;
+  last: boolean;
+}) {
   return (
     <>
       <ActionForm
         action={action}
+        disabled={first}
         submitLabel="↑"
         submitAriaLabel={`Monter « ${label} »`}
         className="inline-form icon-form"
@@ -57,6 +70,7 @@ function Move({ id, action, label }: { id: number; action: typeof moveSection; l
       </ActionForm>
       <ActionForm
         action={action}
+        disabled={last}
         submitLabel="↓"
         submitAriaLabel={`Descendre « ${label} »`}
         className="inline-form icon-form"
@@ -114,6 +128,12 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
         <p className="notice">Ce cours est un brouillon : les élèves et les parents ne le voient pas encore.</p>
       )}
       {course.progress && <ProgressBar progress={course.progress} label="Ma progression dans ce cours" />}
+      {course.children_progress?.map((child) => (
+        <div key={child.name} className="child-progress">
+          <span>Progression de {child.name}</span>
+          <ProgressBar progress={child} label={`Progression de ${child.name}`} />
+        </div>
+      ))}
       {course.summary && <p className="course-summary">{course.summary}</p>}
 
       {edit && (
@@ -147,13 +167,21 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
         >
           <header>
             <h2 id={`s-${s.id}`}>
-              <span className="section-number">{index + 1}</span>
+              <span className="section-number" aria-hidden="true">
+                <FolderOpen size={16} />
+              </span>
               {s.title}
               {!s.is_visible && <span className="pill pill-warning">Masqué</span>}
             </h2>
             {edit && (
               <div className="row-actions">
-                <Move id={s.id} action={moveSection} label={s.title} />
+                <Move
+                  id={s.id}
+                  action={moveSection}
+                  label={s.title}
+                  first={index === 0}
+                  last={index === course.sections.length - 1}
+                />
                 <ActionForm
                   action={setSectionVisible}
                   submitLabel={s.is_visible ? "Masquer" : "Afficher"}
@@ -179,7 +207,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             <p className="muted">Aucune ressource dans ce chapitre.</p>
           ) : (
             <ul className="resources">
-              {s.resources.map((r) => {
+              {s.resources.map((r, rIndex) => {
                 const Icon = ICONS[r.kind];
                 return (
                   <li key={r.id} className={r.is_visible ? undefined : "is-hidden"}>
@@ -207,7 +235,13 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
                     )}
                     {edit && (
                       <div className="row-actions">
-                        <Move id={r.id} action={moveResource} label={r.title} />
+                        <Move
+                          id={r.id}
+                          action={moveResource}
+                          label={r.title}
+                          first={rIndex === 0}
+                          last={rIndex === s.resources.length - 1}
+                        />
                         <ActionForm
                           action={setResourceVisible}
                           submitLabel={r.is_visible ? "Masquer" : "Afficher"}

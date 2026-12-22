@@ -261,3 +261,38 @@ class CourseTests(APITestCase):
         self.as_(self.eleve).post(f"/api/course-resources/{a.id}/complete/", {"done": False}, format="json")
         self.assertFalse(Completion.objects.exists())
         self.assertEqual(self.as_(self.parent).post(f"/api/course-resources/{a.id}/complete/").status_code, 403)
+
+    # --- Corrections après test ---
+
+    def test_renamed_file_message_and_audit(self):
+        _, section = self.make_course()
+        r = self.as_(self.prof_user).post(
+            "/api/course-resources/",
+            {"section": section.id, "kind": "FILE", "title": "X", "file": SimpleUploadedFile("faux.pdf", b"bonjour")},
+            format="multipart",
+        )
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("ne correspond pas à un vrai fichier .pdf", str(r.data["file"]))
+        entry = AuditLog.objects.get(action=AuditAction.UPLOAD_REJECTED)
+        self.assertEqual(entry.details["fichier"], "faux.pdf")
+
+    def test_parent_sees_child_progress(self):
+        course, section = self.make_course()
+        a = Resource.objects.create(section=section, kind="PAGE", title="A", body="x")
+        Resource.objects.create(section=section, kind="PAGE", title="B", body="x")
+        Completion.objects.create(resource=a, student=self.alice)
+        data = self.as_(self.parent).get(f"/api/courses/{course.id}/").data
+        self.assertEqual(data["children_progress"], [{"name": "Alice", "done": 1, "total": 2, "percent": 50}])
+        self.assertIsNone(self.as_(self.eleve).get(f"/api/courses/{course.id}/").data["children_progress"])
+
+    def test_move_is_logged_and_hidden_resource_notification_withdrawn(self):
+        course, section = self.make_course()
+        r = self.as_(self.prof_user).post(
+            "/api/course-resources/", {"section": section.id, "kind": "PAGE", "title": "Wiki", "body": "x"}
+        )
+        rid = r.data["id"]
+        self.assertTrue(Notification.objects.filter(recipient=self.eleve, title="Nouveau contenu : Wiki").exists())
+        self.as_(self.prof_user).post(f"/api/course-resources/{rid}/move/", {"direction": "down"})
+        self.assertTrue(AuditLog.objects.filter(action=AuditAction.UPDATE, details__action="déplacement").exists())
+        self.as_(self.prof_user).patch(f"/api/course-resources/{rid}/", {"is_visible": False}, format="json")
+        self.assertFalse(Notification.objects.filter(title="Nouveau contenu : Wiki").exists())

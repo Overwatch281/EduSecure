@@ -3,6 +3,7 @@ from urllib.parse import urlparse
 from django.conf import settings
 from rest_framework import serializers
 
+from accounts.models import Role
 from documents.validation import COURSE_TYPES, validate_upload
 
 from .access import can_edit, sees_hidden, student_of
@@ -23,6 +24,7 @@ class CourseSerializer(serializers.ModelSerializer):
     teacher_name = serializers.SerializerMethodField()
     can_edit = serializers.SerializerMethodField()
     progress = serializers.SerializerMethodField()
+    children_progress = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
@@ -39,6 +41,7 @@ class CourseSerializer(serializers.ModelSerializer):
             "is_published",
             "can_edit",
             "progress",
+            "children_progress",
             "updated_at",
         ]
 
@@ -51,6 +54,14 @@ class CourseSerializer(serializers.ModelSerializer):
     def get_progress(self, obj):
         student = student_of(self.context["request"].user)
         return course_progress(obj, student) if student else None
+
+    def get_children_progress(self, obj):
+        """Pour un parent : la progression de chacun de ses enfants dans ce cours."""
+        user = self.context["request"].user
+        if user.role != Role.PARENT:
+            return None
+        children = obj.school_class.students.filter(parents=user, is_active=True).order_by("first_name")
+        return [{"name": child.first_name, **course_progress(obj, child)} for child in children]
 
     def validate(self, attrs):
         if self.instance is not None:

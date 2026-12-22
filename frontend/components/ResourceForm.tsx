@@ -21,7 +21,7 @@ export function ResourceForm({
       <input type="hidden" name="section" value={section} />
       <label>
         Type
-        <select name="kind" value={kind} onChange={(e) => setKind(e.target.value)}>
+        <select name="kind" aria-label="Type de ressource" value={kind} onChange={(e) => setKind(e.target.value)}>
           <option value="FILE">Fichier (PDF, Word, PowerPoint, vidéo…)</option>
           <option value="LINK">Lien (site, vidéo en ligne)</option>
           <option value="PAGE">Page de texte</option>

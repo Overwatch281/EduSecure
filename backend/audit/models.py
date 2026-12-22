@@ -22,6 +22,7 @@ class AuditAction(models.TextChoices):
     SESSIONS_REVOKED = "SESSIONS_REVOKED", "Déconnexion de tous les appareils"
     BACKUP_CREATED = "BACKUP_CREATED", "Sauvegarde créée"
     BACKUP_RESTORED = "BACKUP_RESTORED", "Sauvegarde restaurée"
+    UPLOAD_REJECTED = "UPLOAD_REJECTED", "Fichier refusé"
 
 
 class ImmutableAuditError(Exception):
