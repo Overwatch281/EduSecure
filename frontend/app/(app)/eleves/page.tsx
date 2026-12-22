@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { apiGet, type Page } from "@/lib/api";
+import { apiGet, getMe, type Page } from "@/lib/api";
+import { isStaff } from "@/lib/session";
 
 type Student = {
   id: number;
@@ -15,11 +16,18 @@ type Student = {
 export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
   const query = q ? `?search=${encodeURIComponent(q)}` : "";
-  const data = await apiGet<Page<Student>>(`students/${query}`);
+  const [me, data] = await Promise.all([getMe(), apiGet<Page<Student>>(`students/${query}`)]);
 
   return (
     <>
-      <h1>Élèves</h1>
+      <div className="toolbar">
+        <h1>Élèves</h1>
+        {isStaff(me.role) && (
+          <Link className="button" href="/eleves/nouveau">
+            Ajouter un élève
+          </Link>
+        )}
+      </div>
       <form className="search">
         <input name="q" defaultValue={q} placeholder="Nom, prénom ou matricule" aria-label="Rechercher un élève" />
         <button type="submit">Rechercher</button>

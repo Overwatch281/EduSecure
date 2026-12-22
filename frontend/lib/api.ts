@@ -38,3 +38,66 @@ export async function apiGet<T>(path: string): Promise<T> {
 export function getMe() {
   return apiGet<Me>("auth/me/");
 }
+
+export type ActionState = { ok?: boolean; error?: string; message?: string };
+
+const FIELD_LABELS: Record<string, string> = {
+  registration_number: "Matricule",
+  first_name: "Prénom",
+  last_name: "Nom",
+  birth_date: "Date de naissance",
+  sex: "Sexe",
+  school_class: "Classe",
+  student: "Élève",
+  date: "Date",
+  subject: "Matière",
+  title: "Intitulé",
+  score: "Note",
+  evaluation: "Évaluation",
+  is_justified: "Justification",
+  reason: "Motif",
+  coefficient: "Coefficient",
+  max_score: "Barème",
+  term: "Trimestre",
+};
+
+/** Transforme une erreur de validation DRF en une phrase lisible. */
+function formatErrors(data: unknown): string {
+  if (!data || typeof data !== "object") return "La demande a été refusée.";
+  const parts: string[] = [];
+  for (const [field, value] of Object.entries(data as Record<string, unknown>)) {
+    const text = Array.isArray(value) ? value.join(" ") : String(value);
+    parts.push(field === "detail" || field === "non_field_errors" ? text : `${FIELD_LABELS[field] ?? field} : ${text}`);
+  }
+  return parts.join(" ") || "La demande a été refusée.";
+}
+
+/** Écriture vers l'API Django depuis une Server Action, avec le jeton de la session. */
+export async function apiSend(
+  method: "POST" | "PATCH",
+  path: string,
+  body: Record<string, unknown>,
+): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; error: string }> {
+  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+  if (!token) redirect("/login");
+  const response = await fetch(`${BACKEND_URL}/api/${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  }).catch(() => null);
+  if (!response) return { ok: false, error: "Le serveur est injoignable." };
+  if (response.status === 401) redirect("/login");
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (response.status === 403) return { ok: false, error: "Vous n'avez pas le droit de faire cette action." };
+    return { ok: false, error: formatErrors(data) };
+  }
+  return { ok: true, data };
+}
+
+/** Lit un champ texte d'un formulaire, ou null s'il est vide. */
+export function field(form: FormData, name: string): string | null {
+  const value = form.get(name);
+  return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
+}
