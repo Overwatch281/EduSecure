@@ -43,7 +43,8 @@ def contact_label(user) -> str:
     if user.role == Role.PARENT:
         children = ", ".join(f"{c.first_name} {c.last_name}" for c in user.children.all()[:3])
         if children:
-            detail = f"Parent de {children}"
+            elided = children[:1].lower() in "aeiouyhâéèêîôû"
+            detail = f"Parent d'{children}" if elided else f"Parent de {children}"
     elif user.role == Role.STUDENT and getattr(user, "student_profile", None) and user.student_profile.school_class:
         detail = f"Élève · {user.student_profile.school_class.name}"
     return f"{display_name(user)} · {detail}"

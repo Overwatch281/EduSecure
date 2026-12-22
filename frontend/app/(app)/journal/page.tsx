@@ -46,6 +46,8 @@ const ACTIONS = [
 
 const CHANGED_FIELDS: Record<string, string> = {
   is_visible: "visibilité",
+  is_pinned: "épinglée",
+  is_locked: "fermée",
   is_published: "publication",
   is_active: "compte actif",
   title: "titre",
