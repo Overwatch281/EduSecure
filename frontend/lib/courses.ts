@@ -208,3 +208,7 @@ export type Discussion = {
 };
 
 export type DiscussionDetail = Discussion & { posts: Post[]; can_moderate: boolean; can_reply: boolean };
+/** « 1 pt », « 2 pts », « 1,5 pt » : pluriel français (à partir de 2). */
+export function plural(value: number, unit: string): string {
+  return `${value.toLocaleString("fr-FR")} ${unit}${value >= 2 ? "s" : ""}`;
+}

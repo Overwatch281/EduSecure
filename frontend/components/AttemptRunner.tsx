@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
 import type { ActionState } from "@/lib/api";
-import type { Attempt } from "@/lib/courses";
+import { plural, type Attempt } from "@/lib/courses";
 
 type Answers = Record<string, number[] | string>;
 type Action = (state: ActionState, form: FormData) => Promise<ActionState>;
@@ -110,7 +110,7 @@ export function AttemptRunner({ attempt, autosave, submit }: { attempt: Attempt;
               <span className="question-number">Question {q.number}</span>
               <span className="muted">
                 {" "}
-                · {Number(q.points).toLocaleString("fr-FR")} pt{Number(q.points) > 1 ? "s" : ""}
+                · {plural(Number(q.points), "pt")}
                 {q.kind === "MULTIPLE" && " · plusieurs réponses possibles"}
               </span>
             </legend>
