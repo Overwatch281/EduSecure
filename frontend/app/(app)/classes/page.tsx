@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { apiGet, type Page } from "@/lib/api";
 
 type SchoolClass = {
@@ -30,7 +32,9 @@ export default async function ClassesPage() {
           <tbody>
             {data.results.map((c) => (
               <tr key={c.id}>
-                <td>{c.name}</td>
+                <td>
+                  <Link href={`/eleves?classe=${c.id}`}>{c.name}</Link>
+                </td>
                 <td>{c.level}</td>
                 <td>{c.school_year_label}</td>
                 <td>{c.program_name ?? "—"}</td>

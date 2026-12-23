@@ -14,9 +14,17 @@ type Student = {
   is_active: boolean;
 };
 
-export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q = "" } = await searchParams;
-  const query = q ? `?search=${encodeURIComponent(q)}` : "";
+export default async function StudentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; classe?: string }>;
+}) {
+  const { q = "", classe = "" } = await searchParams;
+  const classId = /^\d+$/.test(classe) ? classe : "";
+  const params = new URLSearchParams();
+  if (q) params.set("search", q);
+  if (classId) params.set("school_class", classId);
+  const query = params.size ? `?${params}` : "";
   const [me, data] = await Promise.all([getMe(), apiGet<Page<Student>>(`students/${query}`)]);
 
   return (
@@ -35,10 +43,19 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         )}
       </div>
       <form className="search">
+        {classId && <input type="hidden" name="classe" value={classId} />}
         <input name="q" defaultValue={q} placeholder="Nom, prénom ou matricule" aria-label="Rechercher un élève" />
         <button type="submit">Rechercher</button>
       </form>
-      <p className="muted">{data.count} élève(s)</p>
+      <p className="muted">
+        {data.count} élève(s)
+        {classId && (
+          <>
+            {" "}
+            dans la classe {data.results[0]?.class_name ?? "choisie"} · <Link href="/eleves">Toutes les classes</Link>
+          </>
+        )}
+      </p>
       <div className="table-wrap">
         <table>
           <thead>

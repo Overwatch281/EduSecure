@@ -8,6 +8,9 @@ export type PaletteLink = { href: string; label: string; icon: LucideIcon };
 type Result = { title: string; detail?: string; href: string };
 type Group = { key: string; label: string; items: Result[] };
 
+/** Événement qui ouvre la recherche depuis un autre bouton (loupe de la barre mobile). */
+export const OPEN_EVENT = "edusecure:search";
+
 const fold = (s: string) =>
   s
     .normalize("NFD")
@@ -43,7 +46,11 @@ export function CommandPalette({ links, onNavigate }: { links: PaletteLink[]; on
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener(OPEN_EVENT, open);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_EVENT, open);
+    };
   }, [open]);
 
   // Recherche côté serveur, avec un petit délai pour ne pas lancer une requête à chaque touche.

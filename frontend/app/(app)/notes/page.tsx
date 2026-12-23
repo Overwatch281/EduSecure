@@ -1,4 +1,4 @@
-import { apiGet, type Page } from "@/lib/api";
+import { apiGet, getMe, type Page } from "@/lib/api";
 import { gradeTone } from "@/lib/courses";
 
 type Grade = {
@@ -22,7 +22,9 @@ const TERMS = [
 export default async function GradesPage({ searchParams }: { searchParams: Promise<{ term?: string }> }) {
   const { term = "1" } = await searchParams;
   const safeTerm = TERMS.some((t) => t.value === term) ? term : "1";
-  const data = await apiGet<Page<Grade>>(`grades/?term=${safeTerm}`);
+  const [me, data] = await Promise.all([getMe(), apiGet<Page<Grade>>(`grades/?term=${safeTerm}`)]);
+  // Un élève ne voit que ses propres notes : la colonne « Élève » répéterait son nom.
+  const showStudent = me.role !== "STUDENT";
 
   return (
     <>
@@ -43,7 +45,7 @@ export default async function GradesPage({ searchParams }: { searchParams: Promi
           <thead>
             <tr>
               <th>Date</th>
-              <th>Élève</th>
+              {showStudent && <th>Élève</th>}
               <th>Matière</th>
               <th>Évaluation</th>
               <th>Note</th>
@@ -56,9 +58,11 @@ export default async function GradesPage({ searchParams }: { searchParams: Promi
                 <td className="nowrap" data-label="Date">
                   {new Date(g.date).toLocaleDateString("fr-FR")}
                 </td>
-                <td className="nowrap g-student" data-label="Élève">
-                  {g.student_name}
-                </td>
+                {showStudent && (
+                  <td className="nowrap g-student" data-label="Élève">
+                    {g.student_name}
+                  </td>
+                )}
                 <td data-label="Matière">{g.subject_name}</td>
                 <td className="g-eval" data-label="Évaluation">
                   {g.evaluation_title}

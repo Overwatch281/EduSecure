@@ -994,3 +994,4 @@ img.avatar { object-fit: cover; padding: 0; }
 .import-errors { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.35rem; color: var(--text); }
 .import-errors .kind-tag { margin-right: 0.35rem; }
 .kind-tag.is-new { background: var(--success-soft); color: var(--success); }
+.topbar-actions { display: flex; gap: 0.5rem; align-items: center; }
