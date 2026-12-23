@@ -211,7 +211,8 @@ class PaymentViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, viewset
                 "registration_number": student.registration_number,
                 "class_name": student.school_class.name if student.school_class_id else "",
                 "invoice_amount": amount_str(invoice.amount),
-                "balance": amount_str(payment.balance_after if payment.balance_after is not None else invoice.balance),
+                # Reçus émis avant l'enregistrement du reste à payer : on ne l'affiche pas plutôt que de le recalculer.
+                "balance": amount_str(payment.balance_after) if payment.balance_after is not None else None,
                 "received_by": _name(payment.created_by) if payment.method != Payment.Method.ONLINE else "",
                 "provider_reference": payment.provider_reference,
                 "reference": str(payment.reference),

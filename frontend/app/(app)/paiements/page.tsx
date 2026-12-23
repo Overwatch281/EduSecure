@@ -297,11 +297,8 @@ export default async function PaymentsPage({
                 <thead>
                   <tr>
                     <th>Élève</th>
-                    <th>Classe</th>
                     <th>Frais</th>
-                    <th>Échéance</th>
-                    <th>Montant</th>
-                    <th>Reste</th>
+                    <th>Reste à payer</th>
                     <th>État</th>
                     <th>
                       <span className="sr-only">Actions</span>
@@ -313,20 +310,18 @@ export default async function PaymentsPage({
                     <tr key={i.id}>
                       <td className="ct-title" data-label="Élève">
                         {i.student_name}
-                        <span className="muted small-id">{i.registration_number}</span>
+                        <span className="muted small-id">
+                          {i.registration_number}
+                          {i.class_name ? ` · ${i.class_name}` : ""}
+                        </span>
                       </td>
-                      <td data-label="Classe">{i.class_name ?? "—"}</td>
                       <td className="invoice-fee" data-label="Frais">
                         {i.label}
+                        <span className="muted small-id">échéance {dayFr(i.due_date)}</span>
                       </td>
-                      <td className="nowrap" data-label="Échéance">
-                        {dayFr(i.due_date)}
-                      </td>
-                      <td className="nowrap" data-label="Montant">
-                        {money(i.amount, cur)}
-                      </td>
-                      <td className="nowrap" data-label="Reste">
+                      <td className="nowrap" data-label="Reste à payer">
                         <strong>{money(i.balance, cur)}</strong>
+                        <span className="muted small-id">sur {money(i.amount, cur)}</span>
                       </td>
                       <td data-label="État">
                         <span className={`status-chip ${INVOICE_STATUS[i.status].chip}`}>

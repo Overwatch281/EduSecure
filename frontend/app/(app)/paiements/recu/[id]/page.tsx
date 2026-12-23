@@ -11,7 +11,7 @@ type Receipt = PaymentItem & {
   registration_number: string;
   class_name: string;
   invoice_amount: string;
-  balance: string;
+  balance: string | null;
   currency: string;
   received_by: string;
   provider_reference: string;
@@ -80,8 +80,12 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           )}
           <dt>Montant de la facture</dt>
           <dd>{money(r.invoice_amount, cur)}</dd>
-          <dt>Reste à payer après ce paiement</dt>
-          <dd>{money(r.balance, cur)}</dd>
+          {r.balance !== null && (
+            <>
+              <dt>Reste à payer après ce paiement</dt>
+              <dd>{money(r.balance, cur)}</dd>
+            </>
+          )}
         </dl>
         <p className="receipt-total">
           Montant reçu <strong>{money(r.amount, cur)}</strong>
