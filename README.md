@@ -143,9 +143,28 @@ l'environnement Python peut y échouer et le serveur de développement peut s'ar
 | `PAYMENT_CURRENCY` | Devise des frais scolaires (code ISO 4217) | XOF (franc CFA) |
 | `PAYMENT_PROVIDER` | Prestataire de paiement en ligne. Seul `test` (paiement simulé) existe pour l'instant ; vide = paiement en ligne désactivé | `test` en mode DEBUG, sinon vide |
 | `PAYMENT_ALLOW_TEST` | Autorise le paiement simulé hors mode DEBUG (démonstration uniquement) | 0 |
+| `ANTHROPIC_API_KEY` | Clé de l'API Claude pour l'assistant conversationnel ; vide = assistant masqué | vide |
+| `ASSISTANT_MODEL`, `ASSISTANT_EFFORT` | Modèle Claude et niveau d'effort de l'assistant | claude-opus-5-6 / low |
 | `IDLE_LOGOUT_MINUTES` (frontend) | Déconnexion après inactivité | 15 |
 
 Les comptes de démonstration ont une adresse fictive `<identifiant>@demo.edusecure.test` pour essayer « mot de passe oublié ».
+
+## Assistant conversationnel
+
+Le bouton « Assistant » en bas à droite répond aux questions sur la plateforme (où trouver une information,
+comment faire une démarche) avec l'API Claude d'Anthropic. Pour l'activer, créez une clé sur
+https://platform.claude.com (Settings > API keys), puis définissez la variable d'environnement
+`ANTHROPIC_API_KEY` avant de lancer le backend et redémarrez-le :
+
+- sous Windows, dans PowerShell : `setx ANTHROPIC_API_KEY "sk-ant-..."` (puis ouvrez un nouveau terminal) ;
+- en production : ajoutez `ANTHROPIC_API_KEY=sk-ant-...` à `deploy/.env` (voir docs/DEPLOIEMENT.md).
+
+- L'assistant ne voit que les données que l'utilisateur voit déjà sur son tableau de bord (et ses factures pour
+  une famille) ; il ne peut rien modifier.
+- Les questions et ces données sont envoyées à Anthropic pour produire la réponse ; les conversations ne sont pas
+  enregistrées dans EduSecure. Informez-en les familles (politique de confidentialité).
+- 20 questions par minute et par utilisateur au maximum. Chaque question est facturée par Anthropic selon le modèle
+  choisi (`ASSISTANT_MODEL`).
 
 ## Mise en production
 

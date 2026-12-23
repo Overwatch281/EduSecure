@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/AppShell";
+import { Assistant } from "@/components/Assistant";
 import { IdleLogout } from "@/components/IdleLogout";
 import { ApiError, apiGet, getMe } from "@/lib/api";
 import { ROLE_LABELS } from "@/lib/session";
@@ -17,10 +18,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       if (error instanceof ApiError) return { count: 0 };
       throw error;
     });
-  const [me, unread, unreadMessages] = await Promise.all([
+  const [me, unread, unreadMessages, assistant] = await Promise.all([
     getMe(),
     counter("notifications/unread_count/"),
     counter("conversations/unread_count/"),
+    apiGet<{ enabled: boolean }>("assistant/").catch(() => ({ enabled: false })),
   ]);
   const name = `${me.first_name} ${me.last_name}`.trim() || me.username;
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
@@ -37,6 +39,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     >
       {children}
       <IdleLogout minutes={IDLE_MINUTES} />
+      {assistant.enabled && (
+        <Assistant role={me.role} firstName={me.first_name || me.username} username={me.username} />
+      )}
     </AppShell>
   );
 }
