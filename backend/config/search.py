@@ -71,7 +71,11 @@ class SearchView(APIView):
         )
         if not family:
             classes = visible_classes(user).filter(_match(["name"], words))[:LIMIT]
-            add("classes", "Classes", [{"title": c.name, "detail": "Classe", "href": "/classes"} for c in classes])
+            add(
+                "classes",
+                "Classes",
+                [{"title": c.name, "detail": "Classe", "href": f"/eleves?classe={c.id}"} for c in classes],
+            )
 
         courses = visible_courses(user).filter(_match(["title", "subject__name", "school_class__name"], words))[:LIMIT]
         add(

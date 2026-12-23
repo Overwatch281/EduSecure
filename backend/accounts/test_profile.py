@@ -46,7 +46,7 @@ class ProfileTests(APITestCase):
         r = self.client.patch("/api/auth/me/", {"email": "B@EX.org"}, format="json")
         self.assertEqual(r.status_code, 400)  # déjà utilisée
         self.assertEqual(self.client.put("/api/auth/me/", {}, format="json").status_code, 405)
-        self.assertTrue(AuditLog.objects.filter(details__profil=["phone"]).exists())
+        self.assertTrue(AuditLog.objects.filter(details__profil=["téléphone"]).exists())
 
     def test_avatar_is_reencoded(self):
         self.assertFalse(self.client.get("/api/auth/me/").data["has_avatar"])

@@ -135,6 +135,9 @@ class LogoutView(APIView):
         return Response(status=status.HTTP_205_RESET_CONTENT)
 
 
+PROFILE_LABELS = {"email": "e-mail", "phone": "téléphone"}
+
+
 class MeView(generics.RetrieveUpdateAPIView):
     """Mon profil : lecture, et modification de l'e-mail et du téléphone (le nom est géré par l'établissement)."""
 
@@ -149,7 +152,12 @@ class MeView(generics.RetrieveUpdateAPIView):
         serializer.save()
         changed = [f for f, v in before.items() if getattr(self.request.user, f) != v]
         if changed:
-            log_action(self.request, AuditAction.UPDATE, target=self.request.user, details={"profil": changed})
+            log_action(
+                self.request,
+                AuditAction.UPDATE,
+                target=self.request.user,
+                details={"profil": [PROFILE_LABELS.get(f, f) for f in changed]},
+            )
 
 
 AVATAR_MAX_SIZE = 3 * 1024 * 1024

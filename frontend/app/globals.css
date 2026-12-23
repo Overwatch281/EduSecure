@@ -978,3 +978,4 @@ img.avatar { object-fit: cover; padding: 0; }
 .palette-detail { font-size: 0.82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .palette-status { margin: 0; padding: 0 0.55rem; font-size: 0.88rem; color: var(--muted); }
 .palette-status:not(:empty) { padding: 0.75rem 0.55rem; }
+.topbar-actions { display: flex; gap: 0.5rem; align-items: center; }
