@@ -17,9 +17,10 @@ import {
   UserCheck,
   UserX,
   Users,
-  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+
+import { Stat } from "@/components/Stat";
 
 import { apiGet, getMe } from "@/lib/api";
 import { gradeTone } from "@/lib/courses";
@@ -169,48 +170,6 @@ function Averages({ rows }: { rows: { subject: string; average: number; count: n
       </ul>
       <p className="bars-legend">Moyenne sur 20 par matière · le trait marque 10/20.</p>
     </>
-  );
-}
-
-type Tone = "blue" | "teal" | "amber" | "red" | "violet";
-
-// « absence(s) » devient « absence » ou « absences » selon le nombre affiché.
-function plural(label: string, value: number | string) {
-  return label.replaceAll("(s)", typeof value === "number" && value <= 1 ? "" : "s");
-}
-
-function Stat({
-  value,
-  label,
-  href,
-  alert,
-  icon: Icon,
-  tone = "blue",
-}: {
-  value: number | string;
-  label: string;
-  href?: string;
-  alert?: boolean;
-  icon: LucideIcon;
-  tone?: Tone;
-}) {
-  const body = (
-    <>
-      <span className={`stat-icon tone-${alert ? "red" : tone}`} aria-hidden="true">
-        <Icon size={20} />
-      </span>
-      <div>
-        <div className={alert ? "stat stat-alert" : "stat"}>{value}</div>
-        <div className="muted stat-label">{plural(label, value)}</div>
-      </div>
-    </>
-  );
-  return href ? (
-    <Link className="card stat-card" href={href}>
-      {body}
-    </Link>
-  ) : (
-    <div className="card stat-card">{body}</div>
   );
 }
 

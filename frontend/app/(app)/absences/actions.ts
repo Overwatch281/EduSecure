@@ -27,3 +27,12 @@ export async function justifyAbsence(_state: ActionState, form: FormData): Promi
   revalidatePath("/absences");
   return { ok: true, message: "Absence justifiée." };
 }
+
+export async function deleteAbsence(_state: ActionState, form: FormData): Promise<ActionState> {
+  const id = field(form, "id");
+  if (!id || !/^\d+$/.test(id)) return { error: "Absence inconnue." };
+  const result = await apiSend("DELETE", `absences/${id}/`);
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/absences");
+  return { ok: true };
+}

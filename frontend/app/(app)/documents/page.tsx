@@ -1,3 +1,5 @@
+import { Download, Eye, EyeOff, FileImage, FileText, Plus, Trash2 } from "lucide-react";
+
 import { ActionForm } from "@/components/ActionForm";
 import { apiGet, getMe, type Page } from "@/lib/api";
 import { isStaff } from "@/lib/session";
@@ -62,8 +64,10 @@ export default async function DocumentsPage({
       )}
 
       {canUpload && activeStudents.length > 0 && (
-        <>
-          <h2>{family ? "Déposer un justificatif" : "Déposer un document"}</h2>
+        <details className="editor create-panel" open={family && docs.count === 0}>
+          <summary>
+            <Plus size={18} aria-hidden="true" /> {family ? "Déposer un justificatif" : "Déposer un document"}
+          </summary>
           <ActionForm action={uploadDocument} submitLabel="Déposer">
             <label>
               Élève
@@ -100,13 +104,7 @@ export default async function DocumentsPage({
                     ))}
                   </select>
                 </label>
-                <label
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: "0.5rem",
-                  }}
-                >
+                <label className="check">
                   <input type="checkbox" name="visible_to_family" defaultChecked />
                   Visible par la famille
                 </label>
@@ -122,7 +120,7 @@ export default async function DocumentsPage({
               />
             </label>
           </ActionForm>
-        </>
+        </details>
       )}
 
       {activeStudents.length > 1 && (
@@ -139,51 +137,66 @@ export default async function DocumentsPage({
         </form>
       )}
 
-      <p className="muted">{docs.count} {docs.count > 1 ? "documents" : "document"}</p>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Élève</th>
-              <th>Titre</th>
-              <th>Catégorie</th>
-              <th>Fichier</th>
-              {!family && me.role !== "STUDENT" && <th>Famille</th>}
-              <th>Déposé par</th>
-              {staff && <th></th>}
-            </tr>
-          </thead>
-          <tbody>
-            {docs.results.map((d) => (
-              <tr key={d.id}>
-                <td>{new Date(d.created_at).toLocaleDateString("fr-FR")}</td>
-                <td>{d.student_name}</td>
-                <td>{d.title}</td>
-                <td>{d.category_label}</td>
-                <td>
-                  <a href={`/api/documents/${d.id}/download`}>{d.original_name}</a>{" "}
-                  <span className="muted">({formatSize(d.size)})</span>
-                </td>
-                {!family && me.role !== "STUDENT" && <td>{d.visible_to_family ? "Visible" : "Masqué"}</td>}
-                <td>{d.uploaded_by_name ?? "—"}</td>
-                {staff && (
-                  <td>
+      <p className="muted">
+        {docs.count} {docs.count > 1 ? "documents" : "document"}
+      </p>
+      {docs.results.length === 0 ? (
+        <p className="empty">Aucun document pour l&apos;instant.</p>
+      ) : (
+        <ul className="doc-grid">
+          {docs.results.map((d) => {
+            const image = /\.(jpe?g|png)$/i.test(d.original_name);
+            const Icon = image ? FileImage : FileText;
+            return (
+              <li key={d.id} className="card doc-card">
+                <span className={image ? "doc-icon is-image" : "doc-icon is-pdf"} aria-hidden="true">
+                  <Icon size={22} />
+                </span>
+                <div className="doc-body">
+                  <strong className="doc-title">{d.title}</strong>
+                  <span className="doc-meta">
+                    {d.student_name} · {new Date(d.created_at).toLocaleDateString("fr-FR")}
+                    {d.uploaded_by_name && <> · déposé par {d.uploaded_by_name}</>}
+                  </span>
+                  <span className="doc-tags">
+                    <span className="kind-tag">{d.category_label}</span>
+                    {!family && me.role !== "STUDENT" && (
+                      <span className={d.visible_to_family ? "status-chip is-ok" : "status-chip is-muted"}>
+                        {d.visible_to_family ? (
+                          <Eye size={13} aria-hidden="true" />
+                        ) : (
+                          <EyeOff size={13} aria-hidden="true" />
+                        )}
+                        {d.visible_to_family ? "Visible par la famille" : "Masqué à la famille"}
+                      </span>
+                    )}
+                  </span>
+                </div>
+                <div className="doc-actions">
+                  <a className="button secondary" href={`/api/documents/${d.id}/download`} title={d.original_name}>
+                    <Download size={16} aria-hidden="true" />
+                    <span>
+                      Télécharger <span className="muted">({formatSize(d.size)})</span>
+                    </span>
+                    <span className="sr-only"> {d.original_name}</span>
+                  </a>
+                  {staff && (
                     <ActionForm
                       action={deleteDocument}
-                      submitLabel="Supprimer"
-                      confirmLabel="Confirmer la suppression"
-                      className="inline-form"
+                      submitLabel={<Trash2 size={16} aria-hidden="true" />}
+                      submitAriaLabel={`Supprimer « ${d.title} »`}
+                      confirmLabel="Supprimer"
+                      className="inline-form icon-form"
                     >
                       <input type="hidden" name="id" value={d.id} />
                     </ActionForm>
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </>
   );
 }

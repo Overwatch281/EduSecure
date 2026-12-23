@@ -1,27 +1,17 @@
 import Link from "next/link";
 
+import { Plus } from "lucide-react";
+
 import { ActionForm } from "@/components/ActionForm";
 import { apiGet, getMe, type Page } from "@/lib/api";
 import { isStaff } from "@/lib/session";
 
-import { createSlot, deleteSlot } from "./actions";
+import { createSlot } from "./actions";
+import { DAYS, WeekGrid, type Slot } from "./WeekGrid";
 
-type Slot = {
-  id: number;
-  class_name: string;
-  subject_name: string;
-  teacher_name: string | null;
-  weekday: number;
-  start_time: string;
-  end_time: string;
-  room: string;
-};
 type SchoolClass = { id: number; name: string };
 type Subject = { id: number; name: string };
 type Teacher = { id: number; full_name: string };
-
-const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-const hhmm = (t: string) => t.slice(0, 5);
 
 export default async function TimetablePage({
   searchParams,
@@ -50,7 +40,7 @@ export default async function TimetablePage({
     <>
       <h1>Emploi du temps</h1>
 
-      <div className="search">
+      <div className="search timetable-filters">
         {me.role === "TEACHER" && (
           <>
             <Link href="?vue=moi" className={mine ? "button" : undefined} aria-current={mine ? "page" : undefined}>
@@ -79,46 +69,14 @@ export default async function TimetablePage({
       {!slots ? (
         <p className="muted">Aucune classe à afficher.</p>
       ) : (
-        <div className="week" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(7.5rem, 1fr))` }}>
-          {days.map((day, i) => (
-            <div key={day} className="day">
-              <h3>{day}</h3>
-              {byDay[i].length === 0 && <p className="muted">—</p>}
-              {byDay[i].map((s) => (
-                <div key={s.id} className="slot">
-                  <strong>
-                    {hhmm(s.start_time)} – {hhmm(s.end_time)}
-                  </strong>
-                  <div>{s.subject_name}</div>
-                  <div className="muted">
-                    {mine ? s.class_name : (s.teacher_name ?? "Enseignant à définir")}
-                    {s.room && (
-                      <>
-                        {" · "}
-                        <span className="nowrap">{s.room}</span>
-                      </>
-                    )}
-                  </div>
-                  {staff && (
-                    <ActionForm
-                      action={deleteSlot}
-                      submitLabel="Retirer"
-                      confirmLabel="Confirmer"
-                      className="inline-form"
-                    >
-                      <input type="hidden" name="id" value={s.id} />
-                    </ActionForm>
-                  )}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
+        <WeekGrid slots={slots.results} days={days} mine={mine} staff={staff} />
       )}
 
       {staff && subjects && teachers && (
-        <>
-          <h2 style={{ marginTop: "2rem" }}>Ajouter un cours</h2>
+        <details className="editor create-panel timetable-add">
+          <summary>
+            <Plus size={18} aria-hidden="true" /> Ajouter un créneau
+          </summary>
           <ActionForm action={createSlot} submitLabel="Ajouter le créneau">
             <label>
               Classe
@@ -177,7 +135,7 @@ export default async function TimetablePage({
               <input name="room" maxLength={50} placeholder="Salle 12" />
             </label>
           </ActionForm>
-        </>
+        </details>
       )}
     </>
   );
