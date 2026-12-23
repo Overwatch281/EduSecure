@@ -51,7 +51,9 @@ export function ImportForm() {
           </button>
           {canImport && (
             <button type="submit" value="import" disabled={pending}>
-              Importer {total} élève{total > 1 ? "s" : ""}
+              {result.created === 0
+                ? `Mettre à jour ${total} élève${total > 1 ? "s" : ""}`
+                : `Importer ${total} élève${total > 1 ? "s" : ""}`}
             </button>
           )}
           {state.error && (

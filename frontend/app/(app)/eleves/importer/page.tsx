@@ -27,9 +27,14 @@ export default async function ImportStudentsPage() {
           Le fichier est d&apos;abord vérifié sans rien enregistrer. S&apos;il contient une erreur, aucun élève
           n&apos;est importé. 2 000 élèves et 2 Mo au plus.
         </p>
-        <a className="button secondary" href="/modele-import-eleves.csv" download>
-          <Download size={17} aria-hidden="true" /> Télécharger le modèle
-        </a>
+        <div className="toolbar-actions">
+          <a className="button secondary" href="/modele-import-eleves.xlsx" download>
+            <Download size={17} aria-hidden="true" /> Modèle Excel
+          </a>
+          <a className="button secondary" href="/modele-import-eleves.csv" download>
+            <Download size={17} aria-hidden="true" /> Modèle CSV
+          </a>
+        </div>
       </div>
       <ImportForm />
     </>

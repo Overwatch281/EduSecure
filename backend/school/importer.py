@@ -242,7 +242,7 @@ class StudentImportView(APIView):
                         Student.objects.create(**i["values"])
             log_action(
                 request,
-                AuditAction.CREATE,
+                AuditAction.CREATE if created else AuditAction.UPDATE,
                 details={
                     "import_eleves": {
                         "fichier": upload.name[:100],
