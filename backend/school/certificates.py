@@ -9,7 +9,7 @@ import segno
 from django.conf import settings
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -55,7 +55,7 @@ class SchoolCertificateView(APIView):
     def _student(self, request, student_id):
         # Les enseignants ne délivrent pas de certificat : réservé à l'administration et aux familles.
         if request.user.role == Role.TEACHER:
-            raise ValidationError({"detail": "Le certificat est délivré par l'administration ou la famille."})
+            raise PermissionDenied("Le certificat est délivré par l'administration ou la famille.")
         return get_object_or_404(visible_students(request.user), pk=student_id)
 
     def _current(self, student):
@@ -71,10 +71,11 @@ class SchoolCertificateView(APIView):
 
     def get(self, request, student_id):
         student = self._student(request, student_id)
-        cert, _ = self._current(student)
+        cert, cls = self._current(student)
         if not cert:
-            return Response({"detail": "Aucun certificat pour l'année en cours."}, status=404)
-        log_action(request, AuditAction.DOWNLOAD, target=cert, details={"export": "certificat de scolarité"})
+            eligible = student.is_active and cls is not None and cls.school_year.is_current
+            # Pas encore de certificat : on indique s'il peut être délivré, pour l'expliquer avant tout clic.
+            return Response({"code": None, "eligible": eligible})
         return Response(_payload(cert))
 
     def post(self, request, student_id):

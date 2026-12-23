@@ -55,33 +55,52 @@ export default async function SchoolCertificatePage({ params }: { params: Promis
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   });
-  const cert = await apiGet<Certificate>(`students/${id}/school-certificate/`).catch((e) => {
-    if (e instanceof ApiError && e.status === 404) return null;
-    throw e;
-  });
+  const data = await apiGet<Certificate | { code: null; eligible: boolean }>(`students/${id}/school-certificate/`);
+  const cert = data.code ? (data as Certificate) : null;
+  const eligible = !cert && "eligible" in data ? data.eligible : true;
+  const staff = isStaff(me.role);
+  const back = staff ? (
+    <>
+      <Link href="/eleves">Élèves</Link> / <Link href={`/eleves/${id}`}>{student.first_name}</Link>
+    </>
+  ) : (
+    <Link href="/documents">Documents</Link>
+  );
   const name = `${student.first_name} ${student.last_name.toUpperCase()}`;
 
   if (!cert) {
     return (
       <>
-        <p className="breadcrumb">
-          <Link href="/documents">Documents</Link> / Certificat de scolarité
-        </p>
+        <p className="breadcrumb">{back} / Certificat de scolarité</p>
         <h1>Certificat de scolarité</h1>
         <div className="card cert-empty">
           <span className="stat-icon tone-blue" aria-hidden="true">
             <FileBadge size={22} />
           </span>
-          <div>
-            <p>
-              Obtenez immédiatement le certificat de scolarité de <strong>{name}</strong>
-              {student.class_name ? ` (${student.class_name})` : ""} pour l&apos;année en cours. Il porte un QR code qui
-              permet à n&apos;importe qui de vérifier qu&apos;il est authentique.
-            </p>
-            <ActionForm action={issueCertificate} submitLabel="Obtenir le certificat">
-              <input type="hidden" name="student" value={id} />
-            </ActionForm>
-          </div>
+          {!eligible ? (
+            <div>
+              <p>
+                <strong>{name}</strong> n&apos;est inscrit(e) dans aucune classe de l&apos;année scolaire en cours : le
+                certificat ne peut pas encore être délivré.
+              </p>
+              <p className="muted">
+                {staff
+                  ? "Placez l'élève dans une classe de l'année en cours (fiche de l'élève ou inscriptions)."
+                  : "Contactez l'administration de l'établissement."}
+              </p>
+            </div>
+          ) : (
+            <div>
+              <p>
+                Obtenez immédiatement le certificat de scolarité de <strong>{name}</strong>
+                {student.class_name ? ` (${student.class_name})` : ""} pour l&apos;année en cours. Il porte un QR code
+                qui permet à n&apos;importe qui de vérifier qu&apos;il est authentique.
+              </p>
+              <ActionForm action={issueCertificate} submitLabel="Obtenir le certificat">
+                <input type="hidden" name="student" value={id} />
+              </ActionForm>
+            </div>
+          )}
         </div>
       </>
     );
@@ -91,12 +110,10 @@ export default async function SchoolCertificatePage({ params }: { params: Promis
   return (
     <>
       <div className="no-print certificate-tools">
-        <p className="breadcrumb">
-          <Link href="/documents">Documents</Link> / Certificat de scolarité
-        </p>
+        <p className="breadcrumb">{back} / Certificat de scolarité</p>
         <div className="toolbar-actions">
           <PrintButton />
-          {isStaff(me.role) && (
+          {staff && (
             <ActionForm
               action={revokeCertificate}
               submitLabel="Annuler ce certificat"
@@ -136,6 +153,9 @@ export default async function SchoolCertificatePage({ params }: { params: Promis
             </p>
             <p className="muted">{s.head_title || "Le chef d'établissement"}</p>
             {s.head_name && <p>{s.head_name}</p>}
+            <div className="school-cert-sign" aria-hidden="true">
+              Cachet et signature
+            </div>
           </div>
           <div className="certificate-verify">
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -43,7 +43,8 @@ class SchoolCertificateTests(APITestCase):
 
     def test_parent_gets_one_certificate_per_year(self):
         self.client.force_authenticate(self.parent)
-        self.assertEqual(self.client.get(self.url(self.alice)).status_code, 404)
+        self.assertEqual(self.client.get(self.url(self.alice)).data, {"code": None, "eligible": True})
+        self.assertFalse(self.client.get(self.url(self.bob)).data["eligible"])
         r = self.client.post(self.url(self.alice))
         self.assertEqual(r.status_code, 201, r.content)
         self.assertEqual((r.data["student_name"], r.data["class_name"]), ("Alice KONE", "6e A"))
@@ -75,7 +76,7 @@ class SchoolCertificateTests(APITestCase):
         self.client.force_authenticate(self.other_parent)
         self.assertEqual(self.client.post(self.url(self.alice)).status_code, 404)
         self.client.force_authenticate(self.teacher)
-        self.assertEqual(self.client.post(self.url(self.alice)).status_code, 400)
+        self.assertEqual(self.client.post(self.url(self.alice)).status_code, 403)
         self.client.force_authenticate(self.parent)
         cert = self.client.post(self.url(self.alice)).data
         self.assertEqual(self.client.post(f"/api/school-certificates/{cert['id']}/revoke/").status_code, 403)
