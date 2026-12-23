@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "courses",
     "messaging",
     "finance",
+    "assistant",
 ]
 
 MIDDLEWARE = [
@@ -225,3 +226,8 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": os.environ.get("DJANGO_LOG_LEVEL", "INFO")},
 }
+
+# Assistant conversationnel (API Claude). Sans clé, l'assistant est masqué.
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+ASSISTANT_MODEL = os.environ.get("ASSISTANT_MODEL", "claude-opus-5-6")
+ASSISTANT_EFFORT = os.environ.get("ASSISTANT_EFFORT", "low")
