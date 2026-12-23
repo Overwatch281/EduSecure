@@ -26,6 +26,7 @@ from courses.visio import VirtualSessionViewSet
 from documents.views import DocumentViewSet
 from messaging.views import ConversationViewSet
 from notifications.views import AnnouncementViewSet, NotificationViewSet
+from school.certificates import RevokeSchoolCertificateView, SchoolCertificateView
 from school.importer import StudentImportView
 from school.views import (
     DepartmentViewSet,
@@ -85,6 +86,16 @@ urlpatterns = [
     path("api/dashboard/", DashboardView.as_view(), name="dashboard"),
     path("api/search/", SearchView.as_view(), name="search"),
     path("api/students/import/", StudentImportView.as_view(), name="student-import"),
+    path(
+        "api/students/<int:student_id>/school-certificate/",
+        SchoolCertificateView.as_view(),
+        name="school-certificate",
+    ),
+    path(
+        "api/school-certificates/<int:pk>/revoke/",
+        RevokeSchoolCertificateView.as_view(),
+        name="school-certificate-revoke",
+    ),
     path("api/verify/<uuid:code>/", VerifyCertificateView.as_view(), name="verify-certificate"),
     path("api/calendar/", CalendarView.as_view(), name="calendar"),
     path("api/students/<int:student_id>/report-card/", ReportCardView.as_view(), name="report-card"),

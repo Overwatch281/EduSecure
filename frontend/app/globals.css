@@ -1125,3 +1125,22 @@ img.avatar { object-fit: cover; padding: 0; }
 .row-delete button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
 .inbox-top .muted { white-space: nowrap; flex: none; }
 .inbox-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Certificat de scolarité */
+.cert-empty { display: flex; gap: 1rem; align-items: flex-start; max-width: 46rem; }
+.cert-empty p { margin-top: 0; }
+.cert-empty .stat-icon { position: static; }
+.school-cert { text-align: left; border: 2px solid #1b2a5e; border-radius: 10px; }
+.school-cert-head { text-align: center; border-bottom: 1px solid #d8dde8; padding-bottom: 0.8rem; margin-bottom: 1.2rem; }
+.school-cert-head p { margin: 0.15rem 0; }
+.school-cert h1 { text-align: center; text-transform: uppercase; font-size: 1.7rem; margin-bottom: 0.2rem; }
+.school-cert-year { text-align: center; font-weight: 600; color: #8a6d1c; margin-top: 0; }
+.school-cert-body { margin: 1.5rem 0; line-height: 1.7; }
+.school-cert .certificate-name { text-align: center; }
+.certificate-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.certificate-tools .breadcrumb { margin: 0; }
+.cert-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; margin-bottom: 1.25rem; }
+.cert-strip .stat-icon { position: static; }
+.cert-strip > div:nth-child(2) { flex: 1; min-width: 14rem; }
+.cert-strip h2 { margin: 0 0 0.15rem; font-size: 1.05rem; }
+.cert-strip p { margin: 0; }

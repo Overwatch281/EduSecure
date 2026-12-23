@@ -2,7 +2,7 @@
 
 import segno
 from django.conf import settings
-from django.shortcuts import get_object_or_404
+from django.http import Http404
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -219,11 +219,19 @@ class VerifyCertificateView(APIView):
     throttle_classes = [VerifyThrottle]
 
     def get(self, request, code):
-        obj = get_object_or_404(
-            BadgeAward.objects.select_related("badge__course__school_class", "student"),
-            code=code,
-            badge__is_certificate=True,
+        obj = (
+            BadgeAward.objects.select_related("badge__course__school_class", "student")
+            .filter(code=code, badge__is_certificate=True)
+            .first()
         )
+        if obj is None:
+            # Même QR code et même page publique pour les certificats de scolarité.
+            from school.certificates import verify_school_certificate
+
+            data = verify_school_certificate(code)
+            if data is None:
+                raise Http404
+            return Response(data)
         student = obj.student
         return Response(
             {

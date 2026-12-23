@@ -38,7 +38,12 @@ export default async function ReportCardPage({
       <p>
         <Link href="/eleves">← Élèves</Link>
       </p>
-      <h1>Bulletin de {card.student_name}</h1>
+      <div className="section-head">
+        <h1>Bulletin de {card.student_name}</h1>
+        <Link className="button secondary" href={`/scolarite/${id}`}>
+          Certificat de scolarité
+        </Link>
+      </div>
       <nav className="search" aria-label="Trimestre">
         {["1", "2", "3"].map((t) => (
           <Link

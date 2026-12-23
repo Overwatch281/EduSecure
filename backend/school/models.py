@@ -1,3 +1,5 @@
+import uuid
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -197,3 +199,28 @@ class Enrollment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.student} – {self.school_class}"
+
+
+class SchoolCertificate(models.Model):
+    """Certificat de scolarité : une attestation par élève et par année, vérifiable par son code (QR code)."""
+
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="school_certificates")
+    school_year = models.ForeignKey(SchoolYear, on_delete=models.PROTECT, related_name="+")
+    # Copie au moment de la délivrance : le certificat reste exact même si l'élève change de classe ensuite.
+    class_name = models.CharField("classe", max_length=50)
+    student_name = models.CharField("élève", max_length=201)
+    birth_date = models.DateField("date de naissance")
+    code = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    issued_at = models.DateTimeField(auto_now_add=True)
+    issued_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    revoked_at = models.DateTimeField("annulé le", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "certificat de scolarité"
+        verbose_name_plural = "certificats de scolarité"
+        ordering = ["-issued_at"]
+
+    def __str__(self) -> str:
+        return f"Certificat de scolarité {self.student_name} ({self.school_year})"
