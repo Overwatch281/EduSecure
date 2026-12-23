@@ -295,3 +295,54 @@ class Post(models.Model):
 
     def __str__(self) -> str:
         return f"{self.discussion} – {timezone.localtime(self.created_at):%d/%m/%Y %H:%M}"
+
+
+class Badge(models.Model):
+    """Récompense d'un cours, attribuée automatiquement (cours terminé, moyenne atteinte) ou à la main."""
+
+    class Criterion(models.TextChoices):
+        COMPLETION = "COMPLETION", "Cours terminé (100 %)"
+        AVERAGE = "AVERAGE", "Moyenne du cours atteinte"
+        MANUAL = "MANUAL", "Attribué par l'enseignant"
+
+    class Icon(models.TextChoices):
+        STAR = "star", "Étoile"
+        MEDAL = "medal", "Médaille"
+        TROPHY = "trophy", "Trophée"
+        ROCKET = "rocket", "Fusée"
+        BOOK = "book", "Livre"
+        LIGHTBULB = "lightbulb", "Ampoule"
+
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="badges", verbose_name="cours")
+    name = models.CharField("nom", max_length=100)
+    description = models.CharField("description", max_length=300, blank=True)
+    icon = models.CharField("icône", max_length=20, choices=Icon.choices, default=Icon.STAR)
+    criterion = models.CharField("critère", max_length=20, choices=Criterion.choices, default=Criterion.COMPLETION)
+    threshold = models.DecimalField("moyenne minimale /20", max_digits=4, decimal_places=2, null=True, blank=True)
+    is_certificate = models.BooleanField("donne un certificat", default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "badge"
+        ordering = ["created_at", "id"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class BadgeAward(models.Model):
+    badge = models.ForeignKey(Badge, on_delete=models.CASCADE, related_name="awards")
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="badges", verbose_name="élève")
+    awarded_at = models.DateTimeField("obtenu le", auto_now_add=True)
+    awarded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    code = models.UUIDField("code de vérification", default=uuid.uuid4, unique=True, editable=False)
+
+    class Meta:
+        verbose_name = "badge obtenu"
+        ordering = ["-awarded_at"]
+        constraints = [models.UniqueConstraint(fields=["badge", "student"], name="unique_badge_award")]
+
+    def __str__(self) -> str:
+        return f"{self.badge} – {self.student}"

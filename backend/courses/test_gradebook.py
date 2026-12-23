@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.utils import timezone
@@ -43,6 +43,20 @@ class GradebookTests(Base):
         self.assertEqual(alice["average"], Decimal("15.00"))  # (14 + 16) / 2 sur 20
         self.assertEqual([c["status"] for c in carl["cells"]], ["à corriger", "non fait"])
         self.assertIsNone(carl["average"])
+
+    def test_average_uses_report_card_coefficients(self):
+        ev = Evaluation.objects.create(
+            school_class=self.course.school_class,
+            subject=self.course.subject,
+            title="Quiz 1",
+            date=date.today(),
+            term=1,
+            coefficient=3,
+        )
+        Quiz.objects.filter(pk=self.quiz.pk).update(evaluation=ev)
+        data = self.as_(self.prof_user).get(f"/api/courses/{self.course.id}/gradebook/").data
+        alice = next(r for r in data["rows"] if r["student"] == self.alice.id)
+        self.assertEqual(alice["average"], Decimal("15.50"))  # (14 × 1 + 16 × 3) / 4
 
     def test_gradebook_reserved_to_team(self):
         for user in (self.eleve, self.parent):
@@ -91,6 +105,22 @@ class CalendarTests(Base):
         # Le parent voit les échéances de son enfant.
         r = self.as_(self.parent).get("/api/calendar/", {"start": start, "end": start + timedelta(days=10)})
         self.assertEqual([e["kind"] for e in r.data["events"]], ["devoir"])
+
+    def test_missed_deadline_and_child_name_for_parent(self):
+        Assignment.objects.filter(pk=self.devoir.pk).update(
+            due_at=timezone.now() - timedelta(hours=1), allow_late=False
+        )
+        start = timezone.localdate() - timedelta(days=1)
+        r = self.as_(self.parent).get("/api/calendar/", {"start": start, "end": start + timedelta(days=10)})
+        ev = next(e for e in r.data["events"] if e["kind"] == "devoir")
+        self.assertEqual((ev["done"], ev["who"]), (True, "S1"))
+        r = self.as_(self.eleve2).get("/api/calendar/", {"start": start, "end": start + timedelta(days=10)})
+        ev = next(e for e in r.data["events"] if e["kind"] == "devoir")
+        self.assertEqual((ev["done"], ev["missed"], ev["who"]), (True, False, ""))
+        Submission.objects.filter(student=self.carl).delete()
+        r = self.as_(self.eleve2).get("/api/calendar/", {"start": start, "end": start + timedelta(days=10)})
+        ev = next(e for e in r.data["events"] if e["kind"] == "devoir")
+        self.assertEqual((ev["done"], ev["missed"]), (False, True))
 
     def test_bad_range(self):
         r = self.as_(self.eleve).get("/api/calendar/", {"start": "2026-01-01", "end": "2026-12-31"})

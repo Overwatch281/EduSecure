@@ -83,6 +83,10 @@ avec une attention particulière à la sécurité et à la protection des donné
   progression, export CSV pour Excel (séparateur « ; », export inscrit au journal, formules neutralisées).
 - Calendrier : devoirs à rendre, ouvertures et fins de quiz, évaluations des classes, avec « fait » / « à faire »
   pour l'élève et ses parents ; vue mois sur ordinateur, liste des jours chargés sur mobile.
+- Badges et certificats : par cours, attribués automatiquement (cours terminé, moyenne atteinte) ou à la main ;
+  notification à l'élève et à ses parents, page « Mes badges ». Un badge peut donner un certificat imprimable
+  (PDF via le navigateur) avec un QR code qui renvoie vers une page publique de vérification (`/verifier/<code>`,
+  prénom et initiale seulement). Le nom de l'établissement vient de `SCHOOL_NAME`.
 
 ## Lancer le projet en local
 

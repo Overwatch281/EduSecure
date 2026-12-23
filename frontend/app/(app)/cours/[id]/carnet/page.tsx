@@ -13,6 +13,7 @@ type Gradebook = {
     title: string;
     max_score: string;
     in_grades: boolean;
+    coefficient: string;
     is_visible: boolean;
   }[];
   rows: {
@@ -45,8 +46,9 @@ export default async function GradebookPage({ params }: { params: Promise<{ id: 
         <div>
           <h1>Carnet de notes</h1>
           <p className="muted">
-            {course.title} · {course.class_name}. Moyenne calculée sur 20 à partir des devoirs corrigés et de la
-            meilleure tentative de chaque quiz.
+            {course.title} · {course.class_name}. La moyenne sur 20 reprend les devoirs corrigés et la meilleure
+            tentative de chaque quiz, avec le coefficient du bulletin pour ceux qui y comptent (1 pour les autres). La
+            progression est la part des activités visibles faites : ressources cochées, devoirs rendus, quiz terminés.
           </p>
         </div>
         <div className="course-actions">
@@ -68,7 +70,7 @@ export default async function GradebookPage({ params }: { params: Promise<{ id: 
                     <Link href={`/cours/${course.id}/${c.kind}/${c.id}`}>{c.title}</Link>
                     <span className="muted gradebook-sub">
                       {c.kind === "devoir" ? "Devoir" : "Quiz"} · /{fmtScore(c.max_score)}
-                      {c.in_grades && " · bulletin"}
+                      {c.in_grades && ` · bulletin, coef. ${fmtScore(c.coefficient)}`}
                       {!c.is_visible && " · masqué"}
                     </span>
                   </th>

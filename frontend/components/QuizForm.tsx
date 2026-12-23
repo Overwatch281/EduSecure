@@ -47,7 +47,10 @@ export function QuizForm({
       </label>
       <label>
         Fermeture (facultatif)
-        <input name="closes_at" type="datetime-local" />
+        <input name="closes_at" type="datetime-local" aria-describedby="quiz-close-hint" />
+        <small id="quiz-close-hint" className="muted">
+          Sans date de fermeture, le quiz n'apparaît pas dans le calendrier des élèves.
+        </small>
       </label>
       <label>
         Consignes (facultatif)

@@ -7,7 +7,8 @@ from django.utils import timezone
 
 from academics.models import Absence, Evaluation, Grade, Subject
 from accounts.models import Role, User
-from courses.models import Assignment, Course, Discussion, Post, Resource, Section
+from courses.badges import evaluate_all
+from courses.models import Assignment, Badge, Course, Discussion, Post, Resource, Section
 from messaging.models import Conversation, Member, Message
 from school.models import Department, Enrollment, Program, SchoolClass, SchoolYear, Student, Teacher
 from timetable.models import TimeSlot
@@ -212,6 +213,24 @@ class Command(BaseCommand):
                 body="Écris-les avec le même nombre de chiffres après la virgule : 2,50 et 2,45.\n"
                 "Lequel est le plus grand ?",
             )
+
+        if not course.badges.exists():
+            Badge.objects.create(
+                course=course,
+                name="Maths 6e terminé",
+                description="Toutes les activités du cours sont faites.",
+                icon=Badge.Icon.TROPHY,
+                criterion=Badge.Criterion.COMPLETION,
+                is_certificate=True,
+            )
+            demo = Badge.objects.create(
+                course=course,
+                name="As des décimaux",
+                icon=Badge.Icon.STAR,
+                criterion=Badge.Criterion.AVERAGE,
+                threshold=16,
+            )
+            evaluate_all(demo)
 
         if not Conversation.objects.filter(members__user=parent).exists():
             conversation = Conversation.objects.create(

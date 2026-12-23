@@ -9,7 +9,14 @@ import {
   cookieOptions,
 } from "./lib/session";
 
-const PUBLIC_PATHS = ["/login", "/api/auth/login", "/api/auth/password-reset", "/mot-de-passe-oublie", "/mot-de-passe"];
+const PUBLIC_PATHS = [
+  "/login",
+  "/api/auth/login",
+  "/api/auth/password-reset",
+  "/mot-de-passe-oublie",
+  "/mot-de-passe",
+  "/verifier",
+];
 
 /**
  * Protège toutes les pages : sans session valide, redirection vers /login.
