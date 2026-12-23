@@ -116,7 +116,7 @@ export function AppShell({
   roleLabel,
   unread,
   unreadMessages = 0,
-  hasAvatar = false,
+  avatarVersion = "",
   theme = "auto",
   children,
 }: {
@@ -125,7 +125,7 @@ export function AppShell({
   roleLabel: string;
   unread: number;
   unreadMessages?: number;
-  hasAvatar?: boolean;
+  avatarVersion?: string;
   theme?: Theme;
   children: ReactNode;
 }) {
@@ -207,9 +207,15 @@ export function AppShell({
         <div className="spacer" />
         <ThemeToggle initial={theme} />
         <Link href="/profil" className="user-card" onClick={() => setOpen(false)}>
-          {hasAvatar ? (
+          {avatarVersion ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="avatar" src="/api/avatar" alt="" width={36} height={36} />
+            <img
+              className="avatar"
+              src={`/api/avatar?v=${encodeURIComponent(avatarVersion)}`}
+              alt=""
+              width={36}
+              height={36}
+            />
           ) : (
             <span className="avatar" aria-hidden="true">
               {initials}

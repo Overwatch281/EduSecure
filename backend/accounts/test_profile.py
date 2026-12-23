@@ -63,8 +63,11 @@ class ProfileTests(APITestCase):
             self.assertEqual(img.size, (256, 256))
             self.assertNotIn(0x010F, img.getexif())
         first = self.user.avatar.name
+        version = self.client.get("/api/auth/me/").data["avatar_version"]
+        self.assertTrue(version)
         self.client.put("/api/auth/me/avatar/", {"avatar": image("PNG")}, format="multipart")
         self.user.refresh_from_db()
+        self.assertNotEqual(self.client.get("/api/auth/me/").data["avatar_version"], version)
         self.assertFalse(self.user.avatar.storage.exists(first))  # l'ancienne photo est supprimée
         self.assertEqual(self.client.delete("/api/auth/me/avatar/").status_code, 204)
         self.user.refresh_from_db()

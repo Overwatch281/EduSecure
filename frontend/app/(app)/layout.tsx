@@ -32,7 +32,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       roleLabel={ROLE_LABELS[me.role]}
       unread={unread.count}
       unreadMessages={unreadMessages.count}
-      hasAvatar={!!me.has_avatar}
+      avatarVersion={me.has_avatar ? me.avatar_version || "1" : ""}
       theme={theme}
     >
       {children}

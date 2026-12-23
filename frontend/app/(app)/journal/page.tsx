@@ -18,6 +18,7 @@ type AuditEntry = {
     motif?: unknown;
     action?: unknown;
     changements?: unknown;
+    profil?: unknown;
   };
   ip_address: string | null;
 };
@@ -138,6 +139,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                     <span className="muted"> ({e.details.motif})</span>
                   )}
                   {typeof e.details?.action === "string" && <span className="muted"> ({e.details.action})</span>}
+                  {Array.isArray(e.details?.profil) && (
+                    <span className="muted"> (profil : {e.details.profil.map(String).join(", ")})</span>
+                  )}
                   {describeChanges(e.details?.changements) && (
                     <span className="muted"> ({describeChanges(e.details?.changements)})</span>
                   )}
