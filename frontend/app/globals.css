@@ -838,6 +838,12 @@ details.create-panel[open] > summary { background: var(--surface); color: var(--
 .create-panel .form { align-items: start; }
 .grades-table .g-eval { min-width: 11rem; }
 .grades-table .g-comment { min-width: 14rem; }
+/* Fenêtre moyenne avec le menu latéral : colonnes plus étroites pour éviter le défilement horizontal. */
+@media (max-width: 1180px) {
+  .grades-table .g-eval { min-width: 7rem; }
+  .grades-table .g-comment { min-width: 8rem; }
+  .grades-table th, .grades-table td { padding-left: 0.6rem; padding-right: 0.6rem; }
+}
 @media (max-width: 640px) {
   .grades-table, .grades-table tbody { display: block; border: 0; background: none; box-shadow: none; }
   .grades-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
