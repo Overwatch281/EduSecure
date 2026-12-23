@@ -125,8 +125,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                 {staff && p.status === "SUCCEEDED" && p.method !== "ONLINE" && (
                   <ActionForm
                     action={cancelPayment}
-                    submitLabel="Annuler"
-                    confirmLabel="Confirmer l'annulation"
+                    submitLabel="Annuler le paiement"
+                    confirmLabel="Oui, annuler le paiement"
                     className="inline-form secondary-form"
                   >
                     <input type="hidden" name="id" value={p.id} />

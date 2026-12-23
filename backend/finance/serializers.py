@@ -4,6 +4,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from .models import Fee, Invoice, Payment
+from .services import amount_str, money_label
 
 
 class FeeSerializer(serializers.ModelSerializer):
@@ -70,7 +71,7 @@ class PaymentSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         invoice = attrs["invoice"]
         if attrs["amount"] > invoice.balance:
-            raise serializers.ValidationError({"amount": f"Le reste à payer est de {invoice.balance}."})
+            raise serializers.ValidationError({"amount": f"Le reste à payer est de {money_label(invoice.balance)}."})
         return attrs
 
 
@@ -110,10 +111,10 @@ class InvoiceSerializer(serializers.ModelSerializer):
         return getattr(obj, "paid_sum", None) if hasattr(obj, "paid_sum") else obj.paid
 
     def get_paid(self, obj):
-        return str(self._paid(obj))
+        return amount_str(self._paid(obj))
 
     def get_balance(self, obj):
-        return str(max(obj.amount - self._paid(obj), Decimal("0")))
+        return amount_str(max(obj.amount - self._paid(obj), Decimal("0")))
 
     def get_status(self, obj):
         paid = self._paid(obj)

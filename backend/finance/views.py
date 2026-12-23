@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db.models import Count, DecimalField, F, Sum
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
@@ -21,7 +22,7 @@ from school.views import visible_students
 from .models import Fee, Invoice, Payment
 from .providers import PROVIDERS, current_provider
 from .serializers import FeeSerializer, InvoiceSerializer, PaymentSerializer
-from .services import ZERO, generate_invoices, mark_failed, mark_succeeded, with_totals
+from .services import ZERO, amount_str, generate_invoices, mark_failed, mark_succeeded, with_totals
 
 logger = logging.getLogger(__name__)
 
@@ -127,9 +128,9 @@ class InvoiceViewSet(viewsets.ReadOnlyModelViewSet):
         provider = current_provider()
         return Response(
             {
-                "expected": str(expected),
-                "collected": str(collected),
-                "outstanding": str(max(expected - collected, 0)),
+                "expected": amount_str(expected),
+                "collected": amount_str(collected),
+                "outstanding": amount_str(max(expected - collected, 0)),
                 "unpaid_count": qs.filter(paid_sum__lt=F("amount")).count(),
                 "currency": settings.PAYMENT_CURRENCY,
                 "online": {"enabled": provider is not None, "label": provider.label if provider else ""},
@@ -179,10 +180,13 @@ class PaymentViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, viewset
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        qs = Payment.objects.select_related("invoice__fee", "invoice__student__school_class")
-        if is_staff(self.request.user):
+        qs = Payment.objects.select_related("invoice__fee", "invoice__student__school_class", "created_by")
+        user = self.request.user
+        if is_staff(user):
             return qs
-        return qs.filter(invoice__student__in=visible_students(self.request.user))
+        if user.role not in (Role.PARENT, Role.STUDENT):
+            return qs.none()  # les enseignants ne voient pas les paiements, comme les factures
+        return qs.filter(invoice__student__in=visible_students(user))
 
     def perform_create(self, serializer):
         if not is_staff(self.request.user):
@@ -206,8 +210,13 @@ class PaymentViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, viewset
                 "student_name": f"{student.first_name} {student.last_name.upper()}",
                 "registration_number": student.registration_number,
                 "class_name": student.school_class.name if student.school_class_id else "",
-                "invoice_amount": str(invoice.amount),
-                "balance": str(invoice.balance),
+                "invoice_amount": amount_str(invoice.amount),
+                "balance": amount_str(payment.balance_after if payment.balance_after is not None else invoice.balance),
+                "received_by": _name(payment.created_by) if payment.method != Payment.Method.ONLINE else "",
+                "provider_reference": payment.provider_reference,
+                "reference": str(payment.reference),
+                "cancelled_at": payment.cancelled_at,
+                "cancelled_by": _name(payment.cancelled_by),
                 "currency": settings.PAYMENT_CURRENCY,
                 "school": {"name": settings.SCHOOL_NAME, "address": settings.SCHOOL_ADDRESS},
             }
@@ -224,9 +233,15 @@ class PaymentViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, viewset
         if payment.status != Payment.Status.SUCCEEDED:
             raise ValidationError({"detail": "Ce paiement n'est pas validé."})
         payment.status = Payment.Status.CANCELLED
-        payment.save(update_fields=["status"])
+        payment.cancelled_at = timezone.now()
+        payment.cancelled_by = request.user
+        payment.save(update_fields=["status", "cancelled_at", "cancelled_by"])
         log_action(request, AuditAction.DEACTIVATE, target=payment, details={"paiement annulé": str(payment.amount)})
         return Response(PaymentSerializer(payment).data)
+
+
+def _name(user):
+    return (user.get_full_name() or user.username) if user else ""
 
 
 class PaymentStatusView(APIView):

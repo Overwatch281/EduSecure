@@ -133,3 +133,24 @@ class FinanceTests(APITestCase):
         )
         self.assertEqual(bad.status_code, 400)
         self.assertEqual(Decimal(self.client.get("/api/fees/").data["results"][0]["expected"]), Decimal("150000"))
+
+    def test_receipt_frozen_and_hidden_from_teachers(self):
+        fee = self.create_fee(school_class=self.a.id)
+        inv = next(
+            i
+            for i in self.client.get("/api/invoices/", {"fee": fee["id"]}).data["results"]
+            if i["student"] == self.s1.id
+        )
+        p1 = self.client.post("/api/payments/", {"invoice": inv["id"], "amount": "20000", "method": "CASH"}).data
+        p2 = self.client.post("/api/payments/", {"invoice": inv["id"], "amount": "10000", "method": "CASH"}).data
+        self.assertEqual(self.client.post(f"/api/payments/{p1['id']}/cancel/").status_code, 200)
+        r1 = self.client.get(f"/api/payments/{p1['id']}/receipt/").data
+        self.assertEqual((r1["balance"], r1["status"], r1["cancelled_by"]), ("30000.00", "CANCELLED", "d"))
+        self.assertEqual(r1["received_by"], "d")
+        self.assertEqual(self.client.get(f"/api/payments/{p2['id']}/receipt/").data["balance"], "20000.00")
+        self.client.force_authenticate(self.teacher)
+        self.assertEqual(self.client.get(f"/api/payments/{p2['id']}/").status_code, 404)
+        self.assertEqual(self.client.get(f"/api/payments/{p2['id']}/receipt/").status_code, 404)
+        self.client.force_authenticate(self.parent)
+        msg = self.parent.notifications.order_by("-id").first().body
+        self.assertIn("10\u202f000 F CFA", msg)

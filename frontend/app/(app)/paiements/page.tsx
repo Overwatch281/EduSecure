@@ -35,7 +35,7 @@ function Progress({ value, total, label }: { value: string; total: string; label
 export default async function PaymentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vue?: string; classe?: string; impayes?: string }>;
+  searchParams: Promise<{ vue?: string; classe?: string; impayes?: string; cree?: string }>;
 }) {
   const me = await getMe();
   const staff = isStaff(me.role);
@@ -48,7 +48,7 @@ export default async function PaymentsPage({
       </>
     );
   }
-  const { vue = staff ? "factures" : "", classe = "", impayes = "" } = await searchParams;
+  const { vue = staff ? "factures" : "", classe = "", impayes = "", cree = "" } = await searchParams;
   const classId = /^\d+$/.test(classe) ? classe : "";
   const params = new URLSearchParams({ page_size: "200" });
   if (classId) params.set("school_class", classId);
@@ -180,6 +180,11 @@ export default async function PaymentsPage({
 
       {vue === "frais" ? (
         <>
+          {cree && (
+            <p className="success" role="status">
+              Frais créé : les factures ont été envoyées aux familles concernées.
+            </p>
+          )}
           <details className="editor create-panel" open={fees.count === 0}>
             <summary>
               <Plus size={18} aria-hidden="true" /> Nouveau frais
@@ -311,7 +316,9 @@ export default async function PaymentsPage({
                         <span className="muted small-id">{i.registration_number}</span>
                       </td>
                       <td data-label="Classe">{i.class_name ?? "—"}</td>
-                      <td data-label="Frais">{i.label}</td>
+                      <td className="invoice-fee" data-label="Frais">
+                        {i.label}
+                      </td>
                       <td className="nowrap" data-label="Échéance">
                         {dayFr(i.due_date)}
                       </td>

@@ -17,7 +17,8 @@ export async function createFee(_state: ActionState, form: FormData): Promise<Ac
   });
   if (!result.ok) return { error: result.error };
   revalidatePath("/paiements");
-  return { ok: true, message: "Frais créé, factures envoyées aux familles." };
+  // Le panneau de création se referme : le message s'affiche en haut de la liste des frais.
+  redirect("/paiements?vue=frais&cree=1");
 }
 
 export async function generateInvoices(_state: ActionState, form: FormData): Promise<ActionState> {

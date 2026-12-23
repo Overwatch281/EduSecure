@@ -13,6 +13,11 @@ type Receipt = PaymentItem & {
   invoice_amount: string;
   balance: string;
   currency: string;
+  received_by: string;
+  provider_reference: string;
+  reference: string;
+  cancelled_at: string | null;
+  cancelled_by: string;
   school: { name: string; address: string };
 };
 
@@ -61,15 +66,37 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
             {r.method_label}
             {r.note ? ` · ${r.note}` : ""}
           </dd>
+          {r.received_by && (
+            <>
+              <dt>Encaissé par</dt>
+              <dd>{r.received_by}</dd>
+            </>
+          )}
+          {r.method === "ONLINE" && (
+            <>
+              <dt>Référence de la transaction</dt>
+              <dd className="receipt-ref">{r.provider_reference || r.reference}</dd>
+            </>
+          )}
           <dt>Montant de la facture</dt>
           <dd>{money(r.invoice_amount, cur)}</dd>
-          <dt>Reste à payer</dt>
+          <dt>Reste à payer après ce paiement</dt>
           <dd>{money(r.balance, cur)}</dd>
         </dl>
         <p className="receipt-total">
           Montant reçu <strong>{money(r.amount, cur)}</strong>
         </p>
-        {r.status === "CANCELLED" && <p className="receipt-cancelled">Paiement annulé</p>}
+        {r.status === "CANCELLED" && (
+          <p className="receipt-cancelled">
+            Paiement annulé
+            {r.cancelled_at && (
+              <span>
+                le {new Date(r.cancelled_at).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })}
+                {r.cancelled_by ? ` par ${r.cancelled_by}` : ""}
+              </span>
+            )}
+          </p>
+        )}
       </article>
     </>
   );
