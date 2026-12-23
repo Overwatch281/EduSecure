@@ -347,3 +347,37 @@ export async function revokeBadge(_state: ActionState, form: FormData): Promise<
   const result = await apiSend("POST", `badges/${badge}/revoke/`, { student: Number(student) });
   return result.ok ? done() : { error: result.error };
 }
+
+export async function importCourse(_state: ActionState, form: FormData): Promise<ActionState> {
+  const course = id(form, "course");
+  if (!course) return { error: "Cours inconnu." };
+  const archive = form.get("archive");
+  if (!(archive instanceof File) || archive.size === 0) return { error: "Choisissez une archive de cours (.zip)." };
+  if (archive.size > MAX_BYTES) return { error: "Archive trop volumineuse (50 Mo au plus)." };
+  const upload = new FormData();
+  upload.append("archive", archive, archive.name);
+  const result = await apiUpload(`courses/${course}/import/`, upload);
+  if (!result.ok) return { error: result.error };
+  return done(importSummary(result.data));
+}
+
+export async function copyCourse(_state: ActionState, form: FormData): Promise<ActionState> {
+  const course = id(form, "course");
+  const source = id(form, "source");
+  if (!course || !source) return { error: "Choisissez le cours à copier." };
+  const result = await apiSend("POST", `courses/${course}/copy-from/`, { source: Number(source) });
+  if (!result.ok) return { error: result.error };
+  return done(importSummary(result.data));
+}
+
+function importSummary(data: Record<string, unknown>): string {
+  const n = (key: string) => Number(data[key] ?? 0);
+  if (["sections", "resources", "assignments", "quizzes", "badges"].every((k) => n(k) === 0)) {
+    return "Rien à ajouter : le cours source est vide.";
+  }
+  return (
+    `Ajouté : ${n("sections")} chapitre(s), ${n("resources")} ressource(s), ${n("assignments")} devoir(s), ` +
+    `${n("quizzes")} quiz (${n("questions")} questions), ${n("badges")} badge(s). ` +
+    "Les devoirs et quiz importés sont masqués : vérifiez leurs dates avant de les ouvrir."
+  );
+}

@@ -132,13 +132,18 @@ def gradebook_csv(course, data) -> HttpResponse:
         writer.writerow([_safe(row["name"])] + values + [_fr(row["average"]), row["progress"]])
     response = HttpResponse("\ufeff" + buffer.getvalue(), content_type="text/csv; charset=utf-8")
     name = f"carnet-{course.school_class.name}-{course.subject.code or course.id}".replace(" ", "-")
-    safe_name = "".join(ch for ch in name if ch.isalnum() or ch in "-_")
-    response["Content-Disposition"] = f'attachment; filename="{safe_name}.csv"'
+    response["Content-Disposition"] = attachment(name, "csv")
     response["Cache-Control"] = "private, no-store"
     return response
 
 
 # --- Calendrier -------------------------------------------------------------------------------------------------
+
+
+def attachment(name, extension):
+    from .transfer import attachment as header
+
+    return header(name, extension)
 
 
 def _parse(value: str | None, default: date) -> date:

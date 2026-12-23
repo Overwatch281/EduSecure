@@ -87,6 +87,10 @@ avec une attention particulière à la sécurité et à la protection des donné
   notification à l'élève et à ses parents, page « Mes badges ». Un badge peut donner un certificat imprimable
   (PDF via le navigateur) avec un QR code qui renvoie vers une page publique de vérification (`/verifier/<code>`,
   prénom et initiale seulement). Le nom de l'établissement vient de `SCHOOL_NAME`.
+- Import et export de cours : archive .zip (manifest.json + fichiers) avec chapitres, ressources, devoirs, quiz et
+  badges, sans aucune donnée d'élève. Import tout-ou-rien, fichiers revérifiés, liens http(s) seulement, taille
+  plafonnée (`COURSE_IMPORT_MAX_SIZE_MB`, 50 par défaut) ; devoirs et quiz importés masqués. Copie directe d'un
+  cours vers un autre (autre classe du même niveau).
 
 ## Lancer le projet en local
 

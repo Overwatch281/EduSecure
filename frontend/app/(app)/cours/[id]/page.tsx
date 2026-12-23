@@ -155,6 +155,11 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
               <Link className="button secondary" href={`/cours/${course.id}/carnet`}>
                 Carnet de notes
               </Link>
+              {edit && (
+                <Link className="button secondary" href={`/cours/${course.id}/transfert`}>
+                  Importer / exporter
+                </Link>
+              )}
             </>
           )}
           {edit && (

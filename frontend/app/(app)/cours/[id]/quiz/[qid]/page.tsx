@@ -110,7 +110,9 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
       </div>
       {team && !quiz.is_visible && (
         <p className="notice">
-          Ce quiz est masqué. Ajoutez les questions, puis cliquez sur « Ouvrir aux élèves » : ils seront prévenus.
+          {quiz.question_count > 0
+            ? "Ce quiz est masqué. Vérifiez les questions et les dates, puis cliquez sur « Ouvrir aux élèves » : ils seront prévenus."
+            : "Ce quiz est masqué. Ajoutez les questions, puis cliquez sur « Ouvrir aux élèves » : ils seront prévenus."}
         </p>
       )}
       {quiz.description && <article className="card page-content">{quiz.description}</article>}
