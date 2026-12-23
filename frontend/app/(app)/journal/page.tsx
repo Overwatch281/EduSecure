@@ -19,6 +19,7 @@ type AuditEntry = {
     action?: unknown;
     changements?: unknown;
     profil?: unknown;
+    import_eleves?: { fichier?: string; crees?: number; mis_a_jour?: number };
   };
   ip_address: string | null;
 };
@@ -139,6 +140,13 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                     <span className="muted"> ({e.details.motif})</span>
                   )}
                   {typeof e.details?.action === "string" && <span className="muted"> ({e.details.action})</span>}
+                  {e.details?.import_eleves && (
+                    <span className="muted">
+                      {" "}
+                      (import d&apos;élèves : {e.details.import_eleves.crees ?? 0} créé(s),{" "}
+                      {e.details.import_eleves.mis_a_jour ?? 0} mis à jour, {e.details.import_eleves.fichier})
+                    </span>
+                  )}
                   {Array.isArray(e.details?.profil) && (
                     <span className="muted"> (profil : {e.details.profil.map(String).join(", ")})</span>
                   )}

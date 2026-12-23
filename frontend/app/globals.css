@@ -978,3 +978,19 @@ img.avatar { object-fit: cover; padding: 0; }
 .palette-detail { font-size: 0.82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .palette-status { margin: 0; padding: 0 0.55rem; font-size: 0.88rem; color: var(--muted); }
 .palette-status:not(:empty) { padding: 0.75rem 0.55rem; }
+
+/* Import des élèves */
+.toolbar-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.toolbar-actions .button, .import-help .button { display: inline-flex; align-items: center; gap: 0.4rem; }
+.import-help { margin-bottom: 1.25rem; }
+.import-help p { margin-top: 0; }
+.import-form { margin-bottom: 1rem; }
+.import-banner { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.9rem 1rem; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 1rem; }
+.import-banner > svg { flex: none; margin-top: 0.1rem; }
+.import-banner.is-ok { background: var(--success-soft); color: var(--success); }
+.import-banner.is-error { background: var(--danger-soft); color: var(--danger); }
+.import-banner.is-info { background: var(--primary-soft); color: var(--primary-text); }
+.import-banner a { color: inherit; font-weight: 600; }
+.import-errors { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.35rem; color: var(--text); }
+.import-errors .kind-tag { margin-right: 0.35rem; }
+.kind-tag.is-new { background: var(--success-soft); color: var(--success); }
