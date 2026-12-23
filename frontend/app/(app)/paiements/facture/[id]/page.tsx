@@ -68,7 +68,12 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
       {staff && open && (
         <section className="card" aria-labelledby="encaisser">
           <h2 id="encaisser">Encaisser un paiement</h2>
-          <ActionForm action={recordPayment} submitLabel="Enregistrer et émettre le reçu">
+          <ActionForm
+            // Une annulation remet le formulaire à zéro, pour ne pas laisser le message du dernier encaissement.
+            key={inv.payments.filter((p) => p.status === "CANCELLED").length}
+            action={recordPayment}
+            submitLabel="Enregistrer et émettre le reçu"
+          >
             <input type="hidden" name="invoice" value={inv.id} />
             <label>
               Montant ({cur})
