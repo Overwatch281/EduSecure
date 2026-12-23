@@ -59,6 +59,7 @@ export function ActionForm({
           disabled={pending || disabled}
           className={armed ? "danger" : undefined}
           aria-label={armed ? undefined : submitAriaLabel}
+          title={armed ? undefined : submitAriaLabel}
         >
           {pending ? "Enregistrement…" : armed ? confirmLabel : submitLabel}
         </button>

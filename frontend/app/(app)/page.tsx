@@ -93,6 +93,7 @@ type CalendarEvent = {
   link: string;
   done: boolean | null;
   missed: boolean;
+  hidden?: boolean;
   who: string;
 };
 
@@ -226,7 +227,8 @@ export default async function DashboardPage() {
   const alerts = d.security_alerts;
   const now = Date.now();
   const upcoming = calendar.events
-    .filter((e) => new Date(e.at).getTime() >= now - (e.all_day ? 86400000 : 0))
+    // Les éléments masqués aux élèves restent dans le calendrier, pas dans « À venir ».
+    .filter((e) => !e.hidden && new Date(e.at).getTime() >= now - (e.all_day ? 86400000 : 0))
     .sort((a, b) => a.at.localeCompare(b.at))
     .slice(0, 6);
   const family = me.role === "STUDENT" || me.role === "PARENT";
@@ -366,7 +368,9 @@ export default async function DashboardPage() {
                     </span>
                     <span>
                       <strong>{s.subject}</strong> · {s.class_name}
-                      {s.room && <span className="muted"> · salle {s.room}</span>}
+                      {s.room && (
+                        <span className="muted"> · {/^salle/i.test(s.room) ? s.room : `salle ${s.room}`}</span>
+                      )}
                     </span>
                   </li>
                 ))}

@@ -14,6 +14,7 @@ type CalendarEvent = {
   link: string;
   done: boolean | null;
   missed: boolean;
+  hidden?: boolean;
   who: string;
 };
 
@@ -132,7 +133,10 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               {events.length > 0 && (
                 <ul className="month-events">
                   {events.map((ev, i) => (
-                    <li key={i} className={`ev-${ev.kind}${ev.done ? " done" : ""}${ev.missed ? " missed" : ""}`}>
+                    <li
+                      key={i}
+                      className={`ev-${ev.kind}${ev.done ? " done" : ""}${ev.missed ? " missed" : ""}${ev.hidden ? " is-hidden" : ""}`}
+                    >
                       <Link href={ev.link}>
                         <span className="ev-time">
                           {ev.all_day

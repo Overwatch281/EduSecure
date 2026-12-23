@@ -185,7 +185,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             <ActionForm
               action={setCoursePublished}
               submitLabel={course.is_published ? "Masquer aux élèves" : "Publier le cours"}
-              className="inline-form"
+              className={course.is_published ? "inline-form secondary-form" : "inline-form"}
             >
               <input type="hidden" name="id" value={course.id} />
               <input type="hidden" name="published" value={course.is_published ? "false" : "true"} />

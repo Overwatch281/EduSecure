@@ -828,3 +828,26 @@ details.create-panel > summary::-webkit-details-marker { display: none; }
 details.create-panel > summary:hover { background: var(--primary-dark); }
 details.create-panel[open] > summary { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
 @media (prefers-color-scheme: dark) { details.create-panel > summary { color: #0d1424; } details.create-panel[open] > summary { color: var(--text); } }
+
+/* Retours du test de la refonte */
+.section-head { flex-wrap: wrap; }
+.month-events .is-hidden a { font-style: italic; border-left-style: dashed; }
+.month-events .is-hidden .ev-title::after { content: " (masqué)"; font-weight: 400; }
+.secondary-form button { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.secondary-form button:hover { background: var(--surface-hover); }
+.create-panel .form { align-items: start; }
+.grades-table .g-eval { min-width: 11rem; }
+.grades-table .g-comment { min-width: 14rem; }
+@media (max-width: 640px) {
+  .grades-table, .grades-table tbody { display: block; border: 0; background: none; box-shadow: none; }
+  .grades-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .grades-table tr { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.75rem; padding: 0.8rem 0.95rem; margin-bottom: 0.65rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .grades-table td { display: block; padding: 0; border: 0; min-width: 0 !important; font-size: 0.88rem; }
+  .grades-table tbody tr:hover td { background: none; }
+  .grades-table td[data-label="Date"], .grades-table td[data-label="Matière"] { color: var(--muted); grid-column: 1; }
+  .grades-table .g-student { grid-column: 1; font-weight: 650; font-size: 0.95rem; }
+  .grades-table .g-score { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .grades-table .g-eval { grid-column: 1; }
+  .grades-table .g-comment { grid-column: 1 / -1; font-style: italic; }
+  .grades-table .g-empty { display: none; }
+}
