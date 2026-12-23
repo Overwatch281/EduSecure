@@ -1,4 +1,6 @@
-import { Download, Eye, EyeOff, FileImage, FileText, Plus, Trash2 } from "lucide-react";
+import { Download, FileBadge, Eye, EyeOff, FileImage, FileText, Plus, Trash2 } from "lucide-react";
+
+import Link from "next/link";
 
 import { ActionForm } from "@/components/ActionForm";
 import { apiGet, getMe, type Page } from "@/lib/api";
@@ -57,6 +59,24 @@ export default async function DocumentsPage({
   return (
     <>
       <h1>Documents</h1>
+      {(family || me.role === "STUDENT") && activeStudents.length > 0 && (
+        <section className="card cert-strip" aria-labelledby="cert-title">
+          <span className="stat-icon tone-blue" aria-hidden="true">
+            <FileBadge size={20} />
+          </span>
+          <div>
+            <h2 id="cert-title">Certificat de scolarité</h2>
+            <p className="muted">Disponible tout de suite, à imprimer ou enregistrer en PDF, vérifiable par QR code.</p>
+          </div>
+          <div className="toolbar-actions">
+            {activeStudents.map((s) => (
+              <Link key={s.id} className="button secondary" href={`/scolarite/${s.id}`}>
+                {activeStudents.length > 1 ? s.first_name : "Obtenir le certificat"}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       {erreur && (
         <p className="error" role="alert">
           Ce document n&apos;existe pas ou vous n&apos;avez pas le droit de l&apos;ouvrir.

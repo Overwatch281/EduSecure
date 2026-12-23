@@ -171,6 +171,11 @@ BACKUP_KEEP = int(os.environ.get("BACKUP_KEEP", "14"))
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
 # Nom imprimé sur les certificats.
 SCHOOL_NAME = os.environ.get("SCHOOL_NAME", "EduSecure")
+# Mentions imprimées sur le certificat de scolarité.
+SCHOOL_ADDRESS = os.environ.get("SCHOOL_ADDRESS", "")
+SCHOOL_CITY = os.environ.get("SCHOOL_CITY", "")
+SCHOOL_HEAD_NAME = os.environ.get("SCHOOL_HEAD_NAME", "")
+SCHOOL_HEAD_TITLE = os.environ.get("SCHOOL_HEAD_TITLE", "Le chef d'établissement")
 PASSWORD_RESET_TIMEOUT = int(os.environ.get("PASSWORD_RESET_TIMEOUT", str(60 * 60)))  # 1 heure
 
 # E-mails : affichés dans la console en développement, envoyés en SMTP sinon.

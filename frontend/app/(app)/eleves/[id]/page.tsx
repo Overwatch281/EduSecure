@@ -38,7 +38,12 @@ export default async function ReportCardPage({
       <p>
         <Link href="/eleves">← Élèves</Link>
       </p>
-      <h1>Bulletin de {card.student_name}</h1>
+      <div className="section-head">
+        <h1>Bulletin de {card.student_name}</h1>
+        <Link className="button secondary" href={`/scolarite/${id}`}>
+          Certificat de scolarité
+        </Link>
+      </div>
       <nav className="search" aria-label="Trimestre">
         {["1", "2", "3"].map((t) => (
           <Link
@@ -53,12 +58,14 @@ export default async function ReportCardPage({
       </nav>
       <div className="cards" style={{ marginBottom: "1rem" }}>
         <div className="card">
-          <div className="stat">{card.overall_average ?? "—"}</div>
+          <div className="stat">{card.overall_average?.replace(".", ",") ?? "—"}</div>
           <div className="muted">moyenne générale / 20</div>
         </div>
         <div className="card">
           <div className="stat">{card.unjustified_absences}</div>
-          <div className="muted">absences non justifiées (sur {card.absences})</div>
+          <div className="muted">
+            {card.absences === 0 ? "aucune absence" : `absence(s) non justifiée(s) sur ${card.absences}`}
+          </div>
         </div>
         <div className="card">
           <div className="stat">{card.lates}</div>
@@ -80,7 +87,7 @@ export default async function ReportCardPage({
               {card.subjects.map((s) => (
                 <tr key={s.subject}>
                   <td>{s.subject}</td>
-                  <td>{s.average}</td>
+                  <td>{s.average.replace(".", ",")}</td>
                 </tr>
               ))}
             </tbody>
