@@ -10,3 +10,4 @@ pyotp>=2.9
 segno>=1.6
 cryptography>=46
 Pillow>=11
+openpyxl>=3.1

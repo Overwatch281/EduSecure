@@ -1,3 +1,4 @@
+import { Upload } from "lucide-react";
 import Link from "next/link";
 
 import { apiGet, getMe, type Page } from "@/lib/api";
@@ -31,9 +32,14 @@ export default async function StudentsPage({
       <div className="toolbar">
         <h1>Élèves</h1>
         {isStaff(me.role) && (
-          <Link className="button" href="/eleves/nouveau">
-            Ajouter un élève
-          </Link>
+          <div className="toolbar-actions">
+            <Link className="button secondary" href="/eleves/importer">
+              <Upload size={17} aria-hidden="true" /> Importer
+            </Link>
+            <Link className="button" href="/eleves/nouveau">
+              Ajouter un élève
+            </Link>
+          </div>
         )}
       </div>
       <form className="search">
