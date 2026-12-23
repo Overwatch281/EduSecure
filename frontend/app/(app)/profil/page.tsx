@@ -26,7 +26,13 @@ export default async function ProfilePage() {
       <div className="profile-head">
         {me.has_avatar ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="avatar-xl" src="/api/avatar" alt="Ma photo de profil" width={96} height={96} />
+          <img
+            className="avatar-xl"
+            src={`/api/avatar?v=${encodeURIComponent(me.avatar_version ?? "")}`}
+            alt="Ma photo de profil"
+            width={96}
+            height={96}
+          />
         ) : (
           <span className="avatar-xl" aria-hidden="true">
             {initials}
@@ -44,7 +50,8 @@ export default async function ProfilePage() {
         <section className="card" aria-labelledby="photo-title">
           <h2 id="photo-title">Photo de profil</h2>
           <p className="muted">JPEG, PNG ou WebP, 3 Mo au plus. L&apos;image est recadrée en carré et nettoyée.</p>
-          <ActionForm action={uploadAvatar} submitLabel="Envoyer la photo">
+          {/* La clé recrée le formulaire après chaque changement de photo, ce qui efface un ancien message. */}
+          <ActionForm key={me.avatar_version || "aucune"} action={uploadAvatar} submitLabel="Envoyer la photo">
             <label>
               Image
               <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required />
