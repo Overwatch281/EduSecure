@@ -19,12 +19,14 @@ type User = {
   last_login: string | null;
 };
 
-export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
+export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ role?: string; q?: string }> }) {
   const me = await getMe();
   if (!isStaff(me.role)) notFound();
-  const { role = "" } = await searchParams;
+  const { role = "", q = "" } = await searchParams;
   const safeRole = role in ROLE_LABELS ? role : "";
-  const users = await apiGet<Page<User>>(`users/?page_size=200${safeRole ? `&role=${safeRole}` : ""}`);
+  const users = await apiGet<Page<User>>(
+    `users/?page_size=200${safeRole ? `&role=${safeRole}` : ""}${q ? `&q=${encodeURIComponent(q.slice(0, 80))}` : ""}`,
+  );
   const roles = Object.entries(ROLE_LABELS).filter(([value]) => me.role === "ADMIN" || value !== "ADMIN");
 
   return (
@@ -67,11 +69,26 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
         </label>
         <label>
           Mot de passe provisoire
-          <input name="password" placeholder="12 caractères minimum" type="password" required minLength={12} autoComplete="new-password" />
+          <input
+            name="password"
+            placeholder="12 caractères minimum"
+            type="password"
+            required
+            minLength={12}
+            autoComplete="new-password"
+          />
         </label>
       </ActionForm>
 
       <form className="search">
+        <input
+          type="search"
+          name="q"
+          defaultValue={q}
+          maxLength={80}
+          placeholder="Nom, identifiant ou e-mail"
+          aria-label="Rechercher un compte"
+        />
         <select name="role" defaultValue={safeRole} aria-label="Filtrer par rôle">
           <option value="">Tous les rôles</option>
           {roles.map(([value, label]) => (

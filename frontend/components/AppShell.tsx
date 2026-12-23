@@ -16,6 +16,7 @@ import {
   Megaphone,
   Menu,
   ScrollText,
+  Search,
   Settings,
   ShieldCheck,
   UserRound,
@@ -31,6 +32,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Role } from "@/lib/session";
 import type { Theme } from "@/lib/theme";
 
+import { CommandPalette, OPEN_EVENT } from "./CommandPalette";
 import { ThemeToggle } from "./ThemeToggle";
 
 type Item = { href: string; label: string; icon: LucideIcon; badge?: number };
@@ -130,6 +132,8 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menu = sections(role, unread, unreadMessages);
+  const links = menu.flatMap((section) => section.items.map(({ href, label, icon }) => ({ href, label, icon })));
   const initials = name
     .split(/\s+/)
     .map((part) => part[0])
@@ -155,19 +159,29 @@ export function AppShell({
         <Link href="/" className="brand">
           <Brand />
         </Link>
-        <button
-          type="button"
-          className="menu-button"
-          aria-expanded={open}
-          aria-controls="menu-principal"
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
-          <span className="sr-only">{open ? "Fermer le menu" : "Ouvrir le menu"}</span>
-          {!open && unread + unreadMessages > 0 && (
-            <span className="badge">{unread + unreadMessages > 99 ? "99+" : unread + unreadMessages}</span>
-          )}
-        </button>
+        <div className="topbar-actions">
+          <button
+            type="button"
+            className="menu-button"
+            aria-label="Rechercher"
+            onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
+          >
+            <Search size={21} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="menu-button"
+            aria-expanded={open}
+            aria-controls="menu-principal"
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+            <span className="sr-only">{open ? "Fermer le menu" : "Ouvrir le menu"}</span>
+            {!open && unread + unreadMessages > 0 && (
+              <span className="badge">{unread + unreadMessages > 99 ? "99+" : unread + unreadMessages}</span>
+            )}
+          </button>
+        </div>
       </header>
       {open && (
         <button type="button" className="nav-backdrop" aria-label="Fermer le menu" onClick={() => setOpen(false)} />
@@ -177,7 +191,8 @@ export function AppShell({
         <Link href="/" className="brand">
           <Brand />
         </Link>
-        {sections(role, unread, unreadMessages).map((section, i) => (
+        <CommandPalette links={links} onNavigate={() => setOpen(false)} />
+        {menu.map((section, i) => (
           <div key={section.title ?? i} role="group" aria-label={section.title}>
             {section.title && <div className="nav-section">{section.title}</div>}
             {section.items.map(({ href, label, icon: Icon, badge }) => (
