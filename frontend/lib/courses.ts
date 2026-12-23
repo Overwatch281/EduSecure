@@ -235,3 +235,11 @@ export type SessionAttendance = {
   session: number;
   students: { student: number; name: string; joined: boolean; first_joined_at: string | null }[];
 };
+
+/** Couleur d'une note : vert à partir de 14/20, orange à partir de 10/20, rouge en dessous. */
+export function gradeTone(score: number | string | null | undefined, max: number | string = 20): string {
+  if (score === null || score === undefined || score === "") return "grade-none";
+  const ratio = (Number(score) / Number(max)) * 20;
+  if (Number.isNaN(ratio)) return "grade-none";
+  return ratio >= 14 ? "grade-good" : ratio >= 10 ? "grade-mid" : "grade-low";
+}

@@ -1,4 +1,5 @@
 import { apiGet, type Page } from "@/lib/api";
+import { gradeTone } from "@/lib/courses";
 
 type Grade = {
   id: number;
@@ -52,14 +53,16 @@ export default async function GradesPage({ searchParams }: { searchParams: Promi
           <tbody>
             {data.results.map((g) => (
               <tr key={g.id}>
-                <td>{new Date(g.date).toLocaleDateString("fr-FR")}</td>
-                <td>{g.student_name}</td>
+                <td className="nowrap">{new Date(g.date).toLocaleDateString("fr-FR")}</td>
+                <td className="nowrap">{g.student_name}</td>
                 <td>{g.subject_name}</td>
                 <td>{g.evaluation_title}</td>
                 <td>
-                  {g.is_absent
-                    ? "Absent"
-                    : `${Number(g.score).toLocaleString("fr-FR")}\u00a0/\u00a0${Number(g.max_score).toLocaleString("fr-FR")}`}
+                  <span className={`grade-chip ${g.is_absent ? "grade-none" : gradeTone(g.score, g.max_score)}`}>
+                    {g.is_absent
+                      ? "Absent"
+                      : `${Number(g.score).toLocaleString("fr-FR")}\u00a0/\u00a0${Number(g.max_score).toLocaleString("fr-FR")}`}
+                  </span>
                 </td>
                 <td>{g.comment || "—"}</td>
               </tr>

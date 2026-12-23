@@ -6,7 +6,7 @@ import type { ActionState } from "@/lib/api";
 
 type Props = {
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
-  submitLabel: string;
+  submitLabel: ReactNode;
   children: ReactNode;
   className?: string;
   resetOnSuccess?: boolean;
