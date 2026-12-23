@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   UserRound,
   UserX,
+  Wallet,
   Users,
   X,
   type LucideIcon,
@@ -54,6 +55,7 @@ function sections(role: Role, unread: number, unreadMessages: number): { title?:
     ...(!family ? [{ href: "/evaluations", label: "Évaluations", icon: ClipboardList }] : []),
     { href: "/absences", label: "Absences", icon: UserX },
     { href: "/documents", label: "Documents", icon: FileText },
+    ...(family || staff ? [{ href: "/paiements", label: "Paiements", icon: Wallet }] : []),
     ...(family ? [{ href: "/mes-badges", label: role === "PARENT" ? "Badges" : "Mes badges", icon: Award }] : []),
   ];
   return [

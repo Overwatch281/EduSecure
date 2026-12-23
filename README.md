@@ -140,6 +140,9 @@ l'environnement Python peut y échouer et le serveur de développement peut s'ar
 | `DJANGO_TIME_ZONE` | Fuseau horaire (noms des sauvegardes, dates côté serveur), par exemple `Europe/Paris` | UTC |
 | `DOCUMENT_MAX_SIZE_MB` / `COURSE_FILE_MAX_SIZE_MB` | Taille maximale des documents d'élèves / des supports de cours | 5 / 50 |
 | `SCHOOL_NAME`, `SCHOOL_ADDRESS`, `SCHOOL_CITY`, `SCHOOL_HEAD_NAME`, `SCHOOL_HEAD_TITLE` | Mentions imprimées sur les certificats (nom, adresse, ville, signataire et sa fonction) | EduSecure / vide / vide / vide / Le chef d'établissement |
+| `PAYMENT_CURRENCY` | Devise des frais scolaires (code ISO 4217) | XOF (franc CFA) |
+| `PAYMENT_PROVIDER` | Prestataire de paiement en ligne. Seul `test` (paiement simulé) existe pour l'instant ; vide = paiement en ligne désactivé | `test` en mode DEBUG, sinon vide |
+| `PAYMENT_ALLOW_TEST` | Autorise le paiement simulé hors mode DEBUG (démonstration uniquement) | 0 |
 | `IDLE_LOGOUT_MINUTES` (frontend) | Déconnexion après inactivité | 15 |
 
 Les comptes de démonstration ont une adresse fictive `<identifiant>@demo.edusecure.test` pour essayer « mot de passe oublié ».

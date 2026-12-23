@@ -1149,3 +1149,54 @@ img.avatar { object-fit: cover; padding: 0; }
 
 .certificate-verify p { overflow-wrap: anywhere; }
 .school-cert-sign { margin-top: 0.6rem; width: 13rem; height: 5.5rem; border: 1px dashed #b8c0cf; border-radius: 6px; display: grid; place-items: center; color: #5a6780; font-size: 0.8rem; }
+/* Paiements */
+.pay-online-state { margin: 0.75rem 0 0.5rem; font-size: 0.9rem; }
+.money-stats .stat { font-size: clamp(1.3rem, 1.6vw + 0.75rem, 2rem); overflow-wrap: anywhere; }
+.search .check input { min-width: 0; }
+.invoice-grid { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.85rem; }
+.invoice-card { display: flex; flex-direction: column; gap: 0.7rem; margin: 0; }
+.invoice-head { display: flex; justify-content: space-between; gap: 0.75rem; align-items: flex-start; }
+.invoice-head > div { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.invoice-head .muted { font-size: 0.86rem; }
+.invoice-amounts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
+.invoice-balance { font-size: 1.45rem; font-weight: 750; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.invoice-amounts .muted { font-size: 0.86rem; }
+.pay-progress { height: 8px; border-radius: 999px; background: var(--surface-hover); overflow: hidden; }
+.pay-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--primary)); }
+.invoice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-top: auto; }
+.invoice-actions a { display: inline-flex; align-items: center; gap: 0.3rem; }
+.invoice-detail { max-width: 40rem; margin-bottom: 1.25rem; }
+.pay-form { margin-top: 0.25rem; }
+.pay-history { list-style: none; padding: 0; margin: 0 0 1.5rem; }
+.pay-history li { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 0.4rem 0.9rem; padding: 0.75rem 1rem; border-top: 1px solid var(--border); }
+.pay-history li:first-child { border-top: 0; }
+.pay-amount { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pay-links { display: flex; align-items: center; gap: 0.6rem; }
+.pay-links a { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+.button.small { min-height: 32px; padding: 0.25rem 0.7rem; font-size: 0.85rem; }
+.checkout-test { max-width: 34rem; margin: 2rem auto; display: grid; gap: 0.6rem; justify-items: start; }
+.checkout-test h1 { margin: 0.2rem 0 0; font-size: 1.4rem; }
+.checkout-test p { margin: 0; }
+.checkout-test .stat-icon { position: static; }
+.receipt { max-width: 44rem; margin: 0 auto; background: #fff; color: #1b2235; padding: 2rem 2.25rem; border: 1px solid #d8dde8; border-radius: 10px; box-shadow: var(--shadow); }
+.receipt header { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 2px solid #1b2a5e; padding-bottom: 0.8rem; }
+.receipt header p { margin: 0.1rem 0; }
+.receipt .muted { color: #5a6780; }
+.receipt-school { font-weight: 750; color: #1b2a5e; text-transform: uppercase; letter-spacing: 0.08em; }
+.receipt-number { text-align: right; display: flex; flex-direction: column; }
+.receipt h1 { font-size: 1.4rem; color: #1b2a5e; margin: 1.2rem 0 0.8rem; }
+.receipt-lines { display: grid; grid-template-columns: 12rem 1fr; gap: 0.45rem 1rem; margin: 0 0 1.2rem; }
+.receipt-lines dt { color: #5a6780; }
+.receipt-lines dd { margin: 0; }
+.receipt-total { display: flex; justify-content: space-between; align-items: baseline; padding: 0.9rem 1rem; background: #f1f5fd; border-radius: 8px; margin: 0; }
+.receipt-total strong { font-size: 1.4rem; color: #1b2a5e; }
+.receipt-cancelled { margin: 1rem 0 0; text-align: center; font-weight: 800; color: #b42318; border: 2px solid #b42318; padding: 0.4rem; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.1em; }
+@media (max-width: 640px) {
+  .pay-history li { grid-template-columns: 1fr auto; }
+  .pay-history .pay-links { grid-column: 1 / -1; }
+  .receipt { padding: 1.25rem; }
+  .receipt-lines { grid-template-columns: 1fr; gap: 0.1rem; }
+  .receipt-lines dd { margin-bottom: 0.5rem; }
+}
+@media print { .receipt { box-shadow: none; border-color: #999; } }
+.small-id { display: block; font-size: 0.8rem; font-weight: 400; }

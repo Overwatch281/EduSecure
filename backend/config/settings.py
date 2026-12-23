@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "backups",
     "courses",
     "messaging",
+    "finance",
 ]
 
 MIDDLEWARE = [
@@ -176,6 +177,13 @@ SCHOOL_ADDRESS = os.environ.get("SCHOOL_ADDRESS", "")
 SCHOOL_CITY = os.environ.get("SCHOOL_CITY", "")
 SCHOOL_HEAD_NAME = os.environ.get("SCHOOL_HEAD_NAME", "")
 SCHOOL_HEAD_TITLE = os.environ.get("SCHOOL_HEAD_TITLE", "Le chef d'établissement")
+
+# Frais de scolarité et paiement en ligne.
+PAYMENT_CURRENCY = os.environ.get("PAYMENT_CURRENCY", "XOF")
+# "test" : paiement simulé, accepté seulement en développement. Vide : pas de paiement en ligne.
+PAYMENT_PROVIDER = os.environ.get("PAYMENT_PROVIDER", "test" if DEBUG else "").lower()
+# Autorise le paiement simulé hors mode développement (démonstration uniquement, jamais en production réelle).
+PAYMENT_ALLOW_TEST = env_bool("PAYMENT_ALLOW_TEST", False)
 PASSWORD_RESET_TIMEOUT = int(os.environ.get("PASSWORD_RESET_TIMEOUT", str(60 * 60)))  # 1 heure
 
 # E-mails : affichés dans la console en développement, envoyés en SMTP sinon.
