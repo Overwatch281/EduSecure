@@ -153,7 +153,11 @@ Les comptes de démonstration ont une adresse fictive `<identifiant>@demo.edusec
 
 Le bouton « Assistant » en bas à droite répond aux questions sur la plateforme (où trouver une information,
 comment faire une démarche) avec l'API Claude d'Anthropic. Pour l'activer, créez une clé sur
-https://platform.claude.com puis ajoutez `ANTHROPIC_API_KEY=...` au fichier `.env` du backend et redémarrez-le.
+https://platform.claude.com (Settings > API keys), puis définissez la variable d'environnement
+`ANTHROPIC_API_KEY` avant de lancer le backend et redémarrez-le :
+
+- sous Windows, dans PowerShell : `setx ANTHROPIC_API_KEY "sk-ant-..."` (puis ouvrez un nouveau terminal) ;
+- en production : ajoutez `ANTHROPIC_API_KEY=sk-ant-...` à `deploy/.env` (voir docs/DEPLOIEMENT.md).
 
 - L'assistant ne voit que les données que l'utilisateur voit déjà sur son tableau de bord (et ses factures pour
   une famille) ; il ne peut rien modifier.
