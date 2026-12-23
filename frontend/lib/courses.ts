@@ -212,3 +212,26 @@ export type DiscussionDetail = Discussion & { posts: Post[]; can_moderate: boole
 export function plural(value: number, unit: string): string {
   return `${value.toLocaleString("fr-FR")} ${unit}${value >= 2 ? "s" : ""}`;
 }
+
+export type VirtualSession = {
+  id: number;
+  course: number;
+  course_title: string;
+  title: string;
+  description: string;
+  starts_at: string;
+  duration_minutes: number;
+  ends_at: string;
+  starts_at_input: string;
+  url: string | null;
+  recording_url: string;
+  is_visible: boolean;
+  status: "à venir" | "en cours" | "terminée";
+  joinable: boolean;
+  join_count: number;
+};
+
+export type SessionAttendance = {
+  session: number;
+  students: { student: number; name: string; joined: boolean; first_joined_at: string | null }[];
+};

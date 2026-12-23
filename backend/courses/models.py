@@ -346,3 +346,39 @@ class BadgeAward(models.Model):
 
     def __str__(self) -> str:
         return f"{self.badge} – {self.student}"
+
+
+class VirtualSession(models.Model):
+    """Classe virtuelle : lien vers une visioconférence (Jitsi, BigBlueButton, Teams, Zoom, Meet…)."""
+
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="virtual_sessions", verbose_name="cours")
+    title = models.CharField("titre", max_length=150)
+    description = models.TextField("description", max_length=2000, blank=True)
+    starts_at = models.DateTimeField("début")
+    duration_minutes = models.PositiveSmallIntegerField("durée (minutes)", default=60)
+    url = models.URLField("lien de la visioconférence", max_length=500)
+    recording_url = models.URLField("lien de l'enregistrement", max_length=500, blank=True)
+    is_visible = models.BooleanField("visible par les élèves", default=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "classe virtuelle"
+        verbose_name_plural = "classes virtuelles"
+        ordering = ["starts_at", "id"]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class SessionJoin(models.Model):
+    """Présence : un participant a ouvert le lien de la classe virtuelle."""
+
+    session = models.ForeignKey(VirtualSession, on_delete=models.CASCADE, related_name="joins")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    first_joined_at = models.DateTimeField(auto_now_add=True)
+    last_joined_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "connexion à une classe virtuelle"
+        constraints = [models.UniqueConstraint(fields=["session", "user"], name="unique_session_join")]

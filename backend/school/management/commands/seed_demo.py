@@ -8,7 +8,7 @@ from django.utils import timezone
 from academics.models import Absence, Evaluation, Grade, Subject
 from accounts.models import Role, User
 from courses.badges import evaluate_all
-from courses.models import Assignment, Badge, Course, Discussion, Post, Resource, Section
+from courses.models import Assignment, Badge, Course, Discussion, Post, Resource, Section, VirtualSession
 from messaging.models import Conversation, Member, Message
 from school.models import Department, Enrollment, Program, SchoolClass, SchoolYear, Student, Teacher
 from timetable.models import TimeSlot
@@ -231,6 +231,18 @@ class Command(BaseCommand):
                 threshold=16,
             )
             evaluate_all(demo)
+
+        if not VirtualSession.objects.filter(course=course).exists():
+            tomorrow = timezone.localtime() + timedelta(days=1)
+            VirtualSession.objects.create(
+                course=course,
+                title="Révisions avant le contrôle",
+                description="Questions sur les décimaux et correction de l'exercice 3.",
+                starts_at=tomorrow.replace(hour=17, minute=0, second=0, microsecond=0),
+                duration_minutes=45,
+                url="https://meet.jit.si/EduSecure-demo-maths-6eA",
+                created_by=prof,
+            )
 
         if not Conversation.objects.filter(members__user=parent).exists():
             conversation = Conversation.objects.create(

@@ -9,6 +9,7 @@ import {
   Mail,
   MessagesSquare,
   NotebookText,
+  Video,
 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -135,6 +136,9 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           <Link className="button secondary" href={`/cours/${course.id}/forum`}>
             <MessagesSquare size={16} aria-hidden="true" /> Forum
             {course.discussion_count > 0 && ` (${course.discussion_count})`}
+          </Link>
+          <Link className="button secondary" href={`/cours/${course.id}/visio`}>
+            <Video size={16} aria-hidden="true" /> Classes virtuelles
           </Link>
           <Link className="button secondary" href={`/cours/${course.id}/badges`}>
             <Award size={16} aria-hidden="true" /> Badges

@@ -21,6 +21,7 @@ from courses.views import (
     SectionViewSet,
     SubmissionViewSet,
 )
+from courses.visio import VirtualSessionViewSet
 from documents.views import DocumentViewSet
 from messaging.views import ConversationViewSet
 from notifications.views import AnnouncementViewSet, NotificationViewSet
@@ -65,6 +66,7 @@ router.register("forum-posts", PostViewSet, basename="forum-post")
 router.register("conversations", ConversationViewSet, basename="conversation")
 router.register("badges", BadgeViewSet, basename="badge")
 router.register("badge-awards", AwardViewSet, basename="badge-award")
+router.register("virtual-sessions", VirtualSessionViewSet, basename="virtual-session")
 router.register("audit-logs", AuditLogViewSet, basename="audit-log")
 
 

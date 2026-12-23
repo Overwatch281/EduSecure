@@ -704,3 +704,29 @@ fieldset.question legend { float: left; width: 100%; padding: 0; margin-bottom: 
 .gradebook thead th:first-child { background: var(--surface-2); }
 .month-events .missed a { border-left-color: var(--danger); }
 .month-events .missed .ev-course { color: var(--danger); }
+
+/* Classes virtuelles */
+.kind-visio { background: #e8eefc; color: #1f47a8; }
+.visio-list { list-style: none; padding: 0; margin: 0.75rem 0 1.5rem; display: grid; gap: 0.75rem; }
+.visio-card { padding: 1rem 1.2rem; display: grid; gap: 0.6rem; }
+.visio-card.is-hidden { border-left: 3px dashed var(--border-strong); }
+.visio-card.is-hidden h3 { color: var(--muted); font-style: italic; }
+.visio-head { display: flex; gap: 0.75rem; align-items: flex-start; }
+.visio-head .resource-body { flex: 1; min-width: 0; }
+.visio-head h3 { margin: 0; font-size: 1.02rem; overflow-wrap: anywhere; }
+.visio-head .pill { margin-left: 0; flex-shrink: 0; }
+.visio-desc { margin: 0; white-space: pre-line; }
+.visio-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.visio-actions p { margin: 0; }
+.visio-link { margin: 0; font-size: 0.85rem; overflow-wrap: anywhere; }
+.status-live { background: var(--success-soft); color: var(--success); }
+.status-soon { background: var(--surface-hover); color: var(--text); }
+.status-past { background: var(--surface-hover); color: var(--muted); }
+.attendance-list { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.2rem; font-size: 0.9rem; }
+.attendance-list .absent { color: var(--muted); }
+.form .visio-link-choice, .form .check.full, .form label.wide { grid-column: 1 / -1; }
+.ev-visio { --ev: #7c3aed; }
+@media (prefers-color-scheme: dark) {
+  .kind-visio { background: #1b2a4d; color: #a9c1ff; }
+  .ev-visio { --ev: #c4b5fd; }
+}

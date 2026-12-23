@@ -4,7 +4,7 @@ import Link from "next/link";
 import { apiGet } from "@/lib/api";
 
 type CalendarEvent = {
-  kind: "devoir" | "quiz" | "evaluation";
+  kind: "devoir" | "quiz" | "evaluation" | "visio";
   title: string;
   at: string;
   all_day: boolean;
@@ -103,6 +103,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         <li className="ev-devoir">Devoir</li>
         <li className="ev-quiz">Quiz</li>
         <li className="ev-evaluation">Évaluation</li>
+        <li className="ev-visio">Classe virtuelle</li>
       </ul>
       <div className="month" role="list">
         {WEEKDAYS.map((d) => (
