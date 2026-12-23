@@ -230,6 +230,13 @@ class UserViewSet(AuditedModelViewSetMixin, viewsets.ModelViewSet):
         role = self.request.query_params.get("role")
         if role in Role.values:
             qs = qs.filter(role=role)
+        if q := " ".join(str(self.request.query_params.get("q", "")).split())[:80]:
+            qs = qs.filter(
+                Q(username__icontains=q)
+                | Q(first_name__icontains=q)
+                | Q(last_name__icontains=q)
+                | Q(email__icontains=q)
+            )
         # La direction ne voit pas les comptes administrateurs.
         if not (self.request.user.is_superuser or self.request.user.role == Role.ADMIN):
             qs = qs.exclude(role=Role.ADMIN).exclude(is_superuser=True)

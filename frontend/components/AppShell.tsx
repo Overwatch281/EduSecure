@@ -31,6 +31,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Role } from "@/lib/session";
 import type { Theme } from "@/lib/theme";
 
+import { CommandPalette } from "./CommandPalette";
 import { ThemeToggle } from "./ThemeToggle";
 
 type Item = { href: string; label: string; icon: LucideIcon; badge?: number };
@@ -130,6 +131,8 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menu = sections(role, unread, unreadMessages);
+  const links = menu.flatMap((section) => section.items.map(({ href, label, icon }) => ({ href, label, icon })));
   const initials = name
     .split(/\s+/)
     .map((part) => part[0])
@@ -177,7 +180,8 @@ export function AppShell({
         <Link href="/" className="brand">
           <Brand />
         </Link>
-        {sections(role, unread, unreadMessages).map((section, i) => (
+        <CommandPalette links={links} onNavigate={() => setOpen(false)} />
+        {menu.map((section, i) => (
           <div key={section.title ?? i} role="group" aria-label={section.title}>
             {section.title && <div className="nav-section">{section.title}</div>}
             {section.items.map(({ href, label, icon: Icon, badge }) => (
