@@ -46,10 +46,9 @@ function Tiles({ title, tiles }: { title: string; tiles: Tile[] }) {
 export default async function AdministrationPage() {
   const me = await getMe();
   if (!isStaff(me.role)) notFound();
-  const [users, teachers, programs, classes, students] = await Promise.all([
+  const [users, teachers, classes, students] = await Promise.all([
     apiGet<Page<unknown>>("users/?page_size=1"),
     apiGet<Page<unknown>>("teachers/?page_size=1"),
-    apiGet<Page<unknown>>("programs/?page_size=1"),
     apiGet<Page<unknown>>("classes/?page_size=1"),
     apiGet<Page<unknown>>("students/?page_size=1"),
   ]);
@@ -80,10 +79,9 @@ export default async function AdministrationPage() {
           {
             href: "/eleves/importer",
             title: "Importer des élèves",
-            text: "Depuis un fichier Excel ou CSV",
+            text: `Depuis un fichier Excel ou CSV · ${students.count} élève${students.count > 1 ? "s" : ""} inscrit${students.count > 1 ? "s" : ""}`,
             icon: Upload,
             tone: "violet",
-            count: String(students.count),
           },
         ]}
       />
@@ -96,7 +94,7 @@ export default async function AdministrationPage() {
             text: "Années, départements, formations, classes, matières",
             icon: Network,
             tone: "amber",
-            count: `${programs.count} / ${classes.count}`,
+            count: `${classes.count} classe${classes.count > 1 ? "s" : ""}`,
           },
           {
             href: "/annonces",

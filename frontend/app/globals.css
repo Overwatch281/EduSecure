@@ -1006,7 +1006,7 @@ img.avatar { object-fit: cover; padding: 0; }
 .tt-head.is-today { color: var(--primary-text); }
 .tt-head.is-today::after { content: ""; display: block; width: 1.4rem; height: 3px; border-radius: 3px; background: var(--primary); margin: 0.3rem auto 0; }
 .tt-hour { grid-column: 1; font-size: 0.72rem; color: var(--muted); text-align: right; padding-right: 0.5rem; transform: translateY(-0.45rem); font-variant-numeric: tabular-nums; }
-.tt-col { border-radius: 8px; background: repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px 3.8rem); }
+.tt-col { border-radius: 8px; background: repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px 4.4rem); }
 .tt-col.is-today { background-color: color-mix(in srgb, var(--primary) 5%, transparent); }
 .tt-slot {
   --tone: #2453c7; position: relative; display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; overflow: hidden;
@@ -1114,3 +1114,14 @@ img.avatar { object-fit: cover; padding: 0; }
 .admin-text strong { flex-wrap: wrap; }
 .admin-count { white-space: nowrap; }
 .cards + .create-panel, .cards + details.create-panel { margin-top: 0.5rem; }
+
+/* Retours du test de la PR 24 */
+.tabs { overflow-y: hidden; }
+.tt-grid { grid-auto-rows: 1.1rem; }
+.tt-slot:focus-within { overflow: visible; z-index: 5; }
+.tt-slot .slot-remove .form-actions:has(button.danger) { background: var(--surface); padding: 0.2rem; border-radius: 8px; box-shadow: var(--shadow-lg); }
+.tt-grid .tt-slot { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+.row-delete button:not(.danger):not(.link) { min-height: 32px; background: var(--surface); color: var(--danger); border: 1px solid var(--border-strong); }
+.row-delete button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.inbox-top .muted { white-space: nowrap; flex: none; }
+.inbox-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

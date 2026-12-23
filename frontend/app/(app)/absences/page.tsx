@@ -1,4 +1,4 @@
-import { CircleCheck, Plus, TriangleAlert, UserX } from "lucide-react";
+import { CircleCheck, Plus, Trash2, TriangleAlert, UserX } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/ActionForm";
@@ -6,7 +6,7 @@ import { Stat } from "@/components/Stat";
 import { apiGet, getMe, type Page } from "@/lib/api";
 import { isStaff } from "@/lib/session";
 
-import { justifyAbsence, recordAbsence } from "./actions";
+import { deleteAbsence, justifyAbsence, recordAbsence } from "./actions";
 
 type Absence = {
   id: number;
@@ -147,6 +147,11 @@ export default async function AbsencesPage({ searchParams }: { searchParams: Pro
                 <th>Type</th>
                 <th>Créneau</th>
                 <th>Justification</th>
+                {staff && (
+                  <th>
+                    <span className="sr-only">Actions</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -180,6 +185,19 @@ export default async function AbsencesPage({ searchParams }: { searchParams: Pro
                       <span className="status-chip is-pending">À justifier</span>
                     )}
                   </td>
+                  {staff && (
+                    <td data-label="">
+                      <ActionForm
+                        action={deleteAbsence}
+                        submitLabel={<Trash2 size={15} aria-hidden="true" />}
+                        submitAriaLabel={`Supprimer l'enregistrement du ${new Date(a.date).toLocaleDateString("fr-FR")} (${a.student_name})`}
+                        confirmLabel="Supprimer"
+                        className="inline-form icon-form row-delete"
+                      >
+                        <input type="hidden" name="id" value={a.id} />
+                      </ActionForm>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

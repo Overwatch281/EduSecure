@@ -176,7 +176,7 @@ export default async function DocumentsPage({
                   <a className="button secondary" href={`/api/documents/${d.id}/download`} title={d.original_name}>
                     <Download size={16} aria-hidden="true" />
                     <span>
-                      Ouvrir <span className="muted">({formatSize(d.size)})</span>
+                      Télécharger <span className="muted">({formatSize(d.size)})</span>
                     </span>
                     <span className="sr-only"> {d.original_name}</span>
                   </a>

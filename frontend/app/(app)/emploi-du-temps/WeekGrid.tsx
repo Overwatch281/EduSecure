@@ -86,7 +86,7 @@ export function WeekGrid({
         className="tt-grid"
         style={{
           gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(0, 1fr))`,
-          gridTemplateRows: `auto repeat(${rows}, 0.95rem)`,
+          gridTemplateRows: `auto repeat(${rows}, 1.1rem)`,
         }}
       >
         {days.map((day, i) => (
