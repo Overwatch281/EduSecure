@@ -1,5 +1,8 @@
 /* EduSecure — système visuel.
-   Couleurs en variables (mode clair et sombre), contrastes AA, focus visible, cibles tactiles de 44 px sur mobile. */
+   Couleurs en variables (mode clair et sombre), contrastes AA, focus visible, cibles tactiles de 44 px sur mobile.
+   Thème : chaque règle sombre existe deux fois, dans @media (prefers-color-scheme: dark) préfixée par
+   :where(html:not([data-theme="light"])) (thème automatique), et hors media préfixée par :where(html[data-theme="dark"])
+   (thème sombre choisi). :where() garde la spécificité d'origine ; :root devient :root:not(...) / :root[...]. */
 
 :root {
   color-scheme: light;
@@ -41,8 +44,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
+  :root:not([data-theme="light"]) { color-scheme: dark;
     --bg: #111a2e;
     --surface: #151e33;
     --surface-2: #1a2440;
@@ -64,10 +66,33 @@
     --sidebar: #070b17;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.45);
-    --focus: 0 0 0 3px rgba(91, 134, 240, 0.45);
-  }
-  button, .button, a.button { color: #0d1424; }
+    --focus: 0 0 0 3px rgba(91, 134, 240, 0.45); }
+  :where(html:not([data-theme="light"])) button, :where(html:not([data-theme="light"])) .button, :where(html:not([data-theme="light"])) a.button { color: #0d1424; }
 }
+:root[data-theme="dark"] { color-scheme: dark;
+    --bg: #111a2e;
+    --surface: #151e33;
+    --surface-2: #1a2440;
+    --surface-hover: #1f2a48;
+    --text: #e6eaf3;
+    --muted: #9aa6bf;
+    --border: #26324f;
+    --border-strong: #34426a;
+    --primary: #5b86f0;
+    --primary-dark: #7a9cf4;
+    --primary-soft: #1d2a4f;
+    --primary-text: #9db7ff;
+    --danger: #ff8a80;
+    --danger-soft: #3a1d22;
+    --success: #5fd3a1;
+    --success-soft: #15332a;
+    --warning: #f5b25b;
+    --warning-soft: #3a2b14;
+    --sidebar: #070b17;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.45);
+    --focus: 0 0 0 3px rgba(91, 134, 240, 0.45); }
+:where(html[data-theme="dark"]) button, :where(html[data-theme="dark"]) .button, :where(html[data-theme="dark"]) a.button { color: #0d1424; }
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; }
@@ -305,12 +330,17 @@ main:focus { outline: none; box-shadow: none; }
 .tone-red { background: #fdecea; color: #b42318; }
 .tone-violet { background: #efe9fd; color: #6941c6; }
 @media (prefers-color-scheme: dark) {
-  .tone-blue { background: #1d2a4f; color: #9db7ff; }
-  .tone-teal { background: #12332e; color: #5fd3c0; }
-  .tone-amber { background: #3a2b14; color: #f5b25b; }
-  .tone-red { background: #3a1d22; color: #ff8a80; }
-  .tone-violet { background: #2a2148; color: #c3a9ff; }
+  :where(html:not([data-theme="light"])) .tone-blue { background: #1d2a4f; color: #9db7ff; }
+  :where(html:not([data-theme="light"])) .tone-teal { background: #12332e; color: #5fd3c0; }
+  :where(html:not([data-theme="light"])) .tone-amber { background: #3a2b14; color: #f5b25b; }
+  :where(html:not([data-theme="light"])) .tone-red { background: #3a1d22; color: #ff8a80; }
+  :where(html:not([data-theme="light"])) .tone-violet { background: #2a2148; color: #c3a9ff; }
 }
+:where(html[data-theme="dark"]) .tone-blue { background: #1d2a4f; color: #9db7ff; }
+:where(html[data-theme="dark"]) .tone-teal { background: #12332e; color: #5fd3c0; }
+:where(html[data-theme="dark"]) .tone-amber { background: #3a2b14; color: #f5b25b; }
+:where(html[data-theme="dark"]) .tone-red { background: #3a1d22; color: #ff8a80; }
+:where(html[data-theme="dark"]) .tone-violet { background: #2a2148; color: #c3a9ff; }
 
 /* Onglets (vue, trimestre) : pastilles, l'active en couleur */
 .search > a, nav.search a { display: inline-flex; align-items: center; min-height: 38px; padding: 0.4rem 0.9rem; border-radius: 999px; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.9rem; font-weight: 500; }
@@ -334,20 +364,26 @@ td .inline-form button.danger, .inline-form button.danger { background: var(--da
 
 /* Mode sombre : boutons pleins assez foncés pour un texte blanc lisible (contraste AA) */
 @media (prefers-color-scheme: dark) {
-  button, .button, a.button { background: #3a67d8; color: #fff; }
-  button:hover, .button:hover { background: #2f59c4; }
-  button.danger, .button.danger, td .inline-form button.danger, .inline-form button.danger { background: #c4321f; border-color: #c4321f; color: #fff; }
-  .search > a.button, nav.search a.button { background: var(--primary-soft); color: var(--primary-text); }
+  :where(html:not([data-theme="light"])) button, :where(html:not([data-theme="light"])) .button, :where(html:not([data-theme="light"])) a.button { background: #3a67d8; color: #fff; }
+  :where(html:not([data-theme="light"])) button:hover, :where(html:not([data-theme="light"])) .button:hover { background: #2f59c4; }
+  :where(html:not([data-theme="light"])) button.danger, :where(html:not([data-theme="light"])) .button.danger, :where(html:not([data-theme="light"])) td .inline-form button.danger, :where(html:not([data-theme="light"])) .inline-form button.danger { background: #c4321f; border-color: #c4321f; color: #fff; }
+  :where(html:not([data-theme="light"])) .search > a.button, :where(html:not([data-theme="light"])) nav.search a.button { background: var(--primary-soft); color: var(--primary-text); }
 }
+:where(html[data-theme="dark"]) button, :where(html[data-theme="dark"]) .button, :where(html[data-theme="dark"]) a.button { background: #3a67d8; color: #fff; }
+:where(html[data-theme="dark"]) button:hover, :where(html[data-theme="dark"]) .button:hover { background: #2f59c4; }
+:where(html[data-theme="dark"]) button.danger, :where(html[data-theme="dark"]) .button.danger, :where(html[data-theme="dark"]) td .inline-form button.danger, :where(html[data-theme="dark"]) .inline-form button.danger { background: #c4321f; border-color: #c4321f; color: #fff; }
+:where(html[data-theme="dark"]) .search > a.button, :where(html[data-theme="dark"]) nav.search a.button { background: var(--primary-soft); color: var(--primary-text); }
 
 /* Boutons « Filtrer / Afficher » : secondaires ; sélecteur de fichier assorti */
 .search button { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
 .search button:hover { background: var(--surface-hover); }
 input[type="file"]::file-selector-button { font: inherit; font-size: 0.88rem; font-weight: 600; margin-right: 0.75rem; padding: 0.35rem 0.8rem; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); cursor: pointer; }
 @media (prefers-color-scheme: dark) {
-  .search button { background: var(--surface); color: var(--text); }
-  .search button:hover { background: var(--surface-hover); }
+  :where(html:not([data-theme="light"])) .search button { background: var(--surface); color: var(--text); }
+  :where(html:not([data-theme="light"])) .search button:hover { background: var(--surface-hover); }
 }
+:where(html[data-theme="dark"]) .search button { background: var(--surface); color: var(--text); }
+:where(html[data-theme="dark"]) .search button:hover { background: var(--surface-hover); }
 
 /* Tableaux : le cadre défile horizontalement si le tableau est trop large, la page jamais */
 .table-wrap { max-width: 100%; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 1.5rem; }
@@ -378,9 +414,11 @@ td a, td button, td .button { white-space: nowrap; }
 
 /* Mode sombre : séparation nette entre le menu et le contenu */
 @media (prefers-color-scheme: dark) {
-  .sidebar { border-right: 1px solid #22304f; }
-  .inline-form.discreet button:not(.danger):not(.link) { background: var(--surface); color: var(--danger); }
+  :where(html:not([data-theme="light"])) .sidebar { border-right: 1px solid #22304f; }
+  :where(html:not([data-theme="light"])) .inline-form.discreet button:not(.danger):not(.link) { background: var(--surface); color: var(--danger); }
 }
+:where(html[data-theme="dark"]) .sidebar { border-right: 1px solid #22304f; }
+:where(html[data-theme="dark"]) .inline-form.discreet button:not(.danger):not(.link) { background: var(--surface); color: var(--danger); }
 
 @media (max-width: 900px) {
   .cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
@@ -476,14 +514,21 @@ details.editor .form { margin-bottom: 0.5rem; box-shadow: none; background: var(
 .page-content { white-space: pre-line; line-height: 1.7; font-size: 1.02rem; max-width: 80ch; padding: 1.5rem 1.75rem; margin-bottom: 1.25rem; }
 
 @media (prefers-color-scheme: dark) {
-  .kind-file { background: #1d2a4f; color: #9db7ff; }
-  .kind-link { background: #12332e; color: #5fd3c0; }
-  .kind-page { background: #2a2148; color: #c3a9ff; }
-  .row-actions .inline-form button { background: var(--surface); color: var(--text); }
-  .row-actions .inline-form button.danger { background: #c4321f; color: #fff; }
-  .complete button { background: var(--surface); color: var(--text); }
-  .complete.is-done button { background: var(--success-soft); color: var(--success); }
+  :where(html:not([data-theme="light"])) .kind-file { background: #1d2a4f; color: #9db7ff; }
+  :where(html:not([data-theme="light"])) .kind-link { background: #12332e; color: #5fd3c0; }
+  :where(html:not([data-theme="light"])) .kind-page { background: #2a2148; color: #c3a9ff; }
+  :where(html:not([data-theme="light"])) .row-actions .inline-form button { background: var(--surface); color: var(--text); }
+  :where(html:not([data-theme="light"])) .row-actions .inline-form button.danger { background: #c4321f; color: #fff; }
+  :where(html:not([data-theme="light"])) .complete button { background: var(--surface); color: var(--text); }
+  :where(html:not([data-theme="light"])) .complete.is-done button { background: var(--success-soft); color: var(--success); }
 }
+:where(html[data-theme="dark"]) .kind-file { background: #1d2a4f; color: #9db7ff; }
+:where(html[data-theme="dark"]) .kind-link { background: #12332e; color: #5fd3c0; }
+:where(html[data-theme="dark"]) .kind-page { background: #2a2148; color: #c3a9ff; }
+:where(html[data-theme="dark"]) .row-actions .inline-form button { background: var(--surface); color: var(--text); }
+:where(html[data-theme="dark"]) .row-actions .inline-form button.danger { background: #c4321f; color: #fff; }
+:where(html[data-theme="dark"]) .complete button { background: var(--surface); color: var(--text); }
+:where(html[data-theme="dark"]) .complete.is-done button { background: var(--success-soft); color: var(--success); }
 
 @media (max-width: 900px) {
   .resources li { align-items: flex-start; }
@@ -522,8 +567,9 @@ details.editor .form { margin-bottom: 0.5rem; box-shadow: none; background: var(
 .grade-form .score-input { width: 4.5rem; }
 .grade-form input[name="feedback"] { min-width: 10rem; }
 @media (prefers-color-scheme: dark) {
-  .kind-assignment { background: #3a2b14; color: #f5b25b; }
+  :where(html:not([data-theme="light"])) .kind-assignment { background: #3a2b14; color: #f5b25b; }
 }
+:where(html[data-theme="dark"]) .kind-assignment { background: #3a2b14; color: #f5b25b; }
 .work-cell details summary { white-space: nowrap; }
 .child-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; font-size: 0.9rem; color: var(--muted); }
 .child-progress .progress { flex: 1; min-width: 14rem; }
@@ -567,8 +613,9 @@ fieldset.question legend { float: left; width: 100%; padding: 0; margin-bottom: 
 .start-quiz button { min-height: 44px; padding: 0.6rem 1.4rem; font-size: 1rem; }
 .start-quiz .muted { order: 2; }
 @media (prefers-color-scheme: dark) {
-  .kind-quiz { background: #0c2f45; color: #7dd3fc; }
+  :where(html:not([data-theme="light"])) .kind-quiz { background: #0c2f45; color: #7dd3fc; }
 }
+:where(html[data-theme="dark"]) .kind-quiz { background: #0c2f45; color: #7dd3fc; }
 
 /* Forum */
 .kind-forum { background: #fdf0e1; color: #a14a06; }
@@ -612,8 +659,9 @@ fieldset.question legend { float: left; width: 100%; padding: 0; margin-bottom: 
 .contact-results { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
 .contact-results button { width: 100%; text-align: left; }
 @media (prefers-color-scheme: dark) {
-  .kind-forum { background: #3a2410; color: #fdba74; }
+  :where(html:not([data-theme="light"])) .kind-forum { background: #3a2410; color: #fdba74; }
 }
+:where(html[data-theme="dark"]) .kind-forum { background: #3a2410; color: #fdba74; }
 
 /* Carnet de notes */
 .gradebook th a { font-weight: 600; text-decoration: none; }
@@ -655,11 +703,15 @@ fieldset.question legend { float: left; width: 100%; padding: 0; margin-bottom: 
   .month-events a { font-size: 0.88rem; }
 }
 @media (prefers-color-scheme: dark) {
-  .ev-devoir { --ev: #7aa2ff; }
-  .ev-quiz { --ev: #34d3bd; }
-  .ev-evaluation { --ev: #f59e0b; }
-  .month-day.today .month-date > span[aria-hidden] { color: #0d1424; }
+  :where(html:not([data-theme="light"])) .ev-devoir { --ev: #7aa2ff; }
+  :where(html:not([data-theme="light"])) .ev-quiz { --ev: #34d3bd; }
+  :where(html:not([data-theme="light"])) .ev-evaluation { --ev: #f59e0b; }
+  :where(html:not([data-theme="light"])) .month-day.today .month-date > span[aria-hidden] { color: #0d1424; }
 }
+:where(html[data-theme="dark"]) .ev-devoir { --ev: #7aa2ff; }
+:where(html[data-theme="dark"]) .ev-quiz { --ev: #34d3bd; }
+:where(html[data-theme="dark"]) .ev-evaluation { --ev: #f59e0b; }
+:where(html[data-theme="dark"]) .month-day.today .month-date > span[aria-hidden] { color: #0d1424; }
 
 /* Badges */
 .badge-grid { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
@@ -728,9 +780,11 @@ fieldset.question legend { float: left; width: 100%; padding: 0; margin-bottom: 
 .form .visio-link-choice, .form .check.full, .form label.wide { grid-column: 1 / -1; }
 .ev-visio { --ev: #7c3aed; }
 @media (prefers-color-scheme: dark) {
-  .kind-visio { background: #1b2a4d; color: #a9c1ff; }
-  .ev-visio { --ev: #c4b5fd; }
+  :where(html:not([data-theme="light"])) .kind-visio { background: #1b2a4d; color: #a9c1ff; }
+  :where(html:not([data-theme="light"])) .ev-visio { --ev: #c4b5fd; }
 }
+:where(html[data-theme="dark"]) .kind-visio { background: #1b2a4d; color: #a9c1ff; }
+:where(html[data-theme="dark"]) .ev-visio { --ev: #c4b5fd; }
 
 
 /* ---------- Refonte 2027 : tableau de bord, notes colorées, menus ---------- */
@@ -814,12 +868,17 @@ details.menu[open] > summary { border-color: var(--primary); }
 .menu-list a:hover { background: var(--surface-hover); color: var(--text); }
 
 @media (prefers-color-scheme: dark) {
-  .kind-tag.ev-devoir { background: #1d2a4f; color: #a9c1ff; }
-  .kind-tag.ev-quiz { background: #12332e; color: #6ee7d3; }
-  .kind-tag.ev-evaluation { background: #3a2b14; color: #f5b25b; }
-  .kind-tag.ev-visio { background: #2a1f47; color: #c4b5fd; }
-  .hero { background: radial-gradient(120% 140% at 0% 0%, #2c55c9 0%, #1a347f 45%, #0b5650 100%); }
+  :where(html:not([data-theme="light"])) .kind-tag.ev-devoir { background: #1d2a4f; color: #a9c1ff; }
+  :where(html:not([data-theme="light"])) .kind-tag.ev-quiz { background: #12332e; color: #6ee7d3; }
+  :where(html:not([data-theme="light"])) .kind-tag.ev-evaluation { background: #3a2b14; color: #f5b25b; }
+  :where(html:not([data-theme="light"])) .kind-tag.ev-visio { background: #2a1f47; color: #c4b5fd; }
+  :where(html:not([data-theme="light"])) .hero { background: radial-gradient(120% 140% at 0% 0%, #2c55c9 0%, #1a347f 45%, #0b5650 100%); }
 }
+:where(html[data-theme="dark"]) .kind-tag.ev-devoir { background: #1d2a4f; color: #a9c1ff; }
+:where(html[data-theme="dark"]) .kind-tag.ev-quiz { background: #12332e; color: #6ee7d3; }
+:where(html[data-theme="dark"]) .kind-tag.ev-evaluation { background: #3a2b14; color: #f5b25b; }
+:where(html[data-theme="dark"]) .kind-tag.ev-visio { background: #2a1f47; color: #c4b5fd; }
+:where(html[data-theme="dark"]) .hero { background: radial-gradient(120% 140% at 0% 0%, #2c55c9 0%, #1a347f 45%, #0b5650 100%); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 details.create-panel { margin: 0 0 1.5rem; }
@@ -827,7 +886,6 @@ details.create-panel > summary { display: inline-flex; align-items: center; gap:
 details.create-panel > summary::-webkit-details-marker { display: none; }
 details.create-panel > summary:hover { background: var(--primary-dark); }
 details.create-panel[open] > summary { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
-@media (prefers-color-scheme: dark) { details.create-panel > summary { color: #0d1424; } details.create-panel[open] > summary { color: var(--text); } }
 
 /* Retours du test de la refonte */
 .section-head { flex-wrap: wrap; }
@@ -857,3 +915,30 @@ details.create-panel[open] > summary { background: var(--surface); color: var(--
   .grades-table .g-comment { grid-column: 1 / -1; font-style: italic; }
   .grades-table .g-empty { display: none; }
 }
+@media (prefers-color-scheme: dark) {
+  :where(html:not([data-theme="light"])) details.create-panel > summary { color: #0d1424; }
+  :where(html:not([data-theme="light"])) details.create-panel[open] > summary { color: var(--text); }
+}
+:where(html[data-theme="dark"]) details.create-panel > summary { color: #0d1424; }
+:where(html[data-theme="dark"]) details.create-panel[open] > summary { color: var(--text); }
+
+/* Thème et profil */
+.theme-toggle { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08); margin: 0.5rem 0.6rem 0; width: fit-content; }
+.theme-toggle button { min-height: 30px; min-width: 34px; padding: 0.2rem 0.55rem; border-radius: 999px; background: transparent; color: var(--sidebar-text); border: 0; }
+.theme-toggle button:hover { background: var(--sidebar-hover); color: #fff; }
+.theme-toggle button[aria-pressed="true"] { background: rgba(91, 134, 240, 0.3); color: #fff; }
+.theme-toggle.with-labels { margin: 0; background: var(--surface-2); border-color: var(--border); }
+.theme-toggle.with-labels button { color: var(--text); padding: 0.35rem 0.9rem; min-height: 36px; }
+.theme-toggle.with-labels button:hover { background: var(--surface-hover); color: var(--text); }
+.theme-toggle.with-labels button[aria-pressed="true"] { background: var(--primary-soft); color: var(--primary-text); box-shadow: inset 0 0 0 1px var(--primary); }
+a.user-card { text-decoration: none; border-radius: var(--radius-sm); }
+a.user-card:hover { background: var(--sidebar-hover); }
+img.avatar { object-fit: cover; padding: 0; }
+.profile-head { display: flex; gap: 1.25rem; align-items: center; margin-bottom: 1.5rem; }
+.avatar-xl { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; font-size: 2rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #3b6cf0, #0f9d8a); object-fit: cover; flex: none; box-shadow: var(--shadow-lg); }
+.profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.25rem; align-items: start; }
+.profile-grid .card h2 { font-size: 1.02rem; }
+.profile-grid .form { box-shadow: none; padding: 0; border: 0; margin: 0; background: none; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1rem; margin: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 550; }

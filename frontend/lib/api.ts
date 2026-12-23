@@ -24,6 +24,9 @@ export type Me = {
   email: string;
   role: Role;
   totp_enabled: boolean;
+  phone?: string;
+  has_avatar?: boolean;
+  avatar_version?: string;
 };
 
 export type Page<T> = { count: number; next: string | null; previous: string | null; results: T[] };
@@ -54,6 +57,9 @@ export function getMe() {
 export type ActionState = { ok?: boolean; error?: string; message?: string };
 
 const FIELD_LABELS: Record<string, string> = {
+  avatar: "Photo",
+  email: "E-mail",
+  phone: "Téléphone",
   registration_number: "Matricule",
   current_password: "Mot de passe actuel",
   new_password: "Nouveau mot de passe",

@@ -18,6 +18,7 @@ import {
   ScrollText,
   Settings,
   ShieldCheck,
+  UserRound,
   UserX,
   Users,
   X,
@@ -28,6 +29,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import type { Role } from "@/lib/session";
+import type { Theme } from "@/lib/theme";
+
+import { ThemeToggle } from "./ThemeToggle";
 
 type Item = { href: string; label: string; icon: LucideIcon; badge?: number };
 
@@ -82,7 +86,10 @@ function sections(role: Role, unread: number, unreadMessages: number): { title?:
       : []),
     {
       title: "Compte",
-      items: [{ href: "/securite", label: "Sécurité du compte", icon: ShieldCheck }],
+      items: [
+        { href: "/profil", label: "Mon profil", icon: UserRound },
+        { href: "/securite", label: "Sécurité du compte", icon: ShieldCheck },
+      ],
     },
   ];
 }
@@ -108,6 +115,8 @@ export function AppShell({
   roleLabel,
   unread,
   unreadMessages = 0,
+  avatarVersion = "",
+  theme = "auto",
   children,
 }: {
   role: Role;
@@ -115,6 +124,8 @@ export function AppShell({
   roleLabel: string;
   unread: number;
   unreadMessages?: number;
+  avatarVersion?: string;
+  theme?: Theme;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -190,15 +201,28 @@ export function AppShell({
           </div>
         ))}
         <div className="spacer" />
-        <div className="user-card">
-          <span className="avatar" aria-hidden="true">
-            {initials}
-          </span>
+        <ThemeToggle initial={theme} />
+        <Link href="/profil" className="user-card" onClick={() => setOpen(false)}>
+          {avatarVersion ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className="avatar"
+              src={`/api/avatar?v=${encodeURIComponent(avatarVersion)}`}
+              alt=""
+              width={36}
+              height={36}
+            />
+          ) : (
+            <span className="avatar" aria-hidden="true">
+              {initials}
+            </span>
+          )}
           <div className="user">
             <strong>{name}</strong>
             {roleLabel}
+            <span className="sr-only"> : mon profil</span>
           </div>
-        </div>
+        </Link>
         <form action="/api/auth/logout" method="post">
           <button className="link" type="submit">
             <LogOut size={19} aria-hidden="true" />

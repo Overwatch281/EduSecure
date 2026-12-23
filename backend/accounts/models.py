@@ -11,11 +11,19 @@ class Role(models.TextChoices):
     PARENT = "PARENT", "Parent"
 
 
+def avatar_path(instance, filename):
+    # Nom aléatoire : le chemin ne révèle ni l'identifiant ni le nom de la personne.
+    import secrets
+
+    return f"avatars/{secrets.token_hex(16)}.jpg"
+
+
 class User(AbstractUser):
     """Utilisateur de la plateforme, avec un rôle unique qui détermine ses droits."""
 
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.STUDENT)
     phone = models.CharField("téléphone", max_length=30, blank=True)
+    avatar = models.FileField("photo de profil", upload_to=avatar_path, blank=True)
 
     # Verrouillage temporaire après plusieurs échecs de connexion.
     failed_login_count = models.PositiveSmallIntegerField("échecs de connexion consécutifs", default=0)

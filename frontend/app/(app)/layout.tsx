@@ -1,9 +1,11 @@
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/AppShell";
 import { IdleLogout } from "@/components/IdleLogout";
 import { ApiError, apiGet, getMe } from "@/lib/api";
 import { ROLE_LABELS } from "@/lib/session";
+import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 
 // Déconnexion automatique après inactivité (cahier des charges, §6).
 const IDLE_MINUTES = Number(process.env.IDLE_LOGOUT_MINUTES ?? 15);
@@ -21,6 +23,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     counter("conversations/unread_count/"),
   ]);
   const name = `${me.first_name} ${me.last_name}`.trim() || me.username;
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
 
   return (
     <AppShell
@@ -29,6 +32,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       roleLabel={ROLE_LABELS[me.role]}
       unread={unread.count}
       unreadMessages={unreadMessages.count}
+      avatarVersion={me.has_avatar ? me.avatar_version || "1" : ""}
+      theme={theme}
     >
       {children}
       <IdleLogout minutes={IDLE_MINUTES} />
