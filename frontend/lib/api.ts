@@ -24,6 +24,8 @@ export type Me = {
   email: string;
   role: Role;
   totp_enabled: boolean;
+  phone?: string;
+  has_avatar?: boolean;
 };
 
 export type Page<T> = { count: number; next: string | null; previous: string | null; results: T[] };

@@ -1,13 +1,19 @@
+import io
+
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import update_last_login
 from django.contrib.auth.tokens import default_token_generator
+from django.core.files.base import ContentFile
 from django.core.mail import send_mail
 from django.db.models import Q
+from django.http import FileResponse
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import generics, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -129,11 +135,78 @@ class LogoutView(APIView):
         return Response(status=status.HTTP_205_RESET_CONTENT)
 
 
-class MeView(generics.RetrieveAPIView):
+class MeView(generics.RetrieveUpdateAPIView):
+    """Mon profil : lecture, et modification de l'e-mail et du téléphone (le nom est géré par l'établissement)."""
+
     serializer_class = MeSerializer
+    http_method_names = ["get", "patch", "head", "options"]
 
     def get_object(self):
         return self.request.user
+
+    def perform_update(self, serializer):
+        before = {f: getattr(self.request.user, f) for f in ("email", "phone")}
+        serializer.save()
+        changed = [f for f, v in before.items() if getattr(self.request.user, f) != v]
+        if changed:
+            log_action(self.request, AuditAction.UPDATE, target=self.request.user, details={"profil": changed})
+
+
+AVATAR_MAX_SIZE = 3 * 1024 * 1024
+AVATAR_SIDE = 256
+
+
+class AvatarView(APIView):
+    """Photo de profil, ré-encodée en JPEG carré de 256 px : métadonnées et contenu caché sont retirés."""
+
+    parser_classes = [MultiPartParser]
+
+    def get(self, request):
+        user = request.user
+        if not user.avatar:
+            raise NotFound("Pas de photo de profil.")
+        response = FileResponse(user.avatar.open("rb"), content_type="image/jpeg")
+        response["Cache-Control"] = "private, max-age=300"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    def put(self, request):
+        upload = request.FILES.get("avatar")
+        if upload is None:
+            raise ValidationError({"avatar": "Choisissez une image."})
+        if upload.size > AVATAR_MAX_SIZE:
+            raise ValidationError({"avatar": "Image trop lourde (3 Mo au plus)."})
+        try:
+            from PIL import Image, ImageOps
+
+            Image.MAX_IMAGE_PIXELS = 40_000_000
+            with Image.open(upload) as img:
+                if img.format not in {"JPEG", "PNG", "WEBP"}:
+                    raise ValidationError({"avatar": "Formats acceptés : JPEG, PNG ou WebP."})
+                img = ImageOps.exif_transpose(img).convert("RGB")
+                img = ImageOps.fit(img, (AVATAR_SIDE, AVATAR_SIDE), Image.Resampling.LANCZOS)
+                out = io.BytesIO()
+                img.save(out, "JPEG", quality=88)
+        except ValidationError:
+            raise
+        except Exception:
+            raise ValidationError({"avatar": "Ce fichier n'est pas une image lisible."}) from None
+        user = request.user
+        old = user.avatar.name if user.avatar else None
+        user.avatar.save("photo.jpg", ContentFile(out.getvalue()), save=True)
+        if old:
+            user.avatar.storage.delete(old)
+        log_action(request, AuditAction.UPDATE, target=user, details={"profil": ["photo"]})
+        return Response({"has_avatar": True})
+
+    post = put  # envoi de formulaire classique
+
+    def delete(self, request):
+        user = request.user
+        if user.avatar:
+            user.avatar.delete(save=True)
+            log_action(request, AuditAction.UPDATE, target=user, details={"profil": ["photo retirée"]})
+        return Response(status=204)
 
 
 class ChangePasswordView(APIView):

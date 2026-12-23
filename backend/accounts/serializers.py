@@ -59,10 +59,27 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class MeSerializer(serializers.ModelSerializer):
+    has_avatar = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ["id", "username", "first_name", "last_name", "email", "phone", "role", "totp_enabled"]
-        read_only_fields = fields
+        fields = ["id", "username", "first_name", "last_name", "email", "phone", "role", "totp_enabled", "has_avatar"]
+        read_only_fields = ["id", "username", "first_name", "last_name", "role", "totp_enabled", "has_avatar"]
+
+    def get_has_avatar(self, obj) -> bool:
+        return bool(obj.avatar)
+
+    def validate_phone(self, value):
+        value = value.strip()
+        if value and not all(c.isdigit() or c in "+ .-()" for c in value):
+            raise serializers.ValidationError("Numéro de téléphone invalide.")
+        return value
+
+    def validate_email(self, value):
+        value = value.strip().lower()
+        if value and User.objects.exclude(pk=self.instance.pk).filter(email__iexact=value).exists():
+            raise serializers.ValidationError("Cette adresse e-mail est déjà utilisée.")
+        return value
 
 
 class ChangePasswordSerializer(serializers.Serializer):
