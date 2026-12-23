@@ -1,4 +1,5 @@
 import { apiGet, type Page } from "@/lib/api";
+import { gradeTone } from "@/lib/courses";
 
 type Grade = {
   id: number;
@@ -38,7 +39,7 @@ export default async function GradesPage({ searchParams }: { searchParams: Promi
       </form>
       <p className="muted">{data.count} note(s)</p>
       <div className="table-wrap">
-        <table>
+        <table className="grades-table">
           <thead>
             <tr>
               <th>Date</th>
@@ -52,16 +53,26 @@ export default async function GradesPage({ searchParams }: { searchParams: Promi
           <tbody>
             {data.results.map((g) => (
               <tr key={g.id}>
-                <td>{new Date(g.date).toLocaleDateString("fr-FR")}</td>
-                <td>{g.student_name}</td>
-                <td>{g.subject_name}</td>
-                <td>{g.evaluation_title}</td>
-                <td>
-                  {g.is_absent
-                    ? "Absent"
-                    : `${Number(g.score).toLocaleString("fr-FR")}\u00a0/\u00a0${Number(g.max_score).toLocaleString("fr-FR")}`}
+                <td className="nowrap" data-label="Date">
+                  {new Date(g.date).toLocaleDateString("fr-FR")}
                 </td>
-                <td>{g.comment || "—"}</td>
+                <td className="nowrap g-student" data-label="Élève">
+                  {g.student_name}
+                </td>
+                <td data-label="Matière">{g.subject_name}</td>
+                <td className="g-eval" data-label="Évaluation">
+                  {g.evaluation_title}
+                </td>
+                <td className="g-score" data-label="Note">
+                  <span className={`grade-chip ${g.is_absent ? "grade-none" : gradeTone(g.score, g.max_score)}`}>
+                    {g.is_absent
+                      ? "Absent"
+                      : `${Number(g.score).toLocaleString("fr-FR")}\u00a0/\u00a0${Number(g.max_score).toLocaleString("fr-FR")}`}
+                  </span>
+                </td>
+                <td className={g.comment ? "g-comment" : "g-comment g-empty"} data-label="Appréciation">
+                  {g.comment || "—"}
+                </td>
               </tr>
             ))}
           </tbody>

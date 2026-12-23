@@ -6,7 +6,7 @@ import type { ActionState } from "@/lib/api";
 
 type Props = {
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
-  submitLabel: string;
+  submitLabel: ReactNode;
   children: ReactNode;
   className?: string;
   resetOnSuccess?: boolean;
@@ -59,6 +59,7 @@ export function ActionForm({
           disabled={pending || disabled}
           className={armed ? "danger" : undefined}
           aria-label={armed ? undefined : submitAriaLabel}
+          title={armed ? undefined : submitAriaLabel}
         >
           {pending ? "Enregistrement…" : armed ? confirmLabel : submitLabel}
         </button>

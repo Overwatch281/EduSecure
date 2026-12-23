@@ -105,6 +105,10 @@ class CalendarTests(Base):
         # Le parent voit les échéances de son enfant.
         r = self.as_(self.parent).get("/api/calendar/", {"start": start, "end": start + timedelta(days=10)})
         self.assertEqual([e["kind"] for e in r.data["events"]], ["devoir"])
+        # L'enseignant voit le quiz masqué, signalé comme tel.
+        r = self.as_(self.prof_user).get("/api/calendar/", {"start": start, "end": start + timedelta(days=10)})
+        hidden = {e["kind"]: e["hidden"] for e in r.data["events"]}
+        self.assertEqual((hidden["quiz"], hidden["devoir"]), (True, False))
 
     def test_missed_deadline_and_child_name_for_parent(self):
         Assignment.objects.filter(pk=self.devoir.pk).update(

@@ -153,6 +153,8 @@ class NotificationTests(APITestCase):
         self.assertNotIn("students_total", data)
 
         Grade.objects.create(evaluation=ev, student=self.alice, score="12.50")
+        data = self.client.get("/api/dashboard/").data
+        self.assertEqual(data["subject_averages"], [{"subject": self.maths.name, "average": 12.5, "count": 1}])
         self.client.force_authenticate(self.parent)
         data = self.client.get("/api/dashboard/").data
         self.assertEqual([c["id"] for c in data["children"]], [self.alice.id])

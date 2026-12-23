@@ -1,5 +1,9 @@
 import {
+  ArrowLeftRight,
+  Eye,
+  EyeOff,
   Award,
+  BookOpenCheck,
   ClipboardCheck,
   ExternalLink,
   FileText,
@@ -8,6 +12,8 @@ import {
   ListChecks,
   Mail,
   MessagesSquare,
+  MoreHorizontal,
+  Trash2,
   NotebookText,
   Video,
 } from "lucide-react";
@@ -15,6 +21,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/ActionForm";
+import { Menu } from "@/components/Menu";
 import { ProgressBar } from "@/components/ProgressBar";
 import { AssignmentForm } from "@/components/AssignmentForm";
 import { QuizForm } from "@/components/QuizForm";
@@ -140,9 +147,6 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           <Link className="button secondary" href={`/cours/${course.id}/visio`}>
             <Video size={16} aria-hidden="true" /> Classes virtuelles
           </Link>
-          <Link className="button secondary" href={`/cours/${course.id}/badges`}>
-            <Award size={16} aria-hidden="true" /> Badges
-          </Link>
           {!team && course.teacher_user && (
             <Link
               className="button secondary"
@@ -152,25 +156,36 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             </Link>
           )}
           {team && (
-            <>
-              <Link className="button secondary" href={`/cours/${course.id}/suivi`}>
-                Suivi des élèves
-              </Link>
-              <Link className="button secondary" href={`/cours/${course.id}/carnet`}>
-                Carnet de notes
-              </Link>
-              {edit && (
-                <Link className="button secondary" href={`/cours/${course.id}/transfert`}>
-                  Importer / exporter
-                </Link>
-              )}
-            </>
+            <Link className="button secondary" href={`/cours/${course.id}/carnet`}>
+              <BookOpenCheck size={16} aria-hidden="true" /> Carnet de notes
+            </Link>
           )}
+          <Menu label="Plus" icon={<MoreHorizontal size={16} aria-hidden="true" />}>
+            <li>
+              <Link href={`/cours/${course.id}/badges`}>
+                <Award size={16} aria-hidden="true" /> Badges
+              </Link>
+            </li>
+            {team && (
+              <li>
+                <Link href={`/cours/${course.id}/suivi`}>
+                  <ListChecks size={16} aria-hidden="true" /> Suivi des élèves
+                </Link>
+              </li>
+            )}
+            {edit && (
+              <li>
+                <Link href={`/cours/${course.id}/transfert`}>
+                  <ArrowLeftRight size={16} aria-hidden="true" /> Importer / exporter
+                </Link>
+              </li>
+            )}
+          </Menu>
           {edit && (
             <ActionForm
               action={setCoursePublished}
               submitLabel={course.is_published ? "Masquer aux élèves" : "Publier le cours"}
-              className="inline-form"
+              className={course.is_published ? "inline-form secondary-form" : "inline-form"}
             >
               <input type="hidden" name="id" value={course.id} />
               <input type="hidden" name="published" value={course.is_published ? "false" : "true"} />
@@ -238,17 +253,21 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
                 />
                 <ActionForm
                   action={setSectionVisible}
-                  submitLabel={s.is_visible ? "Masquer" : "Afficher"}
-                  className="inline-form discreet-plain"
+                  submitLabel={
+                    s.is_visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />
+                  }
+                  submitAriaLabel={`${s.is_visible ? "Masquer" : "Afficher"} « ${s.title} »`}
+                  className="inline-form icon-form discreet-plain"
                 >
                   <input type="hidden" name="id" value={s.id} />
                   <input type="hidden" name="visible" value={s.is_visible ? "false" : "true"} />
                 </ActionForm>
                 <ActionForm
                   action={deleteSection}
-                  submitLabel="Supprimer"
+                  submitLabel={<Trash2 size={16} aria-hidden="true" />}
+                  submitAriaLabel={`Supprimer « ${s.title} »`}
                   confirmLabel="Supprimer le chapitre et son contenu"
-                  className="inline-form discreet"
+                  className="inline-form icon-form discreet"
                 >
                   <input type="hidden" name="id" value={s.id} />
                 </ActionForm>
@@ -298,17 +317,25 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
                         />
                         <ActionForm
                           action={setResourceVisible}
-                          submitLabel={r.is_visible ? "Masquer" : "Afficher"}
-                          className="inline-form discreet-plain"
+                          submitLabel={
+                            r.is_visible ? (
+                              <EyeOff size={16} aria-hidden="true" />
+                            ) : (
+                              <Eye size={16} aria-hidden="true" />
+                            )
+                          }
+                          submitAriaLabel={`${r.is_visible ? "Masquer" : "Afficher"} « ${r.title} »`}
+                          className="inline-form icon-form discreet-plain"
                         >
                           <input type="hidden" name="id" value={r.id} />
                           <input type="hidden" name="visible" value={r.is_visible ? "false" : "true"} />
                         </ActionForm>
                         <ActionForm
                           action={deleteResource}
-                          submitLabel="Supprimer"
+                          submitLabel={<Trash2 size={16} aria-hidden="true" />}
+                          submitAriaLabel={`Supprimer « ${r.title} »`}
                           confirmLabel="Confirmer"
-                          className="inline-form discreet"
+                          className="inline-form icon-form discreet"
                         >
                           <input type="hidden" name="id" value={r.id} />
                         </ActionForm>
@@ -348,17 +375,25 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
                       <div className="row-actions">
                         <ActionForm
                           action={setAssignmentVisible}
-                          submitLabel={a.is_visible ? "Masquer" : "Afficher"}
-                          className="inline-form discreet-plain"
+                          submitLabel={
+                            a.is_visible ? (
+                              <EyeOff size={16} aria-hidden="true" />
+                            ) : (
+                              <Eye size={16} aria-hidden="true" />
+                            )
+                          }
+                          submitAriaLabel={`${a.is_visible ? "Masquer" : "Afficher"} « ${a.title} »`}
+                          className="inline-form icon-form discreet-plain"
                         >
                           <input type="hidden" name="id" value={a.id} />
                           <input type="hidden" name="visible" value={a.is_visible ? "false" : "true"} />
                         </ActionForm>
                         <ActionForm
                           action={deleteAssignment}
-                          submitLabel="Supprimer"
+                          submitLabel={<Trash2 size={16} aria-hidden="true" />}
+                          submitAriaLabel={`Supprimer « ${a.title} »`}
                           confirmLabel="Supprimer le devoir et les rendus"
-                          className="inline-form discreet"
+                          className="inline-form icon-form discreet"
                         >
                           <input type="hidden" name="id" value={a.id} />
                         </ActionForm>

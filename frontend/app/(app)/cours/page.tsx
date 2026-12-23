@@ -1,4 +1,4 @@
-import { BookOpen } from "lucide-react";
+import { Plus, BookOpen } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/ActionForm";
@@ -30,40 +30,11 @@ export default async function CoursesPage() {
           : "Un espace par classe et par matière : chapitres, supports à télécharger, liens et pages de cours."}
       </p>
 
-      {courses.results.length === 0 ? (
-        <p className="empty">
-          {family ? "Aucun cours n'est encore publié pour votre classe." : "Aucun cours pour le moment."}
-        </p>
-      ) : (
-        <div className="course-grid">
-          {courses.results.map((c) => (
-            <Link key={c.id} href={`/cours/${c.id}`} className="card course-card">
-              <span className="course-banner" aria-hidden="true">
-                <BookOpen size={22} />
-              </span>
-              <span className="course-meta">
-                {c.class_name} · {c.subject_name}
-              </span>
-              <strong className="course-title">{c.title}</strong>
-              <span className="muted">{c.teacher_name ?? "Enseignant à définir"}</span>
-              {!c.is_published && <span className="pill pill-warning">Brouillon, invisible pour les élèves</span>}
-              {c.progress && <ProgressBar progress={c.progress} label={`Progression dans ${c.title}`} />}
-              {c.children_progress?.map((child) => (
-                <ProgressBar
-                  key={child.name}
-                  progress={child}
-                  caption={child.name}
-                  label={`Progression de ${child.name} dans ${c.title}`}
-                />
-              ))}
-            </Link>
-          ))}
-        </div>
-      )}
-
       {canCreate && classes && subjects && (
-        <section className="admin-section">
-          <h2>Créer un cours</h2>
+        <details className="editor create-panel">
+          <summary>
+            <Plus size={16} aria-hidden="true" /> Créer un cours
+          </summary>
           {me.role === "TEACHER" && (
             <p className="muted">
               Le cours est créé à votre nom, pour une de vos classes. Il reste invisible jusqu&apos;à sa publication.
@@ -105,7 +76,38 @@ export default async function CoursesPage() {
               <textarea name="summary" rows={3} maxLength={5000} placeholder="Objectifs, organisation, matériel…" />
             </label>
           </ActionForm>
-        </section>
+        </details>
+      )}
+
+      {courses.results.length === 0 ? (
+        <p className="empty">
+          {family ? "Aucun cours n'est encore publié pour votre classe." : "Aucun cours pour le moment."}
+        </p>
+      ) : (
+        <div className="course-grid">
+          {courses.results.map((c) => (
+            <Link key={c.id} href={`/cours/${c.id}`} className="card course-card">
+              <span className="course-banner" aria-hidden="true">
+                <BookOpen size={22} />
+              </span>
+              <span className="course-meta">
+                {c.class_name} · {c.subject_name}
+              </span>
+              <strong className="course-title">{c.title}</strong>
+              <span className="muted">{c.teacher_name ?? "Enseignant à définir"}</span>
+              {!c.is_published && <span className="pill pill-warning">Brouillon, invisible pour les élèves</span>}
+              {c.progress && <ProgressBar progress={c.progress} label={`Progression dans ${c.title}`} />}
+              {c.children_progress?.map((child) => (
+                <ProgressBar
+                  key={child.name}
+                  progress={child}
+                  caption={child.name}
+                  label={`Progression de ${child.name} dans ${c.title}`}
+                />
+              ))}
+            </Link>
+          ))}
+        </div>
       )}
     </>
   );

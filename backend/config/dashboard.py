@@ -43,6 +43,19 @@ def _next_slot(slots, now):
     return ordered[0] if ordered else None
 
 
+def subject_averages(grades):
+    """Moyenne sur 20 par matière, pour le graphique du tableau de bord."""
+    rows = (
+        grades.filter(score__isnull=False)
+        .values("evaluation__subject__name")
+        .annotate(avg=Avg(F("score") * 20 / F("evaluation__max_score")), n=Count("id"))
+        .order_by("evaluation__subject__name")
+    )
+    return [
+        {"subject": r["evaluation__subject__name"], "average": round(float(r["avg"]), 2), "count": r["n"]} for r in rows
+    ]
+
+
 class DashboardView(APIView):
     def get(self, request):
         user = request.user
@@ -73,6 +86,7 @@ class DashboardView(APIView):
                 is_justified=False, kind=Absence.Kind.ABSENCE, date__gte=since_month.date()
             ).count(),
             "overall_average": round(float(average), 2) if average is not None else None,
+            "subject_averages": subject_averages(Grade.objects.all()),
             "security_alerts": {
                 "failed_logins_24h": AuditLog.objects.filter(
                     action=AuditAction.LOGIN_FAILED, timestamp__gte=since_day
@@ -112,6 +126,7 @@ class DashboardView(APIView):
                 for e in to_grade
             ],
             "absences_today": Absence.objects.filter(recorded_by=user, date=now.date()).count(),
+            "subject_averages": subject_averages(Grade.objects.filter(evaluation__school_class__in=classes)),
         }
 
     def _family(self, user, now):

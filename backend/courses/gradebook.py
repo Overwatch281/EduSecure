@@ -201,6 +201,7 @@ class CalendarView(APIView):
                     "course": course.title,
                     "class_name": course.school_class.name,
                     "link": f"/cours/{course.id}/devoir/{a.id}",
+                    "hidden": not (a.is_visible and course.is_published),
                     "done": done,
                     # Date passée sans retard accepté : le devoir ne peut plus être rendu.
                     "missed": done is False and a.due_at < now and not a.allow_late,
@@ -229,6 +230,7 @@ class CalendarView(APIView):
                     "course": course.title,
                     "class_name": course.school_class.name,
                     "link": f"/cours/{course.id}/quiz/{q.id}",
+                    "hidden": not (q.is_visible and course.is_published),
                     "done": done,
                     "missed": done is False and q.closes_at < now,
                     "who": _who(user, concerned),
@@ -248,6 +250,7 @@ class CalendarView(APIView):
                     "course": course.title,
                     "class_name": course.school_class.name,
                     "link": f"/cours/{course.id}/quiz/{q.id}",
+                    "hidden": not (q.is_visible and course.is_published),
                     "done": None,
                 }
             )
@@ -265,6 +268,7 @@ class CalendarView(APIView):
                     "course": course.title,
                     "class_name": course.school_class.name,
                     "link": f"/cours/{course.id}/visio",
+                    "hidden": not (v.is_visible and course.is_published),
                     "done": None,
                     "missed": False,
                     "who": _who(user, [s for s in students if s.school_class_id == course.school_class_id]),
@@ -288,6 +292,7 @@ class CalendarView(APIView):
                     "course": e.subject.name,
                     "class_name": e.school_class.name,
                     "link": "/notes" if family else "/evaluations",
+                    "hidden": False,
                     "done": None,
                 }
             )
